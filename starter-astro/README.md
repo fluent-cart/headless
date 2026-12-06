@@ -1,8 +1,10 @@
 # FluentCart Astro starter
 
+Create your own copy: `npm create fluent-cart my-store`, then follow the steps it prints (they are steps 1, 2 and 4 below; in your copy, step 3 is `npm install` and `npm run dev`).
+
 1. In WordPress: install and activate the free FluentCart Headless add-on. Download fluent-cart-headless.zip and upload it in WordPress → Plugins → Add New → Upload Plugin (beta: not yet listed in FluentCart → Addons). FluentCart (core) built from its `develop` branch is required until a FluentCart release ships with it; the minimum version will be named here then. Then open FluentCart → Settings → Storefront API. Turn it on, add `http://localhost:4321` to the allowed origins, and copy the store key.
 2. `cp .env.example .env` and fill in `FCT_STORE_URL` and `FCT_STORE_KEY`.
-3. From the workspace root (the folder with the `storefront`, `astro` and `starter-astro` packages): `npm install`, `npm run build -w storefront`, then `npm run dev -w starter-astro`.
+3. In a copy made with `npm create fluent-cart`: `npm install`, then `npm run dev`. In the fluent-cart/headless repository itself, from the workspace root: `npm install`, `npm run build -w storefront`, then `npm run dev -w starter-astro`.
 4. Open http://localhost:4321/status. The page shows "Connected to <store>" with the currency and gateways. The store does not link to this page.
 5. Open http://localhost:4321/products. It lists the published products with a category filter and "Load more". Add `?currency=EUR` to see prices in another currency the store offers.
 6. Click a product. `/products/<slug>` is a static page built from `src/content.config.ts` (`fluentCartLoader()`). It shows the images, the variant picker, the price and stock per variant, and the approved reviews.

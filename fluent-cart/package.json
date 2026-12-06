@@ -1,0 +1,32 @@
+{
+  "name": "fluent-cart",
+  "version": "0.1.0",
+  "description": "npx fluent-cart: the FluentCart headless command line (init, check). Runs the command of @fluent-cart/astro.",
+  "license": "MIT",
+  "author": "FluentCart Inc",
+  "homepage": "https://github.com/fluent-cart/headless/tree/main/fluent-cart#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fluent-cart/headless.git",
+    "directory": "fluent-cart"
+  },
+  "bugs": "https://github.com/fluent-cart/headless/issues",
+  "keywords": ["fluentcart", "astro", "headless", "ecommerce", "cli", "agents"],
+  "type": "module",
+  "bin": {
+    "fluent-cart": "bin/fluent-cart.mjs"
+  },
+  "files": ["bin", "lib"],
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@fluent-cart/astro": "^0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -8,6 +8,8 @@ Build a fast storefront for a [FluentCart](https://fluentcart.com) store on any 
 | [`@fluent-cart/astro`](astro) | The Astro kit: a catalog loader, Astro components, `<fct-*>` web components for the cart, checkout and account, a token-based theme, and the `fluent-cart` command for coding agents |
 | [`starter-astro`](starter-astro) | A small, plain store built from the two packages |
 | [`theme-fluent`](theme-fluent) | A full store theme with every page, presets and a gallery of every design variant at `/elements` |
+| [`create-fluent-cart`](create-fluent-cart) | `npm create fluent-cart my-store`: a new store from the starter, and the steps to connect it |
+| [`fluent-cart`](fluent-cart) | `npx fluent-cart init` / `check`: the kit's command under a short name |
 
 ## What you need
 
@@ -15,6 +17,12 @@ Build a fast storefront for a [FluentCart](https://fluentcart.com) store on any 
 - The Node version your Astro needs (Astro 7: Node 22.23 or later). The client alone runs on Node 18 or later, in browsers and on edge runtimes.
 
 ## Start
+
+```sh
+npm create fluent-cart my-store         # a new store from the starter
+```
+
+Or add the kit to an Astro project you have:
 
 ```sh
 npm install @fluent-cart/astro          # brings @fluent-cart/storefront with it

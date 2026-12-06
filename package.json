@@ -6,11 +6,13 @@
     "storefront",
     "astro",
     "starter-astro",
-    "theme-fluent"
+    "theme-fluent",
+    "fluent-cart",
+    "create-fluent-cart"
   ],
   "scripts": {
     "build": "npm run build -w storefront && npm run build -w starter-astro",
-    "test": "npm test -w storefront && npm test -w astro && npm test -w theme-fluent && npm test -w starter-astro",
+    "test": "npm test -w storefront && npm test -w astro && npm test -w theme-fluent && npm test -w starter-astro && npm test -w fluent-cart && npm test -w create-fluent-cart",
     "verify": "npm run build -w storefront && npm run build -w starter-astro && npm run build -w theme-fluent && node scripts/check-starter-bundle.mjs && node scripts/check-theme-bundle.mjs"
   },
   "license": "MIT"
