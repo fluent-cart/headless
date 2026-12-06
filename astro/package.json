@@ -75,6 +75,7 @@
     "./CheckoutTrust.astro": "./src/components/CheckoutTrust.astro"
   },
   "scripts": {
+    "pretest": "npm run build --prefix ../storefront",
     "test": "node --import ./test/register.mjs --test test/*.test.mjs",
     "catalog": "node cli/catalog.mjs"
   },
