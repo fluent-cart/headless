@@ -1,0 +1,73 @@
+---
+/**
+ * The site footer: store name, link columns and a small print line.
+ *
+ *   <StoreFooter />
+ *   <StoreFooter columns={[{ title: 'Help', links: [{ href: '/faq', label: 'FAQ' }] }]}>
+ *     <p>Extra content goes in the default slot.</p>
+ *   </StoreFooter>
+ *   <StoreFooter variant="newsletter" newsletter={{ action: 'https://your-list.example/join' }} />
+ *
+ * variant: columns (default) | compact (one row: name, links, small print) |
+ * newsletter (the columns and a sign-up form; needs `newsletter.action`)
+ */
+import { storeInfo } from './store-info.js';
+import Newsletter from './Newsletter.astro';
+
+interface Props {
+  name?: string;
+  tagline?: string;
+  columns?: { title: string; links: { href: string; label: string }[] }[];
+  smallPrint?: string;
+  variant?: 'columns' | 'compact' | 'newsletter';
+  /** The newsletter variant's form: it posts to your mailing tool's action */
+  newsletter?: { action: string; title?: string; text?: string; button?: string };
+}
+
+const info = await storeInfo();
+const {
+  name = info?.store.name || 'Store',
+  tagline,
+  columns = [
+    { title: 'Shop', links: [{ href: '/products', label: 'All products' }, { href: '/checkout', label: 'Checkout' }] },
+    { title: 'Account', links: [{ href: '/account/sign-in', label: 'Sign in' }, { href: '/account/orders', label: 'Orders' }] },
+  ],
+  smallPrint = `© ${new Date().getFullYear()} ${name}`,
+  variant,
+  newsletter,
+} = Astro.props;
+const look = variant && variant !== 'columns' ? variant : undefined;
+---
+<footer class="fct-store-footer" data-variant={look}>
+  {look === 'compact' ? (
+    <div data-part="inner">
+      <strong data-part="brand">{name}</strong>
+      <nav data-part="links" aria-label="Footer">
+        <ul>{columns.flatMap((column) => column.links).map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+      </nav>
+      <p data-part="small-print">{smallPrint}</p>
+    </div>
+  ) : (
+    <>
+      {look === 'newsletter' && newsletter && (
+        <div data-part="signup">
+          <Newsletter action={newsletter.action} title={newsletter.title || 'Stay in the loop'} text={newsletter.text} button={newsletter.button} headingLevel={2} id="fct-footer-newsletter" />
+        </div>
+      )}
+      <div data-part="inner">
+        <div data-part="brand">
+          <strong>{name}</strong>
+          {tagline && <p>{tagline}</p>}
+        </div>
+        {columns.map((column) => (
+          <nav data-part="column" aria-label={column.title}>
+            <h2>{column.title}</h2>
+            <ul>{column.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+          </nav>
+        ))}
+        <slot />
+      </div>
+      <p data-part="small-print">{smallPrint}</p>
+    </>
+  )}
+</footer>

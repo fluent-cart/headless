@@ -1,0 +1,32 @@
+---
+/**
+ * A promotion with a countdown, from config. Rendered only while `endsAt` is
+ * in the future; the script ticks each minute and removes it at the end.
+ */
+interface Props { heading: string; text?: string; endsAt: string; cta?: { label: string; href: string } }
+const { heading, text, endsAt, cta } = Astro.props;
+const left = Date.parse(endsAt) - Date.now();
+const values = [Math.floor(left / 864e5), Math.floor(left / 36e5) % 24, Math.floor(left / 6e4) % 60];
+---
+{left > 0 && (
+  <section class="tf-section tf-countdown" data-tf-countdown data-ends-at={endsAt} aria-labelledby="tf-countdown-title">
+    <div>
+      <h2 id="tf-countdown-title">{heading}</h2>
+      {text && <p>{text}</p>}
+    </div>
+    <dl class="tf-timer" aria-label="Time left">
+      {['days', 'hours', 'minutes'].map((unit, index) => <div><dt>{unit}</dt><dd data-unit={unit}>{String(values[index]).padStart(2, '0')}</dd></div>)}
+    </dl>
+    {cta && <a class="tf-button" href={cta.href}>{cta.label}</a>}
+  </section>
+)}
+{left > 0 && (
+  <script is:inline>
+    // Ended since the build: gone before the first paint, so nothing moves
+    (function (section) { if (section && Date.parse(section.getAttribute('data-ends-at')) <= Date.now()) section.remove(); })(document.currentScript.previousElementSibling);
+  </script>
+)}
+<script>
+  import { startCountdown } from '../scripts/countdown.js';
+  document.querySelectorAll<HTMLElement>('[data-tf-countdown]').forEach((section) => startCountdown(section));
+</script>

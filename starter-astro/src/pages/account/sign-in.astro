@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import SignIn from '@fluent-cart/astro/SignIn.astro';
+---
+<Base title="Sign in">
+  <div class="sign-in">
+    <h1 class="page-title">Sign in</h1>
+    <p class="muted">We email you a 6-digit code. No password needed.</p>
+    <SignIn redirect="/account" />
+  </div>
+  <style>
+    .sign-in { display: grid; gap: 0.75rem; max-width: 380px; margin: 3rem auto 0; }
+    .sign-in p { margin: 0 0 0.5rem; }
+  </style>
+</Base>

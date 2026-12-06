@@ -1,0 +1,9 @@
+---
+import CheckoutLayout from '../layouts/CheckoutLayout.astro';
+import CheckoutForm from '@fluent-cart/astro/CheckoutForm.astro';
+// layout="classic": the form beside a full-height summary. /checkout/split shows the other preset
+---
+<CheckoutLayout title="Checkout">
+  <h1 class="fct-visually-hidden">Checkout</h1>
+  <CheckoutForm receiptUrl="/receipt" layout="classic" />
+</CheckoutLayout>

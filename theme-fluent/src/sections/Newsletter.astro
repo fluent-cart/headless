@@ -1,0 +1,14 @@
+---
+/** Email sign-up. `action` posts the form to your list (FluentCRM or another); the API has no sign-up endpoint */
+interface Props { heading: string; text: string; action?: string }
+const { heading, text, action } = Astro.props;
+---
+<section class="tf-section tf-newsletter">
+  <h2>{heading}</h2>
+  <p>{text}</p>
+  <form method="post" action={action ?? '#'}>
+    <label class="tf-visually-hidden" for="tf-newsletter-email">Email</label>
+    <input class="fct-input" id="tf-newsletter-email" type="email" name="email" placeholder="Email address" autocomplete="email" required />
+    <button class="tf-button" type="submit">Sign up</button>
+  </form>
+</section>

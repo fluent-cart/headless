@@ -1,0 +1,24 @@
+---
+/**
+ * One part of the signed-in customer's account. Each part loads its own data
+ * in the browser with the customer token.
+ *
+ *   <Account section="orders" orderUrl="/account/order" />
+ *   <Account section="dashboard" />  (greeting, counts, recent orders, active subscriptions)
+ */
+interface Props {
+  section: 'dashboard' | 'profile' | 'addresses' | 'orders' | 'order' | 'downloads' | 'subscriptions' | 'subscription' | 'licenses';
+  signInUrl?: string;
+  orderUrl?: string;
+  subscriptionUrl?: string;
+  /** The level of the element's page header (default 2); 1 when the page has no heading of its own */
+  headingLevel?: number;
+}
+
+const { section, signInUrl = '/account/sign-in', orderUrl = '/account/order', subscriptionUrl = '/account/subscription', headingLevel = 2 } = Astro.props;
+const Tag = `fct-account-${section}`;
+---
+<Tag sign-in-url={signInUrl} order-url={orderUrl} subscription-url={subscriptionUrl} heading-level={headingLevel}><p>Loading…</p></Tag>
+<script>
+  import '@fluent-cart/astro/elements/account';
+</script>

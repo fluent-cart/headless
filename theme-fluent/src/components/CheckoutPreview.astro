@@ -1,0 +1,70 @@
+---
+/**
+ * /elements only: a build-time picture of the kit's checkout parts in a given
+ * look, from sample data, in the same markup and classes <fct-checkout> draws,
+ * so the kit's CSS styles it. No checkout script loads; the payment radios
+ * work by CSS alone (tabs, accordion). Nothing here ships in a real checkout.
+ */
+import Image from '@fluent-cart/astro/Image.astro';
+
+interface Props {
+  id: string;
+  products: any[];
+  payment?: 'cards' | 'list' | 'tabs' | 'accordion';
+  summary?: 'card' | 'minimal';
+  pay?: 'full' | 'lock' | 'large';
+  coupon?: 'inline' | 'link';
+  show?: ('summary' | 'payment' | 'pay')[];
+}
+const { id, products, payment, summary, pay, coupon, show = ['summary', 'payment', 'pay'] } = Astro.props;
+const money = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
+const lines = products.slice(0, 2).map((product, index) => ({ product, quantity: index + 1, total: Math.round(Number(product.price_range.min.amount) * 100) * (index + 1) }));
+const subtotal = lines.reduce((sum, line) => sum + line.total, 0);
+const gateways = [
+  { slug: 'card', title: 'Card', note: 'Card fields appear here.' },
+  { slug: 'paypal', title: 'PayPal', note: 'The PayPal button appears here.' },
+  { slug: 'cash', title: 'Cash on delivery', note: 'Pay when your order arrives.' },
+];
+---
+<div class="fct-checkout-look tf-checkout-preview" data-preview data-payment={payment && payment !== 'cards' ? payment : undefined} data-summary={summary && summary !== 'card' ? summary : undefined} data-pay={pay && pay !== 'full' ? pay : undefined}>
+  {show.includes('summary') && (
+    <div class="tf-preview-summary">
+      <fct-order-summary>
+        <h2 data-part="title">Order summary</h2>
+        <ul data-part="lines">
+          {lines.map((line) => (
+            <li data-part="line">
+              <span data-part="media" data-fct-frame>{line.product.images[0] && <Image image={line.product.images[0]} sizes="56px" />}<span data-part="quantity"><span class="fct-visually-hidden">Quantity </span>{line.quantity}</span></span>
+              <span data-part="line-title">{line.product.title}</span>
+              <span data-part="line-total">{money(line.total)}</span>
+            </li>
+          ))}
+        </ul>
+        {coupon !== 'link' && (
+          <div class="fct-coupon"><div data-part="row"><input class="fct-input" placeholder="Discount code" aria-label="Discount code (preview)" /><button type="button" class="fct-button" data-variant="secondary">Apply</button></div></div>
+        )}
+        <dl data-part="totals" class="fct-totals">
+          <div data-part="row"><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
+          <div data-part="row"><dt>Shipping</dt><dd>Free</dd></div>
+          <div data-part="grand"><dt>Total</dt><dd>{money(subtotal)}</dd></div>
+        </dl>
+      </fct-order-summary>
+      {coupon === 'link' && <details class="fct-coupon-link"><summary>Have a discount code?</summary><div class="fct-coupon"><div data-part="row"><input class="fct-input" placeholder="Discount code" aria-label="Discount code (preview)" /><button type="button" class="fct-button" data-variant="secondary">Apply</button></div></div></details>}
+    </div>
+  )}
+  {show.includes('payment') && (
+    <section class="fct-payment" aria-labelledby={`${id}-title`}>
+      <h3 id={`${id}-title`}>Payment</h3>
+      <div role="radiogroup" aria-labelledby={`${id}-title`} class="fct-payment-methods fct-payment-view-logo">
+        {gateways.map((gateway, index) => (
+          <div class="fct-gateway">
+            <input type="radio" name={`${id}-method`} id={`${id}-${gateway.slug}`} value={gateway.slug} checked={index === 0} />
+            <label for={`${id}-${gateway.slug}`}><span data-part="name">{gateway.title}</span></label>
+          </div>
+        ))}
+      </div>
+      <div class="fct-payment-form"><p class="tf-preview-note">Sample: the chosen method's form shows here.</p></div>
+    </section>
+  )}
+  {show.includes('pay') && <button type="button" class="fct-pay">Pay {money(subtotal)}</button>}
+</div>

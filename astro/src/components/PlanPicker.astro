@@ -1,0 +1,22 @@
+---
+/**
+ * Subscription plans as cards: each variant's price per interval, its trial
+ * and sign-up fee, and "Save N%" against the monthly plan when both prices are
+ * known (never guessed). It is a VariantPicker (variant="plans"): the gallery,
+ * the buy box and the add-to-cart button follow it.
+ *
+ *   <PlanPicker product={product} label="Choose your plan" />
+ */
+import VariantPicker from './VariantPicker.astro';
+
+interface Props {
+  product: any;
+  selectedId?: number | null;
+  label?: string;
+  locale?: string;
+  name?: string;
+  [attribute: string]: unknown;
+}
+const { label = 'Plan', ...rest } = Astro.props;
+---
+<VariantPicker {...rest} label={label} variant="plans" />

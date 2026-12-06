@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import Receipt from '@fluent-cart/astro/Receipt.astro';
+---
+<Base title="Your order">
+  <h1 class="fct-visually-hidden">Thank you for your order</h1>
+  <div style="margin-top: 3rem">
+    <Receipt accountUrl="/account/orders" />
+  </div>
+</Base>

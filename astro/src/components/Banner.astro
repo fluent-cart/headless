@@ -1,0 +1,25 @@
+---
+/**
+ * A wide announcement block: a heading, a line of text and one action.
+ *
+ *   <Banner title="Free shipping over $50" text="This week only." action={{ href: '/collections/all', label: 'Shop now' }} />
+ *
+ * variant: accent (default; the accent colour) | soft (a quiet panel) | outline
+ */
+interface Props {
+  title: string;
+  text?: string;
+  action?: { href: string; label: string };
+  variant?: 'accent' | 'soft' | 'outline';
+  headingLevel?: 2 | 3;
+}
+const { title, text, action, variant, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}`;
+---
+<section class="fct-banner" data-variant={variant && variant !== 'accent' ? variant : undefined}>
+  <div data-part="copy">
+    <Heading data-part="title">{title}</Heading>
+    {text && <p data-part="text">{text}</p>}
+  </div>
+  {action && <a class="fct-button" data-part="action" href={action.href}>{action.label}</a>}
+</section>

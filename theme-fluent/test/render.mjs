@@ -1,0 +1,38 @@
+// Renders the theme's .astro components in Node: Astro's Container API through a Vite dev server
+import { createServer } from 'vite';
+import { getViteConfig } from 'astro/config';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+
+/** Starts the renderer. Call close() in an after() hook. */
+export async function astroRenderer() {
+  const config = await getViteConfig({
+    root,
+    logLevel: 'error',
+    appType: 'custom',
+    server: { middlewareMode: true, hmr: false, ws: false },
+    optimizeDeps: { noDiscovery: true, include: [] },
+    plugins: [{
+      // Before the fluentCart() integration's own: the store is never called from a test
+      name: 'test-fluent-cart-config',
+      enforce: 'pre',
+      resolveId: (id) => (id === 'virtual:fluent-cart/config' ? '\0test-config' : undefined),
+      load: (id) => (id === '\0test-config' ? "export default { storeUrl: 'https://shop.example.com', storeKey: 'k', fetch: (...args) => (globalThis.fctTestFetch ? globalThis.fctTestFetch(...args) : Promise.reject(new Error('offline'))) };" : undefined),
+    }],
+  }, { logLevel: 'silent' })({ mode: 'test', command: 'serve' });
+  const server = await createServer({ ...config, configFile: false });
+  const { experimental_AstroContainer } = await server.ssrLoadModule('astro/container');
+  const container = await experimental_AstroContainer.create();
+
+  return {
+    /** HTML of src/<path>.astro, e.g. 'sections/Hero', with these props */
+    async render(path, props = {}, slots = {}) {
+      const component = await server.ssrLoadModule(`${root}src/${path}.astro`);
+      return container.renderToString(component.default, { props, slots });
+    },
+    /** A module of src/, e.g. 'lib/collections.ts' */
+    load: (path) => server.ssrLoadModule(`${root}src/${path}`),
+    close: () => server.close(),
+  };
+}

@@ -1,0 +1,54 @@
+---
+/**
+ * Customer quotes.
+ *
+ *   <Testimonials items={[{ quote: 'Lovely quality.', name: 'Ana', role: 'Designer', rating: 5, verified: true }]} />
+ *
+ * "Verified buyer" shows only for an item with verified: true; it is never a default.
+ *
+ * variant: cards (default; a grid) | slider (one quote at a time in a scroll-snap row, with Previous / Next)
+ */
+import { stars } from './format.js';
+
+interface Props {
+  /** verified: true only for a quote from a real, checked purchase */
+  items: { quote: string; name: string; role?: string; rating?: number; verified?: boolean }[];
+  variant?: 'cards' | 'slider';
+  title?: string;
+  headingLevel?: 2 | 3;
+  /** For the slider's buttons; unique per page */
+  id?: string;
+}
+const { items, variant, title, headingLevel = 2, id = 'fct-testimonials' } = Astro.props;
+const slider = variant === 'slider';
+const Heading = `h${headingLevel}`;
+---
+<section class="fct-testimonials" data-variant={slider ? 'slider' : undefined} aria-labelledby={title ? `${id}-title` : undefined} aria-label={title ? undefined : 'What customers say'}>
+  {(title || slider) && (
+    <div data-part="head">
+      {title && <Heading data-part="title" id={`${id}-title`}>{title}</Heading>}
+      {slider && (
+        <div class="fct-carousel-controls" data-part="controls">
+          <button type="button" data-fct-carousel-prev aria-controls={id} aria-label="Previous quote">‹</button>
+          <button type="button" data-fct-carousel-next aria-controls={id} aria-label="Next quote">›</button>
+        </div>
+      )}
+    </div>
+  )}
+  <ul data-part="list" id={id} data-fct-carousel={slider ? '' : undefined} tabindex={slider ? 0 : undefined} aria-label={slider ? 'Quotes' : undefined}>
+    {items.map((item) => (
+      <li data-part="item">
+        <figure>
+          {item.rating ? <p data-part="rating"><span aria-hidden="true">{stars(item.rating)}</span><span class="fct-visually-hidden">Rated {item.rating} out of 5</span></p> : null}
+          <blockquote data-part="quote">{item.quote}</blockquote>
+          <figcaption data-part="author"><strong>{item.name}</strong>{item.role && <span>{item.role}</span>}{item.verified === true && <span data-part="verified">Verified buyer</span>}</figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+</section>
+{slider && (
+  <script>
+    import '../carousel.js';
+  </script>
+)}

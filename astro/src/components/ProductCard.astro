@@ -1,0 +1,130 @@
+---
+/**
+ * A product tile for a grid: image, title, price and rating, linked to the product page.
+ *
+ *   <ProductCard product={product} />
+ *   <ProductCard product={product} href={`/shop/${product.slug}`} />
+ *   <ProductCard product={product} variant="overlay" imageRatio="portrait" />
+ *
+ * variant: standard (default) | minimal | overlay | horizontal | compact | editorial | bordered
+ * imageRatio: the variant's own (default) | square | portrait | landscape
+ *
+ * The root carries data-price, data-created and data-collections, so a page can
+ * sort and filter built cards in the browser.
+ */
+import Image from './Image.astro';
+import Price from './Price.astro';
+import { stars } from './format.js';
+import { defaultVariant, productItem } from '../analytics.js';
+
+interface Props {
+  product: any;
+  href?: string;
+  /** Heading level of the title, to fit the page outline */
+  headingLevel?: 2 | 3 | 4;
+  loading?: 'lazy' | 'eager';
+  sizes?: string;
+  /** The card's look; omitted is today's standard card */
+  variant?: 'standard' | 'minimal' | 'overlay' | 'horizontal' | 'compact' | 'editorial' | 'bordered';
+  imageRatio?: 'square' | 'portrait' | 'landscape';
+  /** The star rating, when the product has reviews (default true) */
+  showRating?: boolean;
+  /** Variant pictures as small round chips under the price (up to 5, then +N), when the variants have their own images */
+  showSwatches?: boolean;
+  /** An Add to cart button for a single-variant product; a product with options gets "Choose options" (a link to its page) */
+  quickAdd?: boolean;
+}
+
+const {
+  product,
+  href = `/products/${product.slug}`,
+  headingLevel = 3,
+  loading = 'lazy',
+  sizes = '(min-width: 72rem) 17rem, (min-width: 40rem) 33vw, 50vw',
+  variant,
+  imageRatio: ratio,
+  showRating = true,
+  showSwatches = false,
+  quickAdd = false,
+} = Astro.props;
+const look = variant && variant !== 'standard' ? variant : undefined;
+// The editorial card is tall by default
+const imageRatio = ratio || (look === 'editorial' ? 'portrait' : undefined);
+// Small pictures: the Sale / Sold out flag sits as a text badge by the price, not over the picture
+const inlineFlag = look === 'horizontal' || look === 'compact';
+const swatches = showSwatches ? product.variants.filter((item: any) => item.image && item.image.url) : [];
+const sellable = product.variants.filter((item: any) => item.in_stock);
+// The editorial card shows the short description as plain text
+const excerpt = look === 'editorial' && product.excerpt ? String(product.excerpt).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+const Heading = `h${headingLevel}`;
+const image = product.images[0];
+const saleOf = (variant: any) => variant.compare_at_price && Number(variant.compare_at_price.amount) > Number(variant.price.amount);
+const onSale = product.variants.some(saleOf);
+// The old price shows only when every variant is on sale: the lowest, struck under its sale price
+const allOnSale = product.variants.length > 0 && product.variants.every(saleOf);
+const lowest = product.variants.reduce((low: any, variant: any) => (!low || Number(variant.price.amount) < Number(low.price.amount) ? variant : low), null);
+const varies = !!product.price_range && product.price_range.min.amount !== product.price_range.max.amount;
+const rating = showRating && product.rating && product.rating.count > 0 ? product.rating : null;
+const firstVariant = defaultVariant(product);
+// GA4 item for view_item_list and select_item (analytics-dom.js)
+const analyticsItem = firstVariant ? JSON.stringify(productItem(product, firstVariant)) : undefined;
+---
+<article
+  class="fct-product-card"
+  data-fct-item={analyticsItem}
+  data-product-id={product.id}
+  data-price={product.price_range ? product.price_range.min.amount : undefined}
+  data-created={product.created_at ?? undefined}
+  data-collections={product.collections.map((collection: any) => collection.slug).join(' ')}
+  data-sold-out={product.in_stock ? undefined : ''}
+  data-variant={look}
+  data-ratio={imageRatio}
+>
+  <a data-part="link" href={href}>
+    <div data-part="media" data-fct-frame>
+      {image && <Image image={image} sizes={sizes} loading={loading} />}
+      {!inlineFlag && (!product.in_stock ? (
+        <span data-part="flag" data-flag="sold-out">Sold out</span>
+      ) : onSale ? (
+        <span data-part="flag" data-flag="sale">Sale</span>
+      ) : null)}
+    </div>
+    <div data-part="body">
+    <Heading data-part="title">{product.title}</Heading>
+    {excerpt && <p data-part="excerpt">{excerpt}</p>}
+    <div data-part="meta">
+      {allOnSale ? (
+        <Price price={lowest.price} compareAt={lowest.compare_at_price} from={varies} data-part="price" />
+      ) : (
+        <Price range={product.price_range} data-part="price" />
+      )}
+      {inlineFlag && (!product.in_stock ? (
+        <span data-part="flag" data-flag="sold-out" data-inline>Sold out</span>
+      ) : onSale ? (
+        <span data-part="flag" data-flag="sale" data-inline>Sale</span>
+      ) : null)}
+      {rating && (
+        <span data-part="rating">
+          <span aria-hidden="true"><span class="fct-stars">{stars(rating.average)}</span> ({rating.count})</span>
+          <span class="fct-visually-hidden">Rated {rating.average} out of 5 from {rating.count} reviews</span>
+        </span>
+      )}
+    </div>
+    {swatches.length > 0 && (
+      <span data-part="swatches" aria-label={`${product.variants.length} options`}>
+        {swatches.slice(0, 5).map((item: any) => <img src={item.image.sizes?.[0]?.url || item.image.url} alt="" width="20" height="20" loading="lazy" decoding="async" />)}
+        {swatches.length > 5 && <span data-part="more">+{swatches.length - 5}</span>}
+      </span>
+    )}
+    </div>
+  </a>
+  {quickAdd && product.in_stock && (
+    sellable.length === 1 && product.variants.length === 1 ? (
+      <fct-add-to-cart variation-id={sellable[0].id} quantity="1" data-part="quick-add">
+        <button type="button" class="fct-button" data-variant="secondary" aria-label={`Add ${product.title} to cart`}>Add to cart</button>
+      </fct-add-to-cart>
+    ) : (
+      <a class="fct-button" data-variant="secondary" data-part="quick-add" href={href} aria-label={`Choose options for ${product.title}`}>Choose options</a>
+    )
+  )}
+</article>

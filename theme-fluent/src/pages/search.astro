@@ -1,0 +1,40 @@
+---
+import Theme from '../layouts/Theme.astro';
+import ProductGrid from '../components/ProductGrid.astro';
+import SearchBox from '@fluent-cart/astro/SearchBox.astro';
+import { catalog } from '../lib/catalog';
+
+// Every product's card from the build; GET products?search= picks which show, in its order.
+// A product published after the last build has no card until the next build.
+const products = await catalog();
+---
+<Theme title="Search" noindex>
+  <section class="tf-section tf-page tf-search-page" data-tf-search-page>
+    <h1 class="tf-page-title" data-part="title">Search</h1>
+    <div class="tf-search-form"><SearchBox /></div>
+    <p class="tf-result-count" data-part="results-status" aria-live="polite">Type at least 2 characters to search.</p>
+    <!-- ?q= is known only in the browser: apply it before the first paint, so the title, the field and the
+         reserved results area are already in place and nothing moves when the answer comes -->
+    <script is:inline>
+      (function () {
+        var query = (new URLSearchParams(location.search).get('q') || '').trim();
+        if (query.length < 2) return;
+        var root = document.querySelector('[data-tf-search-page]');
+        root.setAttribute('data-query', '');
+        root.querySelector('[data-part="title"]').textContent = 'Results for \u201c' + query + '\u201d';
+        root.querySelector('[data-part="results-status"]').textContent = 'Searching\u2026';
+        var field = root.querySelector('input[name="q"]');
+        if (field) field.value = query;
+      })();
+    </script>
+    <ProductGrid products={products} listName="Search results" listId="search_results" headingLevel={2} id="tf-search-results" pending>
+      <li data-part="empty" class="tf-empty" hidden><p>No products match your search.</p><a class="tf-button tf-button-quiet" href="/collections/all">Browse all products</a></li>
+    </ProductGrid>
+  </section>
+  <script>
+    import { getClient } from '@fluent-cart/astro/client';
+    import { trackListView } from '@fluent-cart/astro/analytics-dom';
+    import { showSearchResults } from '../scripts/search-page.js';
+    showSearchResults(document, location.search, (query) => getClient().store.product.list({ search: query, per_page: 48 }), trackListView);
+  </script>
+</Theme>

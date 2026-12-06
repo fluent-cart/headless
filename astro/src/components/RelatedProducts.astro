@@ -1,0 +1,35 @@
+---
+/**
+ * "You may also like" under a product: products from the same collections first,
+ * then from the rest of the catalog; never the product itself or a sold-out one.
+ * Built from the catalog you pass in, so it makes no API call.
+ *
+ *   ---
+ *   const catalog = (await getCollection('products')).map((entry) => entry.data);
+ *   ---
+ *   <RelatedProducts product={product} products={catalog} />
+ *
+ * Renders nothing when no product qualifies.
+ */
+import ProductGrid from './ProductGrid.astro';
+import { relatedProducts } from '../related.js';
+
+interface Props {
+  product: any;
+  /** The catalog to choose from */
+  products: any[];
+  limit?: number;
+  title?: string;
+  href?: (product: any) => string;
+}
+
+const { product, products, limit = 4, title = 'You may also like', href } = Astro.props;
+const related = relatedProducts(product, products, { limit });
+const id = `fct-related-${product.id}`;
+---
+{related.length > 0 && (
+  <section class="fct-related-products" aria-labelledby={id}>
+    <h2 id={id} data-part="title">{title}</h2>
+    <ProductGrid products={related} headingLevel={3} listName="Related products" listId="related_products" href={href} />
+  </section>
+)}

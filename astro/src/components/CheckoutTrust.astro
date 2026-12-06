@@ -1,0 +1,26 @@
+---
+/**
+ * A quiet trust line for a checkout: a padlock, the payment methods the store
+ * accepts (from GET /storefront/store at build time) and, if you give one,
+ * your returns line. Static HTML: it adds no script.
+ *
+ *   <CheckoutTrust returns="Free returns within 30 days." />
+ *
+ * CheckoutForm renders it under Pay with `trust` (true, or { returns }).
+ */
+import { storeInfo } from './store-info.js';
+
+interface Props {
+  returns?: string;
+  /** Override the accepted methods' names */
+  methods?: string[];
+}
+const info = await storeInfo();
+const { returns, methods } = Astro.props;
+const accepted = methods ?? (info && info.checkout_mode !== 'hosted' ? info.gateways.filter((gateway: any) => gateway.slug !== 'saved_card').map((gateway: any) => gateway.title) : []);
+---
+<p class="fct-checkout-trust" data-part="trust">
+  <svg data-part="trust-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3" /></svg>
+  <span>Secure checkout{accepted.length > 0 && <>. We accept {accepted.join(', ')}</>}.</span>
+  {returns && <span data-part="trust-returns">{returns}</span>}
+</p>

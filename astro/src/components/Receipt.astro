@@ -1,0 +1,17 @@
+---
+/**
+ * The order receipt, read in the browser from ?order=…&token=… in the page URL.
+ *
+ *   <Receipt />
+ *   <Receipt accountUrl="/account/orders" />   adds a link to the customer's account
+ */
+interface Props {
+  accountUrl?: string;
+}
+
+const { accountUrl } = Astro.props;
+---
+<fct-receipt account-url={accountUrl}><p>Loading your receipt…</p></fct-receipt>
+<script>
+  import '@fluent-cart/astro/elements/receipt';
+</script>

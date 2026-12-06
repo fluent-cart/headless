@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import ProductGrid from '@fluent-cart/astro/ProductGrid.astro';
+import SearchBox from '@fluent-cart/astro/SearchBox.astro';
+import Base from '../layouts/Base.astro';
+
+// Every product's card, built like /products; the search API picks which show, in its order.
+// A product published after the last build has no card until the next build.
+const products = (await getCollection('products')).map((entry) => entry.data);
+---
+<Base title="Search" wide noindex>
+  <p class="crumbs"><a href="/">Home</a> / Search</p>
+  <h1 class="page-title" id="search-title">Search</h1>
+  <div class="search-form"><SearchBox /></div>
+
+  <p id="search-status" class="muted" aria-live="polite">Type at least 2 characters to search.</p>
+  <ProductGrid products={products} id="results" headingLevel={2} listName="Search results" data-fct-list-pending>
+    <p slot="empty">No products match. <a href="/products">Browse all products</a></p>
+  </ProductGrid>
+  <!-- ?q= is known only in the browser: apply it before the first paint, so the title, the field and the
+       reserved results area are in place and nothing moves when the answer comes (the module script below runs later) -->
+  <script is:inline>
+    (function () {
+      var query = (new URLSearchParams(location.search).get('q') || '').trim();
+      if (query.length < 2) return;
+      document.getElementById('results').setAttribute('data-query', '');
+      document.getElementById('search-title').textContent = 'Results for \u201c' + query + '\u201d';
+      document.getElementById('search-status').textContent = 'Searching\u2026';
+      var field = document.querySelector('.search-form input[name="q"]');
+      if (field) field.value = query;
+    })();
+  </script>
+
+  <style>
+    .search-form { max-width: 36rem; margin: 1rem 0 0.5rem; }
+    /* Until a search runs, no card shows. :global: the cards are ProductGrid's markup, outside this page's scope */
+    :global(#results[data-fct-list-pending] > li[data-part='item']) { display: none; }
+    /* With a query, the results area keeps a screen's height from the first paint: the footer does not jump */
+    :global(#results[data-query]) { min-height: 80vh; }
+  </style>
+
+  <script>
+    import { getClient } from '@fluent-cart/astro/client';
+    import { trackListView } from '@fluent-cart/astro/analytics-dom';
+
+    const MIN = 2;
+    const grid = document.getElementById('results')!;
+    const status = document.getElementById('search-status')!;
+    const title = document.getElementById('search-title')!;
+    const empty = grid.querySelector<HTMLElement>('[data-part="empty"]')!;
+    const items = new Map(
+      [...grid.querySelectorAll<HTMLElement>('li[data-part="item"]')].map((item) => [item.querySelector<HTMLElement>('.fct-product-card')!.dataset.productId, item]),
+    );
+    const query = (new URLSearchParams(location.search).get('q') ?? '').trim();
+
+    // The page is static: the field gets the query here
+    const field = document.querySelector<HTMLInputElement>('.search-form input[name="q"]');
+    if (field) field.value = query;
+
+    if (query.length >= MIN) {
+      title.textContent = `Results for “${query}”`;
+      document.title = `Search: ${query}`;
+      status.textContent = 'Searching…';
+      getClient()
+        .store.product.list({ search: query, per_page: 48 })
+        .then((page) => {
+          // The API's order; a product with no card here (published after the build) is left out
+          const found = page.products.map((product) => items.get(String(product.id))).filter((item): item is HTMLElement => !!item);
+          items.forEach((item) => (item.hidden = true));
+          grid.prepend(...found);
+          found.forEach((item) => (item.hidden = false));
+          grid.removeAttribute('data-fct-list-pending');
+          empty.hidden = found.length > 0;
+          status.textContent = `${found.length} ${found.length === 1 ? 'product' : 'products'}`;
+          trackListView(grid);
+        })
+        .catch(() => {
+          status.textContent = 'Search is not available right now. Please try again.';
+        });
+    }
+  </script>
+</Base>

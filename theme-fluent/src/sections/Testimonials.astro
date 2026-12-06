@@ -1,0 +1,40 @@
+---
+/**
+ * Quotes from the store's own approved reviews, fetched at build time, so the
+ * section never shows made-up praise. Nothing renders when the store has none.
+ */
+import { getClient } from '@fluent-cart/astro/client';
+import type { Product } from '@fluent-cart/storefront';
+
+interface Props { title: string; limit?: number; products: Product[] }
+const { title, limit = 3, products } = Astro.props;
+const reviewed = products.filter((product) => product.rating && product.rating.count > 0).slice(0, 6);
+const quotes: { text: string; author: string; product: string; rating: number | null; verified: boolean }[] = [];
+for (const product of reviewed) {
+  if (quotes.length >= limit) break;
+  try {
+    const page = await getClient().store.product.reviews(product.slug);
+    for (const review of page.reviews) {
+      if (quotes.length < limit && review.content) quotes.push({ text: review.content, author: review.reviewer_name || 'A customer', product: product.title, rating: review.rating, verified: review.is_verified });
+    }
+  } catch {
+    // A review call that fails leaves the section shorter
+  }
+}
+---
+{quotes.length > 0 && (
+  <section class="tf-section tf-quotes-section">
+    <div class="tf-section-head"><h2>{title}</h2></div>
+    <ul class="tf-quotes">
+      {quotes.map((quote) => (
+        <li>
+          <figure>
+            {quote.rating != null && <span class="tf-stars" aria-label={`${quote.rating} out of 5`}>{'★'.repeat(Math.round(quote.rating))}</span>}
+            <blockquote>{quote.text}</blockquote>
+            <figcaption>{quote.author}{quote.verified && ' · Verified buyer'} · <span>{quote.product}</span></figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

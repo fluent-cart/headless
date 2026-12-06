@@ -1,0 +1,11 @@
+---
+import Theme from '../../layouts/Theme.astro';
+import SignIn from '@fluent-cart/astro/SignIn.astro';
+---
+<Theme title="Sign in" noindex>
+  <section class="tf-section tf-sign-in">
+    <h1 class="tf-page-title">Sign in</h1>
+    <p>We email you a 6-digit code. No password needed.</p>
+    <SignIn redirect="/account" />
+  </section>
+</Theme>

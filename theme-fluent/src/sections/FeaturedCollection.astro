@@ -1,0 +1,13 @@
+---
+import ProductGrid from '../components/ProductGrid.astro';
+import type { Product } from '@fluent-cart/storefront';
+
+interface Props { title: string; collection?: string; limit?: number; products: Product[] }
+const { title, collection, limit = 4, products } = Astro.props;
+const chosen = (collection ? products.filter((product) => product.collections.some((item) => item.slug === collection)) : [...products].reverse()).slice(0, limit);
+const href = collection ? `/collections/${collection}` : '/collections/all';
+---
+<section class="tf-section">
+  <div class="tf-section-head"><h2>{title}</h2><a href={href}>View all</a></div>
+  <ProductGrid products={chosen} listName={title} headingLevel={3} />
+</section>

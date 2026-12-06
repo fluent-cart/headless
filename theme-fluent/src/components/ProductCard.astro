@@ -1,0 +1,80 @@
+---
+/**
+ * The theme's product card: the first picture, the second on hover, swatches for
+ * variants with their own picture (they switch the card's picture), badges, and a
+ * quick button (add the only variant, or open the quick view for options).
+ * Its data attributes feed the collection filters; data-fct-item feeds analytics.
+ */
+import Image from '@fluent-cart/astro/Image.astro';
+import Price from '@fluent-cart/astro/Price.astro';
+import { defaultVariant, productItem } from '@fluent-cart/astro/analytics';
+import type { Product } from '@fluent-cart/storefront';
+import { badge, quickAction, swatchVariants, swatchesWorthShowing } from '../lib/cards';
+
+interface Props { product: Product; headingLevel?: 2 | 3; loading?: 'lazy' | 'eager'; position?: number; now?: number }
+const { product, headingLevel = 3, loading = 'lazy', position = 0, now = Date.now() } = Astro.props;
+const Heading = `h${headingLevel}`;
+const href = `/products/${product.slug}`;
+const [first, second] = product.images;
+const pictured = swatchVariants(product);
+const swatches = swatchesWorthShowing(pictured) ? pictured : [];
+const shownSwatches = swatches.slice(0, 5);
+const flag = badge(product, now);
+const action = quickAction(product);
+const saleOf = (variant: any) => variant.compare_at_price && Number(variant.compare_at_price.amount) > Number(variant.price.amount);
+const allOnSale = product.variants.length > 0 && product.variants.every(saleOf);
+const lowest = product.variants.reduce((low: any, variant: any) => (!low || Number(variant.price.amount) < Number(low.price.amount) ? variant : low), null);
+const varies = !!product.price_range && product.price_range.min.amount !== product.price_range.max.amount;
+const firstVariant = defaultVariant(product);
+const sizes = '(min-width: 64rem) 22vw, (min-width: 40rem) 33vw, 50vw';
+const srcsetOf = (image: any) => [...image.sizes.map((size: any) => `${size.url} ${size.width}w`), ...(image.width ? [`${image.url} ${image.width}w`] : [])].join(', ');
+const LABELS = { 'sold-out': 'Sold out', sale: 'Sale', new: 'New' };
+---
+<article
+  class="tf-card"
+  data-tf-card
+  data-fct-item={firstVariant ? JSON.stringify(productItem(product, firstVariant)) : undefined}
+  data-product-id={product.id}
+  data-slug={product.slug}
+  data-title={product.title.toLowerCase()}
+  data-price={product.price_range ? product.price_range.min.amount : undefined}
+  data-price-max={product.price_range ? product.price_range.max.amount : undefined}
+  data-created={product.created_at ?? undefined}
+  data-collections={product.collections.map((collection) => collection.slug).join(' ')}
+  data-available={product.in_stock ? '1' : '0'}
+  data-sale={product.variants.some((variant) => variant.compare_at_price && Number(variant.compare_at_price.amount) > Number(variant.price.amount)) ? '1' : '0'}
+  data-position={position}
+>
+  <div class="tf-card-media tf-media" data-fct-frame>
+    <a href={href} tabindex="-1" aria-hidden="true" class="tf-card-image-link">
+      {first && <Image image={first} sizes={sizes} loading={loading} class="tf-card-img" />}
+      {second && <Image image={second} sizes={sizes} loading="lazy" class="tf-card-img-alt" />}
+    </a>
+    {flag && <span class={`tf-badge tf-badge-${flag}`}>{LABELS[flag]}</span>}
+    {action && (
+      <div class="tf-card-quick">
+        {action.kind === 'add' ? (
+          <fct-add-to-cart variation-id={action.variantId} quantity="1">
+            <button type="button" class="tf-quick-button" aria-label={`Quick add: ${product.title}`}><span class="tf-quick-icon" aria-hidden="true">+</span><span class="tf-quick-text">Add to cart</span></button>
+          </fct-add-to-cart>
+        ) : (
+          <button type="button" class="tf-quick-button" data-tf-quick-view={product.slug} aria-haspopup="dialog" aria-label={`Choose options: ${product.title}`}><span class="tf-quick-icon" aria-hidden="true">+</span><span class="tf-quick-text">Choose options</span></button>
+        )}
+      </div>
+    )}
+  </div>
+  <div class="tf-card-body">
+    <Heading class="tf-card-title"><a href={href}>{product.title}</a></Heading>
+    {allOnSale ? <Price price={lowest.price} compareAt={lowest.compare_at_price} from={varies} /> : <Price range={product.price_range} />}
+    {shownSwatches.length > 1 && (
+      <div class="tf-swatches" role="group" aria-label={`Options of ${product.title}`}>
+        {shownSwatches.map((variant, index) => (
+          <button type="button" class="tf-swatch" aria-label={variant.title} aria-pressed={index === 0 ? 'true' : 'false'} data-variant-id={variant.id} data-src={variant.image!.url} data-srcset={srcsetOf(variant.image)}>
+            <img src={(variant.image!.sizes[0] ?? variant.image!).url} alt="" width="28" height="28" loading="lazy" />
+          </button>
+        ))}
+        {swatches.length > shownSwatches.length && <span class="tf-swatch-more">+{swatches.length - shownSwatches.length}</span>}
+      </div>
+    )}
+  </div>
+</article>

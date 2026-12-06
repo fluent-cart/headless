@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import CollectionNav from '@fluent-cart/astro/CollectionNav.astro';
+import FeaturedProducts from '@fluent-cart/astro/FeaturedProducts.astro';
+import Hero from '@fluent-cart/astro/Hero.astro';
+import Base from '../layouts/Base.astro';
+import { collectionsOf } from '../lib/catalog';
+
+const products = (await getCollection('products')).map((entry) => entry.data);
+---
+<Base title="FluentCart Astro starter" wide>
+  <Hero
+    eyebrow="New in the store"
+    title="Everything you need, in one place."
+    text="Browse the catalog, pay on this site, and manage your orders in your account."
+    actions={[{ href: '/products', label: 'Shop the collection' }, { href: '/account', label: 'Your account', secondary: true }]}
+    image={products.find((product) => product.images.length)?.images[0]}
+  />
+
+  <div style="margin-top: 1.75rem"><CollectionNav collections={collectionsOf(products)} /></div>
+
+  <FeaturedProducts products={products} title="New in" limit={8} />
+
+</Base>

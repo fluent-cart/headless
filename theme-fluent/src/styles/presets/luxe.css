@@ -1,0 +1,31 @@
+/*
+ * Preset "Luxe": calm and editorial. Warm ivory, deep green ink, a serif display
+ * face from the system (no web font), hairline borders, generous space.
+ */
+:where(:root[data-preset='luxe']) {
+  --fct-accent: #1f3a32;
+  --fct-accent-contrast: #f7f3ec;
+  --fct-text: #23201c;
+  --fct-text-muted: #6b6458;
+  --fct-surface: #f7f3ec;
+  --fct-surface-2: #efe8dc;
+  --fct-border: #cfc5b4;
+  --fct-divider: #e4dccd;
+  --fct-sale: #8a3b2a;
+  --fct-radius: 2px;
+  --fct-radius-lg: 4px;
+  --fct-font: 'Avenir Next', Avenir, 'Segoe UI', system-ui, sans-serif;
+
+  --tf-font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --tf-heading-weight: 500;
+  --tf-heading-tracking: 0;
+  --tf-eyebrow-case: uppercase;
+  --tf-eyebrow-tracking: 0.22em;
+  --tf-section-space: 96px;
+  --tf-page-width: 74rem;
+  --tf-button-radius: 2px;
+  --tf-hero-height: min(82svh, 680px);
+  --tf-announce-bg: #1f3a32;
+  --tf-announce-fg: #f7f3ec;
+  --tf-tile-overlay: linear-gradient(180deg, transparent 50%, rgb(31 58 50 / 55%));
+}

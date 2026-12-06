@@ -1,0 +1,31 @@
+/*
+ * Preset "Bold": loud and graphic. Saturated accent, heavy uppercase headings,
+ * square corners, tight spacing.
+ */
+:where(:root[data-preset='bold']) {
+  --fct-accent: #d63c16;
+  --fct-accent-contrast: #ffffff;
+  --fct-text: #101010;
+  --fct-text-muted: #4a4a4a;
+  --fct-surface: #ffffff;
+  --fct-surface-2: #f2efe9;
+  --fct-border: #101010;
+  --fct-divider: #e2ded6;
+  --fct-sale: #d63c16;
+  --fct-radius: 0px;
+  --fct-radius-lg: 0px;
+  --fct-font: 'Arial Narrow', 'Helvetica Neue', Arial, system-ui, sans-serif;
+
+  --tf-font-display: Impact, 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+  --tf-heading-weight: 800;
+  --tf-heading-tracking: 0.01em;
+  --tf-eyebrow-case: uppercase;
+  --tf-eyebrow-tracking: 0.12em;
+  --tf-section-space: 56px;
+  --tf-page-width: 82rem;
+  --tf-button-radius: 0px;
+  --tf-hero-height: min(86svh, 720px);
+  --tf-announce-bg: #101010;
+  --tf-announce-fg: #ffffff;
+  --tf-tile-overlay: linear-gradient(180deg, transparent 35%, rgb(16 16 16 / 70%));
+}

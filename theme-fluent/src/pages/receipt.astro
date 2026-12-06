@@ -1,0 +1,10 @@
+---
+import Theme from '../layouts/Theme.astro';
+import Receipt from '@fluent-cart/astro/Receipt.astro';
+---
+<Theme title="Your order" noindex>
+  <section class="tf-section tf-page">
+    <h1 class="tf-visually-hidden">Thank you for your order</h1>
+    <Receipt accountUrl="/account/orders" />
+  </section>
+</Theme>

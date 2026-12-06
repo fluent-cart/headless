@@ -1,0 +1,34 @@
+---
+/**
+ * An email sign-up form. It posts to `action` (your mailing tool's form URL);
+ * the kit has no mailing list of its own.
+ *
+ *   <Newsletter action="https://example.com/subscribe" title="Get the first look" text="New arrivals, once a month." />
+ *
+ * variant: inline (default; a heading and the field side by side) | banner (a centred band on the accent colour)
+ */
+interface Props {
+  action: string;
+  title?: string;
+  text?: string;
+  button?: string;
+  variant?: 'inline' | 'banner';
+  /** The email field's name (default "email") */
+  name?: string;
+  headingLevel?: 2 | 3;
+  id?: string;
+}
+const { action, title = 'Join our newsletter', text, button = 'Sign up', variant, name = 'email', headingLevel = 2, id = 'fct-newsletter' } = Astro.props;
+const Heading = `h${headingLevel}`;
+---
+<section class="fct-newsletter" data-variant={variant === 'banner' ? 'banner' : undefined} aria-labelledby={`${id}-title`}>
+  <div data-part="copy">
+    <Heading data-part="title" id={`${id}-title`}>{title}</Heading>
+    {text && <p data-part="text">{text}</p>}
+  </div>
+  <form data-part="form" method="post" action={action}>
+    <label for={`${id}-email`} class="fct-visually-hidden">Email address</label>
+    <input id={`${id}-email`} class="fct-input" type="email" name={name} autocomplete="email" required placeholder="Email address" />
+    <button type="submit" class="fct-button">{button}</button>
+  </form>
+</section>

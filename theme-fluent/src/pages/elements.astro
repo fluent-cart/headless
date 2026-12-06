@@ -1,0 +1,435 @@
+---
+/**
+ * The element gallery: every storefront element of @fluent-cart/astro in each
+ * of its variants, live with the store's own products, with the line of code
+ * that makes it. The preset links switch the theme's look.
+ */
+import Theme from '../layouts/Theme.astro';
+import ProductCard from '@fluent-cart/astro/ProductCard.astro';
+import ProductGrid from '@fluent-cart/astro/ProductGrid.astro';
+import Hero from '@fluent-cart/astro/Hero.astro';
+import CollectionTiles from '@fluent-cart/astro/CollectionTiles.astro';
+import Banner from '@fluent-cart/astro/Banner.astro';
+import ImageWithText from '@fluent-cart/astro/ImageWithText.astro';
+import USPStrip from '@fluent-cart/astro/USPStrip.astro';
+import Testimonials from '@fluent-cart/astro/Testimonials.astro';
+import LogoStrip from '@fluent-cart/astro/LogoStrip.astro';
+import Newsletter from '@fluent-cart/astro/Newsletter.astro';
+import ProductGallery from '@fluent-cart/astro/ProductGallery.astro';
+import ProductInfo from '@fluent-cart/astro/ProductInfo.astro';
+import VariantPicker from '@fluent-cart/astro/VariantPicker.astro';
+import PlanPicker from '@fluent-cart/astro/PlanPicker.astro';
+import VariantCompare from '@fluent-cart/astro/VariantCompare.astro';
+import Price from '@fluent-cart/astro/Price.astro';
+import StoreHeader from '@fluent-cart/astro/StoreHeader.astro';
+import StoreFooter from '@fluent-cart/astro/StoreFooter.astro';
+import CheckoutTrust from '@fluent-cart/astro/CheckoutTrust.astro';
+import CheckoutPreview from '../components/CheckoutPreview.astro';
+import { catalog, collectionsOf } from '../lib/catalog';
+import { distinctCovers } from '../lib/collections';
+
+const all = await catalog();
+// Products with a picture first: the gallery shows looks
+const products = [...all.filter((product) => product.images.length), ...all.filter((product) => !product.images.length)];
+const three = products.slice(0, 3);
+
+const cards: { variant: string; label: string; note: string; ratio?: string; row?: boolean }[] = [
+  { variant: 'standard', label: 'Standard', note: 'The default: picture, title, price and rating.' },
+  { variant: 'minimal', label: 'Minimal', note: 'Centred, quiet, no frame: for calm, image-led stores.' },
+  { variant: 'overlay', label: 'Overlay', note: 'Title and price on the picture, over a soft shade.', ratio: 'portrait' },
+  { variant: 'bordered', label: 'Bordered', note: 'A framed card with room inside.' },
+  { variant: 'editorial', label: 'Editorial', note: 'Large, with the short description: for few, special products.' },
+  { variant: 'horizontal', label: 'Horizontal', note: 'A list row with the picture on the left.', row: true },
+  { variant: 'compact', label: 'Compact', note: 'Small and dense: side lists and "you may also like".', row: true },
+];
+const grids: { label: string; note: string; code: string; props: Record<string, unknown>; count: number }[] = [
+  { label: 'Grid, 3 columns', note: 'columns 2 to 5 on wide screens; 2 on a phone.', code: '<ProductGrid products={products} columns={3} />', props: { columns: 3 }, count: 6 },
+  { label: 'Grid, 5 columns', note: 'Many small cards.', code: '<ProductGrid products={products} columns={5} card={{ variant: "minimal" }} />', props: { columns: 5, card: { variant: 'minimal' } }, count: 5 },
+  { label: 'Carousel', note: 'One scroll-snap row; swipe, trackpad, arrow keys, or the buttons.', code: '<ProductGrid products={products} variant="carousel" />', props: { variant: 'carousel' }, count: 8 },
+  { label: 'List', note: 'One row per product, horizontal cards.', code: '<ProductGrid products={products} variant="list" />', props: { variant: 'list' }, count: 3 },
+  { label: 'Bento', note: 'The first product large, the rest around it.', code: '<ProductGrid products={products} variant="bento" card={{ imageRatio: "square" }} />', props: { variant: 'bento', card: { imageRatio: 'square' } }, count: 5 },
+  { label: 'Staggered', note: 'Every other column set lower; the reading order stays row by row.', code: '<ProductGrid products={products} variant="staggered" card={{ variant: "overlay" }} />', props: { variant: 'staggered', card: { variant: 'overlay' } }, count: 8 },
+];
+const presets = ['plain', 'bold', 'luxe'];
+// The in-page menu: one entry per element group, as the groups arrive
+const sections: [string, string][] = [
+  ['product-card', 'Cards'],
+  ['product-grid', 'Grids'],
+  ['hero', 'Heroes'],
+  ['collections', 'Collections'],
+  ['content', 'Sections'],
+  ['product-page', 'Product page'],
+  ['header-footer', 'Header & footer'],
+  ['checkout', 'Checkout'],
+];
+const previewProducts = products.filter((product) => product.images.length).slice(0, 2);
+const composition = `<CheckoutForm
+  layout="steps"          // classic | split | steps
+  summary="collapsible"   // card | minimal | collapsible
+  payment="accordion"     // cards | list | tabs | accordion
+  pay="lock"              // full | lock | large
+  coupon="link"           // inline | link
+  express="boxed"         // divider | boxed
+  labelStyle="floating"   // grouped | docked | floating | placeholder
+  trust={{ returns: "Free returns within 30 days." }}
+/>`;
+const demoLinks = [{ href: '/collections/all', label: 'Shop' }, { href: '/collections/menswear', label: 'Menswear' }, { href: '/elements', label: 'Elements' }];
+const demoColumns = [
+  { title: 'Shop', links: [{ href: '/collections/all', label: 'All products' }, { href: '/elements', label: 'Element gallery' }] },
+  { title: 'Help', links: [{ href: '/account', label: 'Your account' }, { href: '/account/orders', label: 'Orders' }] },
+];
+// Product page examples, picked from the catalog by what each one needs to show
+const byImages = [...all].sort((a, b) => b.images.length - a.images.length);
+const galleryProduct = byImages[0];
+const withVariantPictures = all.filter((product) => product.variants.length >= 3 && product.variants.length <= 8 && product.variants.filter((item) => item.image).length >= 3);
+const pickerProduct = withVariantPictures[0] || all.find((product) => product.variants.length > 1) || all[0];
+// A plan product: every option a subscription, the fewest options first
+const planProduct = all.filter((product) => product.variants.length >= 2 && product.variants.every((item) => item.subscription)).sort((a, b) => a.variants.length - b.variants.length)[0]
+  || all.find((product) => product.variants.filter((item) => item.subscription).length >= 2);
+const saleVariant = all.flatMap((product) => product.variants).find((item) => item.compare_at_price && Number(item.compare_at_price.amount) > Number(item.price.amount));
+const galleryLooks = ['thumbs-left', 'thumbs-below', 'grid-2col', 'stacked', 'slider'];
+// On this page only: the all-at-once layouts show fewer pictures (grid 4, stacked 3), so the demo stays a sensible height
+const capped = { ...galleryProduct, images: galleryProduct.images.slice(0, 4) };
+const cappedStack = { ...galleryProduct, images: galleryProduct.images.slice(0, 3) };
+const boxes = all.filter((product) => product.variants.length > 1 && product.images.length).slice(0, 3);
+const pictured = products.filter((product) => product.images.length);
+const heroImage = pictured[0] ? pictured[0].images[0] : null;
+const tiles = distinctCovers(collectionsOf(all), 4).map(({ collection, cover }) => ({ title: collection.name, href: `/collections/${collection.slug}`, image: cover.images[0], count: collection.products.length }));
+const heroes: { variant: string; label: string; note: string; code: string }[] = [
+  { variant: 'split', label: 'Split', note: 'Text beside a picture. The default.', code: '<Hero title="Made for every day" text="…" actions={[{ href: "/collections/all", label: "Shop now" }]} image={image} />' },
+  { variant: 'full-bleed', label: 'Full-bleed', note: 'The picture fills the block; the text sits on a shade.', code: '<Hero variant="full-bleed" title="…" image={image} />' },
+  { variant: 'centered', label: 'Centered', note: 'The text in the middle, the picture as a band under it.', code: '<Hero variant="centered" title="…" image={image} />' },
+  { variant: 'collage', label: 'Collage', note: 'Three product pictures, the first large.', code: '<Hero variant="collage" title="…" images={products.slice(0, 3).map((p) => p.images[0])} />' },
+];
+// Sample content: placeholder names, no "Verified buyer" (that shows only for verified: true)
+const quotes = [
+  { quote: 'A short quote from a customer about the product goes here.', name: 'Customer name', rating: 5 },
+  { quote: 'A second quote: what they liked about the order or the service.', name: 'Customer name', rating: 5 },
+  { quote: 'A third quote, a little shorter.', name: 'Customer name', rating: 4 },
+];
+const promises = [
+  { icon: 'truck', title: 'Free shipping', text: 'On orders over $50' },
+  { icon: 'return', title: '30-day returns', text: 'No questions asked' },
+  { icon: 'lock', title: 'Secure checkout', text: 'Encrypted payments' },
+  { icon: 'chat', title: 'Real support', text: 'People who answer' },
+];
+// Neutral sample wordmarks: put your partners' logos here
+const marks = ['Brand one', 'Brand two', 'Brand three', 'Brand four', 'Brand five'].map((alt) => ({ alt }));
+// Options shown on their own: swatches (variant pictures), quick add, a square picture
+const withOptions = [...products.filter((product) => product.variants.filter((item) => item.image).length > 1), ...products].slice(0, 3);
+---
+<Theme title="Element gallery" description="Every storefront element of the FluentCart Astro kit, in each of its looks, with the code that makes it.">
+  <section class="tf-section tf-page tf-elements">
+    <header class="tf-elements-head">
+      <p class="tf-eyebrow">@fluent-cart/astro</p>
+      <h1 class="tf-page-title">Element gallery</h1>
+      <p class="tf-elements-intro">Every element ships with variants. Mix them to build your own store.</p>
+      <p>Each example is live, with this store's products. Copy the line under it to use it in your Astro store.</p>
+      <nav class="tf-elements-presets" aria-label="Theme preset">
+        <span>Preset:</span>
+        {presets.map((preset) => <a href={`?preset=${preset}`}>{preset[0].toUpperCase() + preset.slice(1)}</a>)}
+      </nav>
+    </header>
+    <nav class="tf-elements-toc" aria-label="Elements on this page">
+      {sections.map(([id, text]) => <a href={`#${id}`}>{text}</a>)}
+    </nav>
+
+    <section class="tf-elements-group" id="product-card" aria-labelledby="product-card-title">
+      <h2 id="product-card-title">ProductCard</h2>
+      <p class="tf-elements-lead">Options for every variant: <code>imageRatio</code> (square, portrait, landscape) and <code>showRating</code>.</p>
+      {cards.map((card) => (
+        <article class="tf-elements-item" id={`card-${card.variant}`}>
+          <h3>{card.label} <code>variant="{card.variant}"</code></h3>
+          <p>{card.note}</p>
+          <ul class="tf-elements-cards" data-row={card.row ? '' : undefined}>
+            {three.map((product) => (
+              <li><ProductCard product={product} variant={card.variant as any} imageRatio={card.ratio as any} headingLevel={4} /></li>
+            ))}
+          </ul>
+          <div class="tf-code"><pre><code>{`<ProductCard product={product}${card.variant === 'standard' ? '' : ` variant="${card.variant}"`}${card.ratio ? ` imageRatio="${card.ratio}"` : ''} />`}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+        </article>
+      ))}
+      <article class="tf-elements-item" id="card-options">
+        <h3>Options <code>showSwatches quickAdd imageRatio</code></h3>
+        <p>Variant pictures as small chips, an Add to cart button (or "Choose options" for a product with variants), and a square picture. They work with every variant.</p>
+        <ul class="tf-elements-cards">
+          {withOptions.map((product) => (
+            <li><ProductCard product={product} showSwatches quickAdd imageRatio="square" headingLevel={4} /></li>
+          ))}
+        </ul>
+        <div class="tf-code"><pre><code>{`<ProductCard product={product} showSwatches quickAdd imageRatio="square" />`}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+    </section>
+
+    <section class="tf-elements-group" id="product-grid" aria-labelledby="product-grid-title">
+      <h2 id="product-grid-title">ProductGrid</h2>
+      <p class="tf-elements-lead"><code>card</code> passes ProductCard options to every card.</p>
+      {grids.map((grid, index) => (
+        <article class="tf-elements-item" id={`grid-${index}`}>
+          <h3>{grid.label}</h3>
+          <p>{grid.note}</p>
+          <ProductGrid products={products.slice(0, grid.count)} headingLevel={4} listName={`Gallery ${grid.label}`} {...(grid.props as any)} />
+          <div class="tf-code"><pre><code>{grid.code}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+        </article>
+      ))}
+    </section>
+
+    <section class="tf-elements-group" id="hero" aria-labelledby="hero-title">
+      <h2 id="hero-title">Hero</h2>
+      <p class="tf-elements-lead"><code>variant="video"</code> plays your muted loop (no autoplay under reduced motion), its poster until then; it is not shown here.</p>
+      {heroes.map((hero) => (
+        <article class="tf-elements-item" id={`hero-${hero.variant}`}>
+          <h3>{hero.label} <code>variant="{hero.variant}"</code></h3>
+          <p>{hero.note}</p>
+          <Hero
+            variant={hero.variant as any}
+            headingLevel={2}
+            eyebrow="New season"
+            title="Made for every day"
+            text="Soft layers and easy fits that last the season."
+            actions={[{ href: '/collections/all', label: 'Shop now' }, { href: '/collections/all', label: 'Browse', secondary: true }]}
+            image={heroImage}
+            images={pictured.slice(0, 3).map((product) => product.images[0])}
+          />
+          <div class="tf-code"><pre><code>{hero.code}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+        </article>
+      ))}
+    </section>
+
+    <section class="tf-elements-group" id="collections" aria-labelledby="collections-title">
+      <h2 id="collections-title">CollectionTiles</h2>
+      {[['label-below', 'Label below', 'The name and count under each picture. The default.'], ['overlay', 'Overlay', 'The name on the picture.'], ['circles', 'Circles', 'Round pictures: for many small collections.'], ['chips', 'Chips', 'One scrolling row of pills: for filters and long lists.']].map(([variant, label, note]) => (
+        <article class="tf-elements-item" id={`tiles-${variant}`}>
+          <h3>{label} <code>variant="{variant}"</code></h3>
+          <p>{note}</p>
+          <CollectionTiles collections={tiles} variant={variant as any} />
+          <div class="tf-code"><pre><code>{`<CollectionTiles collections={collections}${variant === 'label-below' ? '' : ` variant="${variant}"`} />`}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+        </article>
+      ))}
+    </section>
+
+    <section class="tf-elements-group" id="content" aria-labelledby="content-title">
+      <h2 id="content-title">Content sections</h2>
+      <article class="tf-elements-item" id="banner">
+        <h3>Banner <code>variant="accent | soft | outline"</code></h3>
+        <Banner title="Free shipping on orders over $50" text="This week only, on everything in store." action={{ href: '/collections/all', label: 'Shop now' }} headingLevel={3} />
+        <Banner variant="soft" title="New arrivals every Friday" text="Be the first to see them." action={{ href: '/collections/all', label: 'See what is new' }} headingLevel={3} />
+        <Banner variant="outline" title="Need help choosing?" text="Our team answers within a day." action={{ href: '/account', label: 'Contact us' }} headingLevel={3} />
+        <div class="tf-code"><pre><code>{'<Banner title="Free shipping on orders over $50" action={{ href: "/collections/all", label: "Shop now" }} />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+      <article class="tf-elements-item" id="image-with-text">
+        <h3>ImageWithText <code>imageSide="left | right"</code></h3>
+        <ImageWithText image={pictured[1] ? pictured[1].images[0] : heroImage} eyebrow="Our approach" title="Fewer, better things" text="A small range, made well: durable fabrics and careful finishing." action={{ href: '/collections/all', label: 'Shop all' }} headingLevel={3} />
+        <ImageWithText image={pictured[2] ? pictured[2].images[0] : heroImage} imageSide="right" eyebrow="Made to last" title="Built for every season" text="Layers that work from the first cold morning to the last warm evening." action={{ href: '/collections/all', label: 'Browse' }} headingLevel={3} />
+        <div class="tf-code"><pre><code>{'<ImageWithText image={image} imageSide="right" title="Fewer, better things" text="…" />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+      <article class="tf-elements-item" id="usp">
+        <h3>USPStrip <code>variant="row | cards | centered"</code></h3>
+        <USPStrip items={promises} />
+        <USPStrip items={promises} variant="cards" />
+        <USPStrip items={promises} variant="centered" />
+        <div class="tf-code"><pre><code>{'<USPStrip items={[{ icon: "truck", title: "Free shipping", text: "On orders over $50" }]} variant="cards" />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+      <article class="tf-elements-item" id="testimonials">
+        <h3>Testimonials <code>variant="cards | slider"</code></h3>
+        <p>Sample content. "Verified buyer" shows only for a quote with <code>verified: true</code>.</p>
+        <Testimonials items={quotes} title="Loved by customers" headingLevel={4} id="quotes-cards" />
+        <Testimonials items={quotes} variant="slider" title="In their words" headingLevel={4} id="quotes-slider" />
+        <div class="tf-code"><pre><code>{'<Testimonials items={quotes} variant="slider" title="In their words" />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+      <article class="tf-elements-item" id="logos">
+        <h3>LogoStrip</h3>
+        <p>Sample content: neutral wordmarks in place of logos.</p>
+        <LogoStrip title="As featured by" logos={marks} />
+        <div class="tf-code"><pre><code>{'<LogoStrip title="As featured by" logos={[{ src: "/logos/press.svg", alt: "Press" }]} />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+      <article class="tf-elements-item" id="newsletter">
+        <h3>Newsletter <code>variant="inline | banner"</code></h3>
+        <Newsletter action="#newsletter" title="Get the first look" text="New arrivals, once a month." headingLevel={4} id="news-inline" />
+        <Newsletter action="#newsletter" variant="banner" title="Join the list" text="Early access and members-only offers." headingLevel={4} id="news-banner" />
+        <div class="tf-code"><pre><code>{'<Newsletter action="https://your-list.example/subscribe" variant="banner" title="Join the list" />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+    </section>
+
+    <section class="tf-elements-group" id="product-page" aria-labelledby="product-page-title">
+      <h2 id="product-page-title">Product page</h2>
+      <p class="tf-elements-lead">The gallery, the price, the option pickers and the buy box, each in its looks. Every picker drives the gallery and the buy box of its product.</p>
+
+      <article class="tf-elements-item" id="gallery">
+        <h3>ProductGallery <code>variant="thumbs-left | thumbs-below | grid-2col | stacked | slider"</code></h3>
+        <p>{galleryProduct.title}, at product-page width. Pick a layout.</p>
+        <div class="tf-switcher" data-tf-switcher>
+          <div class="tf-switcher-buttons" role="group" aria-label="Gallery layout">
+            {galleryLooks.map((look, index) => <button type="button" aria-pressed={index === 0 ? 'true' : 'false'} data-tf-switch={look}>{look}</button>)}
+          </div>
+          <div class="tf-switcher-panels tf-switcher-gallery">
+            {galleryLooks.map((look, index) => (
+              <div class="tf-switcher-panel" data-tf-panel={look} hidden={index !== 0}>
+                <ProductGallery product={look === 'stacked' ? cappedStack : look === 'grid-2col' ? capped : galleryProduct} variant={look as any} sizes="(min-width: 55rem) 35rem, 100vw" />
+                {(look === 'stacked' || look === 'grid-2col') && galleryProduct.images.length > (look === 'stacked' ? 3 : 4) && <p class="tf-elements-caption">+{galleryProduct.images.length - (look === 'stacked' ? 3 : 4)} more on a product page</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="tf-code"><pre><code data-tf-switch-code="<ProductGallery product={product} variant=&quot;{look}&quot; />">{'<ProductGallery product={product} />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+
+      {saleVariant && (
+        <article class="tf-elements-item" id="price">
+          <h3>Price <code>variant="inline | stacked | large" showSavings</code></h3>
+          <p>"Save N%" shows only for a real sale, rounded down.</p>
+          <div class="tf-elements-prices">
+            <Price price={saleVariant.price} compareAt={saleVariant.compare_at_price} />
+            <Price price={saleVariant.price} compareAt={saleVariant.compare_at_price} variant="stacked" showSavings />
+            <Price price={saleVariant.price} compareAt={saleVariant.compare_at_price} variant="large" showSavings />
+          </div>
+          <div class="tf-code"><pre><code>{'<Price price={variant.price} compareAt={variant.compare_at_price} variant="large" showSavings />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+        </article>
+      )}
+
+      <article class="tf-elements-item" id="picker">
+        <h3>VariantPicker <code>variant="chips | swatches | image-chips | select"</code></h3>
+        <p>{pickerProduct.title}.</p>
+        <div class="tf-elements-pickers">
+          {['chips', 'swatches', 'image-chips', 'select'].map((look) => (
+            <div><p class="tf-elements-caption">{look}</p><VariantPicker product={pickerProduct} variant={look as any} name={`demo-picker-${look}`} label="Colour" /></div>
+          ))}
+        </div>
+        <div class="tf-code"><pre><code>{'<VariantPicker product={product} variant="image-chips" label="Colour" />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+
+      {planProduct && (
+        <article class="tf-elements-item" id="plans">
+          <h3>PlanPicker</h3>
+          <p>{planProduct.title}: subscription plans as cards. "Save N%" compares each plan with the monthly price, only when both are known.</p>
+          <PlanPicker product={planProduct} label="Choose your plan" name="demo-plans" />
+          <div class="tf-code"><pre><code>{'<PlanPicker product={product} label="Choose your plan" />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+        </article>
+      )}
+
+      <article class="tf-elements-item" id="compare">
+        <h3>VariantCompare</h3>
+        <p>Every option side by side: price, billing and stock.</p>
+        <VariantCompare product={planProduct || pickerProduct} />
+        <div class="tf-code"><pre><code>{'<VariantCompare product={product} />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+
+      <article class="tf-elements-item" id="buy-box">
+        <h3>ProductInfo <code>variant="stacked | compact | side-panel"</code></h3>
+        <p>The buy box. Options: <code>picker</code>, <code>priceVariant</code>, <code>showSavings</code>.</p>
+        <ul class="tf-elements-cards tf-elements-boxes">
+          {boxes.map((product, index) => (
+            <li>
+              <p class="tf-elements-caption">{['stacked', 'compact', 'side-panel'][index]}</p>
+              <ProductInfo product={product} variant={(['stacked', 'compact', 'side-panel'][index]) as any} headingLevel={4} stickyBar={false} pickerName={`demo-box-${index}`} picker={index === 1 ? 'select' : undefined} priceVariant={index === 2 ? 'large' : undefined} showSavings={index > 0} />
+            </li>
+          ))}
+        </ul>
+        <div class="tf-code"><pre><code>{'<ProductInfo product={product} variant="side-panel" priceVariant="large" showSavings />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+    </section>
+
+    <section class="tf-elements-group" id="header-footer" aria-labelledby="header-footer-title">
+      <h2 id="header-footer-title">StoreHeader and StoreFooter</h2>
+      <p class="tf-elements-lead">The kit's header and footer. This theme uses its own header; set <code>footer.variant</code> in its config to change its footer.</p>
+      {['logo-left', 'logo-centered', 'minimal'].map((look) => (
+        <article class="tf-elements-item" id={`header-${look}`}>
+          <h3>StoreHeader <code>variant="{look}"</code></h3>
+          <div class="tf-elements-frame"><StoreHeader variant={look as any} links={demoLinks} searchUrl={false} /></div>
+          <div class="tf-code"><pre><code>{`<StoreHeader${look === 'logo-left' ? '' : ` variant="${look}"`} links={links} />`}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+        </article>
+      ))}
+      {['columns', 'compact', 'newsletter'].map((look) => (
+        <article class="tf-elements-item" id={`footer-${look}`}>
+          <h3>StoreFooter <code>variant="{look}"</code></h3>
+          <div class="tf-elements-frame"><StoreFooter variant={look as any} columns={demoColumns} tagline="Everyday basics, made to last." newsletter={look === 'newsletter' ? { action: '#footer-newsletter', title: 'Stay in the loop', text: 'New arrivals, once a month.' } : undefined} /></div>
+          <div class="tf-code"><pre><code>{`<StoreFooter${look === 'columns' ? '' : ` variant="${look}"`} columns={columns}${look === 'newsletter' ? ' newsletter={{ action: "https://your-list.example/join" }}' : ''} />`}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+        </article>
+      ))}
+    </section>
+
+    <section class="tf-elements-group" id="checkout" aria-labelledby="checkout-title">
+      <h2 id="checkout-title">Build your checkout</h2>
+      <p class="tf-elements-lead">CheckoutForm's looks are CSS only: none adds script to the checkout. The previews here are drawn at build time from sample data (no cart, no checkout code); try the radios. <a href="/checkout/steps">The steps layout, live</a> needs something in your cart.</p>
+
+      <article class="tf-elements-item" id="checkout-payment">
+        <h3>Payment methods <code>payment="cards | list | tabs | accordion"</code></h3>
+        <ul class="tf-elements-cards tf-elements-checkout">
+          {['cards', 'list', 'tabs', 'accordion'].map((look) => (
+            <li><p class="tf-elements-caption">{look}</p><CheckoutPreview id={`pay-${look}`} products={previewProducts} payment={look as any} show={['payment']} /></li>
+          ))}
+        </ul>
+        <div class="tf-code"><pre><code>{'<CheckoutForm payment="accordion" />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+
+      <article class="tf-elements-item" id="checkout-summary">
+        <h3>Order summary <code>summary="card | minimal | collapsible"</code> and coupon <code>coupon="inline | link"</code></h3>
+        <p><code>collapsible</code> closes the summary behind a toggle on every screen (as on a phone today).</p>
+        <ul class="tf-elements-cards tf-elements-checkout">
+          <li><p class="tf-elements-caption">card, inline coupon</p><CheckoutPreview id="sum-card" products={previewProducts} show={['summary']} /></li>
+          <li><p class="tf-elements-caption">minimal, coupon link</p><CheckoutPreview id="sum-minimal" products={previewProducts} summary="minimal" coupon="link" show={['summary']} /></li>
+        </ul>
+        <div class="tf-code"><pre><code>{'<CheckoutForm summary="minimal" coupon="link" />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+
+      <article class="tf-elements-item" id="checkout-pay">
+        <h3>Pay button <code>pay="full | lock | large"</code> and trust <code>trust</code></h3>
+        <ul class="tf-elements-cards tf-elements-checkout">
+          {['full', 'lock', 'large'].map((look) => (
+            <li><p class="tf-elements-caption">{look}</p><CheckoutPreview id={`paybtn-${look}`} products={previewProducts} pay={look as any} show={['pay']} /></li>
+          ))}
+        </ul>
+        <CheckoutTrust returns="Free returns within 30 days." />
+        <div class="tf-code"><pre><code>{'<CheckoutForm pay="lock" trust={{ returns: "Free returns within 30 days." }} />'}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+
+      <article class="tf-elements-item" id="checkout-steps">
+        <h3>Steps <code>layout="steps"</code></h3>
+        <p>Contact → Delivery → Payment. Continue checks the step's fields with the checkout's own rules; Back never checks. Its script is a chunk of its own, loaded only for this layout.</p>
+        <ol class="fct-steps" aria-label="Checkout steps (preview)">
+          <li data-step-label="1" data-done><span data-part="step-number">1</span> Contact</li>
+          <li data-step-label="2" aria-current="step"><span data-part="step-number">2</span> Delivery</li>
+          <li data-step-label="3"><span data-part="step-number">3</span> Payment</li>
+        </ol>
+        <p class="tf-elements-caption">Field styles: <code>labelStyle="grouped | docked | floating | placeholder"</code> (they already exist; the theme's checkout uses grouped).</p>
+        <div class="tf-code"><pre><code>{composition}</code></pre><button type="button" data-tf-copy aria-live="polite">Copy</button></div>
+      </article>
+    </section>
+  </section>
+  <script>
+    // Layout switchers: every panel is in the HTML; a button shows its panel, hides the others,
+    // and puts the matching line in the code box (the first layout is the default: no variant)
+    for (const switcher of document.querySelectorAll<HTMLElement>('[data-tf-switcher]')) {
+      const code = switcher.closest('.tf-elements-item')?.querySelector<HTMLElement>('[data-tf-switch-code]');
+      const first = switcher.querySelector<HTMLElement>('[data-tf-switch]')?.dataset.tfSwitch;
+      switcher.addEventListener('click', (event) => {
+        const button = (event.target as Element).closest<HTMLButtonElement>('[data-tf-switch]');
+        if (!button) return;
+        const look = button.dataset.tfSwitch || '';
+        for (const other of switcher.querySelectorAll('[data-tf-switch]')) other.setAttribute('aria-pressed', String(other === button));
+        for (const panel of switcher.querySelectorAll<HTMLElement>('[data-tf-panel]')) panel.hidden = panel.dataset.tfPanel !== look;
+        if (code) code.textContent = look === first ? (code.dataset.tfSwitchCode || '').replace(' variant="{look}"', '') : (code.dataset.tfSwitchCode || '').replace('{look}', look);
+      });
+    }
+    // The newsletter examples are for show: they post nowhere
+    for (const form of document.querySelectorAll<HTMLFormElement>('.tf-elements .fct-newsletter form, .tf-elements .fct-store-footer form')) {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const button = form.querySelector('button');
+        if (button) button.textContent = 'Demo only';
+      });
+    }
+    // Copy a code line; the button says "Copied" for a moment
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-tf-copy]')) {
+      if (!navigator.clipboard) {
+        button.hidden = true;
+        continue;
+      }
+      button.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(button.previousElementSibling?.querySelector('code')?.textContent || '');
+        button.textContent = 'Copied';
+        setTimeout(() => (button.textContent = 'Copy'), 1500);
+      });
+    }
+  </script>
+</Theme>

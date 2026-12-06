@@ -1,0 +1,80 @@
+---
+/**
+ * A large intro block: eyebrow, heading, text, buttons and pictures.
+ *
+ *   <Hero title="Slow mornings, better coffee." text="Small-batch beans." actions={[{ href: '/products', label: 'Shop now' }]} />
+ *   <Hero variant="full-bleed" title="…" image={product.images[0]} />
+ *   <Hero variant="collage" title="…" images={products.slice(0, 3).map((p) => p.images[0])} />
+ *   <Hero variant="video" title="…" video={{ src: '/hero.mp4', poster: image }} />
+ *
+ * variant: split (default) | full-bleed | centered | collage | video
+ * `image` takes a Storefront API image (e.g. a product's first image). With no
+ * image the art side is a plain panel; put your own art in the "media" slot.
+ * The video plays muted and looped, and only when the visitor has not asked
+ * for reduced motion; its poster shows until then.
+ */
+import Image from './Image.astro';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  text?: string;
+  actions?: { href: string; label: string; secondary?: boolean }[];
+  image?: any;
+  variant?: 'split' | 'full-bleed' | 'centered' | 'collage' | 'video';
+  /** collage: up to 3 pictures */
+  images?: any[];
+  /** video: a muted loop; `poster` is a Storefront API image */
+  video?: { src: string; poster?: any; type?: string };
+  /** The heading level (default 1: a hero usually opens the page) */
+  headingLevel?: 1 | 2;
+}
+
+const { title, eyebrow, text, actions = [], image, variant, images = [], video, headingLevel = 1 } = Astro.props;
+const look = variant && variant !== 'split' ? variant : undefined;
+const Heading = `h${headingLevel}`;
+const collage = look === 'collage' ? images.filter(Boolean).slice(0, 3) : [];
+const poster = video && video.poster ? video.poster : image;
+---
+<section class="fct-hero" data-variant={look}>
+  <div data-part="copy">
+    {eyebrow && <span data-part="eyebrow">{eyebrow}</span>}
+    <Heading data-part="title">{title}</Heading>
+    {text && <p data-part="text">{text}</p>}
+    {actions.length > 0 && (
+      <div data-part="actions">
+        {actions.map((action) => (
+          <a class="fct-button" data-size="lg" data-variant={action.secondary ? 'secondary' : undefined} href={action.href}>{action.label}</a>
+        ))}
+      </div>
+    )}
+  </div>
+  {look === 'collage' ? (
+    <div data-part="media" data-collage={collage.length}>
+      {collage.map((picture, index) => (
+        <div data-part="tile" data-fct-frame><Image image={picture} sizes={index === 0 ? '(min-width: 52rem) 28rem, 60vw' : '(min-width: 52rem) 14rem, 40vw'} loading="eager" /></div>
+      ))}
+    </div>
+  ) : look === 'video' && video ? (
+    <div data-part="media">
+      <video data-part="video" muted loop playsinline preload="none" poster={poster ? poster.url : undefined} aria-hidden="true" data-fct-hero-video>
+        <source src={video.src} type={video.type || 'video/mp4'} />
+      </video>
+    </div>
+  ) : (
+    <div data-part="media" data-fct-frame={image ? '' : undefined}>
+      <slot name="media">{image && <Image image={image} sizes={look === 'full-bleed' ? '100vw' : '(min-width: 52rem) 36rem, 100vw'} loading="eager" />}</slot>
+    </div>
+  )}
+</section>
+{look === 'video' && video && (
+  <script is:inline>
+    // Only on a video hero: play the muted loop unless the visitor asked for reduced motion
+    document.querySelectorAll('[data-fct-hero-video]').forEach(function (node) {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        node.preload = 'auto';
+        node.play().catch(function () {});
+      }
+    });
+  </script>
+)}

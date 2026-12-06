@@ -1,0 +1,33 @@
+---
+/**
+ * A picture beside a block of text and an action.
+ *
+ *   <ImageWithText image={image} title="Fewer, better things" text="…" action={{ href: '/about', label: 'Our story' }} />
+ *
+ * imageSide: left (default) | right. On a phone the picture comes first.
+ */
+import Image from './Image.astro';
+
+interface Props {
+  title: string;
+  text?: string;
+  eyebrow?: string;
+  image?: any;
+  action?: { href: string; label: string };
+  imageSide?: 'left' | 'right';
+  headingLevel?: 2 | 3;
+}
+const { title, text, eyebrow, image, action, imageSide, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}`;
+---
+<section class="fct-image-text" data-side={imageSide === 'right' ? 'right' : undefined}>
+  <div data-part="media" data-fct-frame={image ? '' : undefined}>
+    <slot name="media">{image && <Image image={image} sizes="(min-width: 52rem) 36rem, 100vw" />}</slot>
+  </div>
+  <div data-part="copy">
+    {eyebrow && <span data-part="eyebrow">{eyebrow}</span>}
+    <Heading data-part="title">{title}</Heading>
+    {text && <p data-part="text">{text}</p>}
+    {action && <a class="fct-button" data-variant="secondary" data-part="action" href={action.href}>{action.label}</a>}
+  </div>
+</section>

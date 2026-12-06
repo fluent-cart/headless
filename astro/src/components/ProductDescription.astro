@@ -1,0 +1,28 @@
+---
+/**
+ * A product's long description, full width below the gallery and buy box.
+ * The HTML comes from the product editor in WordPress; theme.css styles its
+ * headings, lists, links, images and tables through the tokens.
+ *
+ *   <ProductDescription product={product} />
+ *
+ * Renders nothing when the description is empty.
+ */
+interface Props {
+  product: any;
+  title?: string;
+  [attribute: string]: unknown;
+}
+
+const { product, title = 'Description', ...attributes } = Astro.props;
+const html = String(product.description || '');
+// Empty markup such as <p></p> from the editor counts as empty
+const hasText = html.replace(/<(?!img|video|iframe|table)[^>]*>/gi, '').replace(/&nbsp;/g, ' ').trim() !== '' || /<(img|video|iframe|table)\b/i.test(html);
+const id = `fct-description-${product.id}`;
+---
+{hasText && (
+  <section class="fct-product-description" aria-labelledby={id} {...attributes}>
+    <h2 id={id} data-part="title">{title}</h2>
+    <div data-part="body" set:html={html} />
+  </section>
+)}

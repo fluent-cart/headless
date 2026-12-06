@@ -1,0 +1,26 @@
+---
+/**
+ * A titled row of products with a "View all" link.
+ *
+ *   <FeaturedProducts products={products} title="Best sellers" />
+ */
+import ProductGrid from './ProductGrid.astro';
+
+interface Props {
+  products: any[];
+  title?: string;
+  limit?: number;
+  href?: string;
+  linkLabel?: string;
+}
+
+const { products, title = 'Featured', limit = 4, href = '/products', linkLabel = 'View all' } = Astro.props;
+const id = 'fct-featured-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+<section class="fct-featured-products" aria-labelledby={id}>
+  <div data-part="head">
+    <h2 id={id} data-part="title">{title}</h2>
+    {href && <a data-part="link" href={href}>{linkLabel} →</a>}
+  </div>
+  <ProductGrid products={products.slice(0, limit)} headingLevel={3} listName={title} listId={id.replace('fct-featured-', 'featured_').replace(/-/g, '_')} />
+</section>

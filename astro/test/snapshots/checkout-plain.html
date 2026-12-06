@@ -1,0 +1,157 @@
+<fct-checkout receipt-url="/receipt">
+<form novalidate class="fct-checkout fct-field-labels-grouped">
+<fieldset class="fct-section fct-section-contact">
+<legend>Contact</legend>
+<div data-part="group" class="fct-field-group">
+<div class="fct-field">
+<label for="fct-field-billing_email">Email *</label>
+<input value="" placeholder="Email" spellcheck="false" enterkeyhint="next" inputmode="email" type="email" aria-required="true" aria-describedby="fct-field-billing_email-error" autocomplete="email" name="billing_email" id="fct-field-billing_email">
+<span role="alert" class="fct-error" id="fct-field-billing_email-error">
+</span>
+</div>
+</div>
+<p aria-hidden="true" data-part="group-errors" class="fct-group-errors">
+</p>
+</fieldset>
+<fieldset class="fct-section fct-section-billing_address">
+<legend>Billing address</legend>
+<div data-part="group" class="fct-field-group">
+<div class="fct-field">
+<label for="fct-field-billing_full_name">Full name *</label>
+<input value="" placeholder="Full name" enterkeyhint="next" type="text" aria-required="true" aria-describedby="fct-field-billing_full_name-error" autocomplete="name" name="billing_full_name" id="fct-field-billing_full_name">
+<span role="alert" class="fct-error" id="fct-field-billing_full_name-error">
+</span>
+</div>
+<div class="fct-field">
+<label for="fct-field-billing_country">Country *</label>
+<select aria-required="true" aria-describedby="fct-field-billing_country-error" autocomplete="billing country" name="billing_country" id="fct-field-billing_country">
+<option value="">Country</option>
+<option selected value="US">United States</option>
+<option value="DE">Germany</option>
+</select>
+<span role="alert" class="fct-error" id="fct-field-billing_country-error">
+</span>
+</div>
+</div>
+<p aria-hidden="true" data-part="group-errors" class="fct-group-errors">
+</p>
+</fieldset>
+<fieldset class="fct-section fct-section-business">
+<legend>Business details</legend>
+<div data-part="group" class="fct-field-group">
+<div class="fct-field">
+<label for="fct-field-company_name">Company</label>
+<input value="" placeholder="Company" enterkeyhint="next" type="text" aria-describedby="fct-field-company_name-error" autocomplete="organization" name="company_name" id="fct-field-company_name">
+<span role="alert" class="fct-error" id="fct-field-company_name-error">
+</span>
+</div>
+</div>
+<p aria-hidden="true" data-part="group-errors" class="fct-group-errors">
+</p>
+</fieldset>
+<fieldset class="fct-section fct-section-shipping_address">
+<legend>Shipping address</legend>
+<div data-part="group" class="fct-field-group">
+<div class="fct-field">
+<label for="fct-field-shipping_address_1">Street</label>
+<input value="" placeholder="Street" enterkeyhint="next" type="text" aria-describedby="fct-field-shipping_address_1-error" autocomplete="shipping address-line1" name="shipping_address_1" id="fct-field-shipping_address_1">
+<span role="alert" class="fct-error" id="fct-field-shipping_address_1-error">
+</span>
+</div>
+</div>
+<p aria-hidden="true" data-part="group-errors" class="fct-group-errors">
+</p>
+</fieldset>
+<fieldset class="fct-section fct-section-order">
+<legend>Order notes</legend>
+<div data-part="group" class="fct-field-group">
+<div class="fct-field">
+<label for="fct-field-order_note">Note</label>
+<textarea placeholder="Note" rows="3" aria-describedby="fct-field-order_note-error" autocomplete="on" name="order_note" id="fct-field-order_note">
+</textarea>
+<span role="alert" class="fct-error" id="fct-field-order_note-error">
+</span>
+</div>
+</div>
+<p aria-hidden="true" data-part="group-errors" class="fct-group-errors">
+</p>
+</fieldset>
+<fieldset class="fct-section fct-section-terms">
+<legend>Terms</legend>
+<div class="fct-field fct-field-checkbox">
+<label for="fct-field-agree_terms">
+<input type="checkbox" aria-required="true" aria-describedby="fct-field-agree_terms-error" name="agree_terms" id="fct-field-agree_terms"> I agree to the terms</label>
+<span role="alert" class="fct-error" id="fct-field-agree_terms-error">
+</span>
+</div>
+</fieldset>
+<fieldset class="fct-section fct-section-offers">
+<legend>Add to your order</legend>
+<div class="fct-field fct-field-checkbox fct-offer">
+<label for="fct-field-offer_9">
+<input type="checkbox" aria-describedby="fct-field-offer_9-error" name="offer_9" id="fct-field-offer_9"> Gift wrap – $3.00 (was $5.00)</label>
+<small>Wrapped by hand.</small>
+<span role="alert" class="fct-error" id="fct-field-offer_9-error">
+</span>
+</div>
+</fieldset>
+<fieldset class="fct-section fct-section-custom_section">
+<legend>custom_section</legend>
+<div data-part="group" class="fct-field-group">
+<div class="fct-field">
+<label for="fct-field-custom_x">Custom</label>
+<input value="" placeholder="Custom" enterkeyhint="next" type="text" aria-describedby="fct-field-custom_x-error" autocomplete="on" name="custom_x" id="fct-field-custom_x">
+<span role="alert" class="fct-error" id="fct-field-custom_x-error">
+</span>
+</div>
+</div>
+<p aria-hidden="true" data-part="group-errors" class="fct-group-errors">
+</p>
+</fieldset>
+</form>
+<section aria-labelledby="fct-rates-title" class="fct-shipping-rates">
+<h3 id="fct-rates-title">Shipping</h3>
+<div aria-labelledby="fct-rates-title" role="radiogroup">
+<div class="fct-rate">
+<input checked value="3" id="fct-rate-3" name="fct_shipping_rate" type="radio">
+<label for="fct-rate-3">Standard – $5.00</label>
+</div>
+</div>
+<span role="alert" class="fct-error">
+</span>
+</section>
+<section aria-live="polite" class="fct-checkout-totals">
+<h3>Order summary</h3>
+<ul class="fct-checkout-lines">
+<li>Kettle × 1 $40.00</li>
+<li>Beans × 2 $20.00<small class="fct-line-terms"> $10.00/month</small>
+</li>
+</ul>
+<dl class="fct-totals">
+<dt>Subtotal</dt>
+<dd>$60.00</dd>
+<dt>Shipping</dt>
+<dd>$5.00</dd>
+<dt>Tax</dt>
+<dd>$0.00</dd>
+<dt>Total</dt>
+<dd>$65.00</dd>
+</dl>
+</section>
+<section aria-labelledby="fct-payment-title" class="fct-payment">
+<h3 id="fct-payment-title">Payment</h3>
+<div class="fct-payment-methods fct-payment-view-logo" aria-labelledby="fct-payment-title" role="radiogroup">
+<div class="fct-gateway">
+<input checked value="offline_payment" id="fct-gateway-offline_payment" name="fct_payment_method" type="radio">
+<label for="fct-gateway-offline_payment">
+<span data-part="name">Cash on delivery</span>
+</label>
+</div>
+</div>
+<div class="fct-payment-form">
+</div>
+</section>
+<button class="fct-pay" type="button">Pay $65.00</button>
+<p class="fct-error" role="alert">
+</p>
+</fct-checkout>

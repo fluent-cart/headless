@@ -1,0 +1,17 @@
+---
+/**
+ * "Recently viewed": the products this browser opened, from localStorage. Hidden
+ * until the script finds at least one (other than `current`). It sits at the end
+ * of the page, so appearing moves nothing on screen.
+ */
+interface Props { current?: string; limit?: number; title?: string }
+const { current, limit = 4, title = 'Recently viewed' } = Astro.props;
+---
+<section class="tf-section tf-recent" data-tf-recent data-current={current} data-limit={limit} aria-labelledby="tf-recent-title" hidden>
+  <h2 id="tf-recent-title">{title}</h2>
+  <ul class="tf-recent-list" data-part="list"></ul>
+</section>
+<script>
+  import { renderRecent } from '../scripts/recent.js';
+  document.querySelectorAll<HTMLElement>('[data-tf-recent]').forEach((section) => renderRecent(section, section.getAttribute('data-current')));
+</script>

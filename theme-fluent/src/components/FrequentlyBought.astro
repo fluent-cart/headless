@@ -1,0 +1,58 @@
+---
+/**
+ * "Frequently bought together": this product and a few related ones (the kit's
+ * relatedProducts, at build time), each ticked, with the total and one button.
+ * The API has no order data, so "related" means the same collections.
+ */
+import { relatedProducts } from '@fluent-cart/astro/related';
+import type { Product } from '@fluent-cart/storefront';
+
+interface Props { product: Product; catalog: Product[]; limit?: number }
+const { product, catalog, limit = 2 } = Astro.props;
+const money = (amount: string, currency: string) => new Intl.NumberFormat('en', { style: 'currency', currency }).format(Number(amount));
+const startVariant = (item: Product) => item.variants.find((variant) => variant.id === item.default_variant_id && variant.in_stock) || item.variants.find((variant) => variant.in_stock) || null;
+const own = startVariant(product);
+const picks = relatedProducts(product, catalog, { limit: limit + 4 })
+  .map((item) => ({ item, variant: startVariant(item) }))
+  .filter((pick) => pick.variant && pick.variant.payment_type === 'onetime')
+  .slice(0, limit);
+const currency = own ? own.price.currency_code : 'USD';
+const prices = Object.fromEntries(product.variants.map((variant) => [variant.id, variant.price.amount]));
+const total = [own, ...picks.map((pick) => pick.variant)].reduce((sum, variant) => sum + Number(variant ? variant.price.amount : 0), 0);
+---
+{own && picks.length > 0 && own.payment_type === 'onetime' && (
+  <section class="tf-section tf-bundle" data-tf-bundle data-product-id={product.id} data-currency={currency} aria-labelledby="tf-bundle-title">
+    <h2 id="tf-bundle-title">Frequently bought together</h2>
+    <div class="tf-bundle-body">
+      <ul class="tf-bundle-items">
+        <li>
+          <label>
+            <input type="checkbox" checked data-own data-variant-id={own.id} data-price={own.price.amount} data-prices={JSON.stringify(prices)} />
+            <span class="tf-bundle-media tf-media">{product.images[0] && <img src={(product.images[0].sizes[0] ?? product.images[0]).url} alt="" width="96" height="96" loading="lazy" />}</span>
+            <span class="tf-bundle-text"><strong>This item:</strong> {product.title}</span>
+            <span class="tf-bundle-price">{money(own.price.amount, currency)}</span>
+          </label>
+        </li>
+        {picks.map(({ item, variant }) => (
+          <li>
+            <label>
+              <input type="checkbox" checked data-variant-id={variant!.id} data-price={variant!.price.amount} />
+              <span class="tf-bundle-media tf-media">{item.images[0] && <img src={(item.images[0].sizes[0] ?? item.images[0]).url} alt="" width="96" height="96" loading="lazy" />}</span>
+              <span class="tf-bundle-text"><a href={`/products/${item.slug}`}>{item.title}</a>{item.variants.length > 1 && <span class="tf-bundle-variant">{variant!.title}</span>}</span>
+              <span class="tf-bundle-price">{money(variant!.price.amount, currency)}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div class="tf-bundle-buy">
+        <p>Total <strong data-part="total">{money(String(total), currency)}</strong></p>
+        <button type="button" class="tf-button" data-part="add">Add {picks.length + 1} items to cart</button>
+        <p class="tf-bundle-status" role="alert" data-part="status"></p>
+      </div>
+    </div>
+  </section>
+)}
+<script>
+  import { startBundle } from '../scripts/bundle.js';
+  document.querySelectorAll<HTMLElement>('[data-tf-bundle]').forEach((root) => startBundle(root));
+</script>

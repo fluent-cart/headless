@@ -1,0 +1,130 @@
+---
+/**
+ * Variant chips as native radio buttons. A sold-out variant is shown but disabled.
+ * A subscription variant shows its billing interval under its title.
+ *
+ *   <VariantPicker product={product} />
+ *
+ * On change it sends a bubbling `fct:variant-change` event with
+ * { productId, variantId, imageUrl }. ProductInfo and ProductGallery listen for it.
+ * Renders nothing for a product with one variant. With `swatches`, a variant with
+ * its own picture shows it in its chip (rendered at build time: nothing shifts).
+ *
+ * variant: chips (default) | swatches (round pictures only; the name is the
+ * label for assistive tech and the tooltip) | image-chips (a larger picture
+ * above the name) | select (a native select) | plans (subscription plan
+ * cards: price per interval, trial, sign-up fee, and "Save N%" against the
+ * monthly plan when both prices are known; PlanPicker renders this)
+ * name: the radio group's name, when one page has two pickers of the same product
+ */
+import { formatMoney, startVariant } from './format.js';
+import { intervalUnit } from '../elements/terms.js';
+
+interface Props {
+  product: any;
+  selectedId?: number | null;
+  label?: string;
+  locale?: string;
+  /** Show each variant's own picture in its chip */
+  swatches?: boolean;
+  variant?: 'chips' | 'swatches' | 'image-chips' | 'select' | 'plans';
+  name?: string;
+  [attribute: string]: unknown;
+}
+
+const { product, selectedId = product.default_variant_id, label = 'Option', locale, swatches = false, variant, name: groupName, ...attributes } = Astro.props;
+const look = variant && variant !== 'chips' ? variant : undefined;
+// Pictures in the options: the swatches flag, or a picture variant
+const pictures = swatches || look === 'swatches' || look === 'image-chips';
+const thumb = (image: any) => (image.sizes.find((size: any) => size.width >= 96) ?? image).url;
+const variants: any[] = product.variants;
+const selected = startVariant(product, selectedId);
+const name = groupName || `fct-variant-${product.id}`;
+// Plans: the months each interval covers, to compare a longer plan with the monthly one
+const MONTHS: Record<string, number> = { monthly: 1, quarterly: 3, half_yearly: 6, yearly: 12 };
+// Compare only a clean set of plans: ongoing (not instalment) plans, one per interval.
+// A product mixing tiers (2 sites yearly, 5 sites yearly…) has no single monthly price to compare with.
+const ongoing = variants.filter((item) => item.subscription && !item.subscription.times);
+const intervals = ongoing.map((item) => item.subscription.interval);
+const comparable = ongoing.length >= 2 && new Set(intervals).size === intervals.length;
+const monthly = comparable ? ongoing.find((item) => item.subscription.interval === 'monthly') : null;
+const saving = (item: any) => {
+  const months = item.subscription && !item.subscription.times ? MONTHS[item.subscription.interval] : 0;
+  if (look !== 'plans' || !monthly || !months || months === 1 || item.price.currency_code !== monthly.price.currency_code) {
+    return 0;
+  }
+  const percent = Math.floor((1 - Number(item.price.amount) / months / Number(monthly.price.amount)) * 100);
+  return percent > 0 ? percent : 0;
+};
+const planTerms = (item: any) => {
+  const terms: string[] = [];
+  if (item.subscription && item.subscription.trial_days) terms.push(`${item.subscription.trial_days}-day free trial`);
+  if (item.subscription && item.subscription.signup_fee) terms.push(`${item.subscription.signup_fee_label || 'Setup fee'} ${formatMoney(item.subscription.signup_fee, locale)}`);
+  if (item.subscription && item.subscription.times) terms.push(`${item.subscription.times} payments`);
+  return terms;
+};
+---
+{variants.length > 1 && (
+  <fieldset class="fct-variant-picker" data-product-id={product.id} data-swatches={swatches || undefined} data-variant={look} {...attributes}>
+    <legend data-part="label">{label}</legend>
+    {look === 'select' ? (
+      <select data-part="select" name={name} aria-label={label}>
+        {variants.map((item) => (
+          <option value={item.id} selected={item.id === selected.id} disabled={!item.in_stock} data-image-url={item.image ? item.image.url : undefined}>
+            {item.title}{!item.in_stock ? ' (sold out)' : item.subscription ? ` – ${formatMoney(item.price, locale)}/${intervalUnit(item.subscription.interval)}` : ''}
+          </option>
+        ))}
+      </select>
+    ) : (
+      <div data-part="options">
+        {variants.map((item) => (
+          <label data-part="option" title={look === 'swatches' ? item.title : undefined}>
+            <input
+              type="radio"
+              name={name}
+              value={item.id}
+              checked={item.id === selected.id}
+              disabled={!item.in_stock}
+              data-image-url={item.image ? item.image.url : undefined}
+            />
+            {pictures && item.image && <img data-part="option-swatch" src={thumb(item.image)} alt="" width={look === 'image-chips' ? 64 : 28} height={look === 'image-chips' ? 64 : 28} loading="lazy" />}
+            {look === 'swatches' && !item.image && <span data-part="option-swatch" data-letter aria-hidden="true">{item.title.charAt(0)}</span>}
+            <span data-part="option-title" class={look === 'swatches' ? 'fct-visually-hidden' : undefined}>{item.title}</span>
+            {look === 'plans' ? (
+              <>
+                <span data-part="option-price">{formatMoney(item.price, locale)}{item.subscription && <small>/{intervalUnit(item.subscription.interval)}</small>}</span>
+                {saving(item) > 0 && <span data-part="option-savings">Save {saving(item)}%</span>}
+                {planTerms(item).length > 0 && <span data-part="option-terms">{planTerms(item).join(' · ')}</span>}
+                {!item.in_stock && <span data-part="option-note">Sold out</span>}
+              </>
+            ) : look === 'swatches' ? null : !item.in_stock ? (
+              <span data-part="option-note">Sold out</span>
+            ) : item.subscription ? (
+              <span data-part="option-note">{formatMoney(item.price, locale)}/{intervalUnit(item.subscription.interval)}</span>
+            ) : null}
+          </label>
+        ))}
+      </div>
+    )}
+  </fieldset>
+)}
+
+<script>
+  document.addEventListener('change', (event) => {
+    const input = event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement ? event.target : null;
+    const picker = input && input.closest('.fct-variant-picker');
+    if (!input || !picker) {
+      return;
+    }
+    // A select carries the picture on its chosen option
+    const source = input instanceof HTMLSelectElement ? input.selectedOptions[0] : input;
+    input.dispatchEvent(new CustomEvent('fct:variant-change', {
+      bubbles: true,
+      detail: {
+        productId: Number(picker.getAttribute('data-product-id')),
+        variantId: Number(input.value),
+        imageUrl: source ? source.getAttribute('data-image-url') : null,
+      },
+    }));
+  });
+</script>

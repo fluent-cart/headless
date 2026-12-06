@@ -1,0 +1,89 @@
+---
+/**
+ * A product's rating summary and its reviews. The summary is built from the
+ * product's rating; the list loads in the browser, so a newly approved review
+ * shows without a rebuild.
+ *
+ *   <Reviews product={product} />
+ *
+ * A product with no reviews renders nothing and fetches nothing. The add-on
+ * rebuilds the site when a review is approved, so the first review brings the section.
+ */
+import { stars } from './format.js';
+
+interface Props {
+  product: any;
+  perPage?: number;
+  title?: string;
+}
+
+const { product, perPage = 5, title = 'Reviews' } = Astro.props;
+const rating = product.rating || { average: 0, count: 0 };
+---
+{rating.count > 0 && (
+<section class="fct-reviews" id="reviews" data-slug={product.slug} data-per-page={perPage} aria-labelledby="fct-reviews-title">
+  <div data-part="summary">
+    <h2 id="fct-reviews-title" data-part="title">{title}</h2>
+    <p data-part="average">{rating.average}</p>
+    <p data-part="stars"><span class="fct-stars" aria-hidden="true">{stars(rating.average)}</span><span class="fct-visually-hidden">Rated {rating.average} out of 5</span></p>
+    <p data-part="count">Based on {rating.count} {rating.count === 1 ? 'review' : 'reviews'}</p>
+  </div>
+  <div data-part="list-wrap">
+    <ol data-part="list" aria-live="polite"></ol>
+    <p data-part="status" role="status"></p>
+    <button type="button" class="fct-button" data-variant="secondary" data-part="more" hidden>More reviews</button>
+  </div>
+</section>
+)}
+
+<script>
+  import { getClient } from '../client.js';
+  import { stars } from './format.js';
+
+  const el = (tag: string, attrs: Record<string, string>, ...children: (Node | string | null)[]) => {
+    const node = document.createElement(tag);
+    Object.entries(attrs).forEach(([name, value]) => node.setAttribute(name, value));
+    node.append(...children.filter((child): child is Node | string => child !== null));
+    return node;
+  };
+
+  document.querySelectorAll<HTMLElement>('.fct-reviews[data-slug]').forEach((section) => {
+    const slug = section.dataset.slug!;
+    const perPage = Number(section.dataset.perPage) || 5;
+    const list = section.querySelector('[data-part="list"]')!;
+    const status = section.querySelector('[data-part="status"]')!;
+    const more = section.querySelector<HTMLButtonElement>('[data-part="more"]')!;
+    let cursor: string | undefined;
+
+    const load = async () => {
+      more.disabled = true;
+      try {
+        const page = await getClient().store.product.reviews(slug, { cursor, per_page: perPage });
+        if (!page.reviews_enabled) {
+          status.textContent = 'Reviews are turned off for this product.';
+        }
+        for (const review of page.reviews) {
+          list.append(
+            el(
+              'li',
+              { 'data-part': 'review' },
+              el('header', {}, el('strong', { 'data-part': 'reviewer' }, review.reviewer_name), el('time', { datetime: review.created_at ?? '' }, review.created_at ? new Date(review.created_at).toLocaleDateString() : '')),
+              review.rating ? el('p', { 'data-part': 'rating' }, el('span', { class: 'fct-stars', 'aria-hidden': 'true' }, stars(review.rating)), el('span', { class: 'fct-visually-hidden' }, `${review.rating} out of 5`)) : null,
+              review.title ? el('h3', { 'data-part': 'review-title' }, review.title) : null,
+              el('p', { 'data-part': 'content' }, review.content),
+              review.is_verified ? el('span', { 'data-part': 'verified' }, '✓ Verified buyer') : null,
+            ),
+          );
+        }
+        cursor = page.next_cursor ?? undefined;
+        more.hidden = !cursor;
+      } catch {
+        status.textContent = 'Reviews could not load.';
+      } finally {
+        more.disabled = false;
+      }
+    };
+    more.addEventListener('click', load);
+    load();
+  });
+</script>

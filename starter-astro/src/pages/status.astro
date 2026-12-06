@@ -1,0 +1,63 @@
+---
+// A check for the developer: is the store reachable from this site, with this key and origin? Not linked from the store.
+import Base from '../layouts/Base.astro';
+
+// When a rebuild hook last rebuilt the static pages
+const builtAt = new Date().toISOString();
+---
+<Base title="Store connection" noindex>
+  <h1 class="page-title">Store connection</h1>
+  <p class="muted">This page calls the Storefront API from your browser, so it also checks the key and the allowed origins.</p>
+  <p class="muted">Pages built <time datetime={builtAt}>{builtAt}</time>.</p>
+
+  <section class="status" id="store-status" data-state="loading" aria-live="polite">
+    <div id="store-status-body"><p>Connecting to your store…</p></div>
+  </section>
+
+  <script>
+    import { getClient } from '@fluent-cart/astro/client';
+    import { StorefrontError } from '@fluent-cart/storefront';
+
+    const box = document.getElementById('store-status')!;
+    const body = document.getElementById('store-status-body')!;
+
+    const show = (state: string, nodes: Node[]) => {
+      box.dataset.state = state;
+      body.replaceChildren(...nodes);
+    };
+    const el = (tag: string, text: string) => {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      return node;
+    };
+
+    // Runs in the browser, so this call also proves the store allows this origin
+    getClient().store.info().then((info) => {
+      const gateways = document.createElement('ul');
+      for (const gateway of info.gateways) {
+        gateways.append(el('li', `${gateway.title} (${gateway.slug}, ${gateway.storefront_support})`));
+      }
+      show('ok', [
+        el('h2', `Connected to ${info.store.name}`),
+        el('p', `Currency: ${info.store.currency}` + (info.store.currencies.length > 1 ? ` (also ${info.store.currencies.slice(1).join(', ')})` : '')),
+        el('p', `Checkout mode: ${info.checkout_mode}`),
+        el('h3', 'Payment gateways'),
+        info.gateways.length ? gateways : el('p', 'No gateway is enabled.'),
+      ]);
+    }).catch((error) => {
+      if (error instanceof StorefrontError && error.code === 'storefront_disabled') {
+        show('error', [el('h2', 'Storefront API is disabled'), el('p', 'Turn it on in WordPress: FluentCart → Settings → Storefront API.')]);
+        return;
+      }
+      if (error instanceof StorefrontError && error.code === 'invalid_store_key') {
+        show('error', [el('h2', 'Invalid store key'), el('p', 'Copy the key from Settings → Storefront API into .env and restart.')]);
+        return;
+      }
+      if (error instanceof StorefrontError && error.code === 'network_error') {
+        show('error', [el('h2', 'Cannot reach the store'), el('p', 'Check FCT_STORE_URL, and add this site\'s origin to the allowed origins.')]);
+        return;
+      }
+      show('error', [el('h2', 'Store error'), el('p', error.message)]);
+    });
+  </script>
+</Base>

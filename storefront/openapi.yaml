@@ -1,0 +1,3323 @@
+openapi: 3.1.0
+info:
+  title: FluentCart Storefront API
+  version: 1.0.0
+  description: |
+    Headless storefront API for FluentCart. Every route needs the public
+    store key in the `FCT-Store-Key` header. A browser call must come from an
+    origin on the store's allowed list.
+
+    A breaking change gets a new path segment (`storefront-v2`) and 12 months
+    of overlap. Money is always a Money object with a string decimal amount.
+    Dates are UTC, ISO 8601.
+  license:
+    name: MIT
+servers:
+  - url: '{storeUrl}/wp-json/fluent-cart/v2/storefront'
+    variables:
+      storeUrl:
+        default: https://example.com
+security:
+  - StoreKey: []
+paths:
+  /store:
+    get:
+      operationId: getStore
+      summary: Store information
+      description: |
+        Store name, currencies, countries, checkout mode and the enabled gateways
+        with their public configuration. Send the optional FCT-Cart-Token to get
+        only the gateways that cart can pay with, as in the checkout manifest.
+      tags: [store]
+      parameters:
+        - name: FCT-Cart-Token
+          in: header
+          required: false
+          description: Optional cart token. With it, `gateways` lists only the gateways this cart can use.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Store information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreInfo'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/StorefrontDisabled'
+  /products:
+    get:
+      operationId: listProducts
+      summary: List published products
+      description: |
+        Published products only, oldest first, so a cursor stays stable while
+        products are added. Pass the returned `next_cursor` as `cursor` to get
+        the next page; it is null on the last page.
+      tags: [catalog]
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - name: per_page
+          in: query
+          description: Products per page, 1 to 100. Default 20.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: search
+          in: query
+          description: Keyword search in the product title.
+          schema:
+            type: string
+        - name: collection
+          in: query
+          description: Slug of a category or brand from GET /collections.
+          schema:
+            type: string
+        - name: updated_since
+          in: query
+          description: Only products changed at or after this time (ISO 8601). For incremental builds.
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Currency'
+      responses:
+        '200':
+          description: A page of products
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductList'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/StorefrontDisabled'
+  /products/{slug}:
+    get:
+      operationId: getProduct
+      summary: One published product
+      tags: [catalog]
+      parameters:
+        - $ref: '#/components/parameters/ProductSlug'
+        - $ref: '#/components/parameters/Currency'
+      responses:
+        '200':
+          description: The product with its variants
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [product]
+                properties:
+                  product:
+                    $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /products/{slug}/reviews:
+    get:
+      operationId: listProductReviews
+      summary: Approved reviews of a product
+      description: Newest first. Only approved top-level reviews; store replies are not included.
+      tags: [catalog]
+      parameters:
+        - $ref: '#/components/parameters/ProductSlug'
+        - $ref: '#/components/parameters/Cursor'
+        - name: per_page
+          in: query
+          description: Reviews per page, 1 to 50. Default 10.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+      responses:
+        '200':
+          description: A page of reviews
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewList'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /collections:
+    get:
+      operationId: listCollections
+      summary: Product categories and brands
+      tags: [catalog]
+      responses:
+        '200':
+          description: Every category and brand
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [collections]
+                properties:
+                  collections:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Collection'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/StorefrontDisabled'
+  /cart:
+    post:
+      operationId: createCart
+      summary: Create a cart
+      description: |
+        Creates an empty cart and returns its token. Send the token in the
+        `FCT-Cart-Token` header on every later cart call. The API never sets
+        a cookie. A cart is priced in the store base currency.
+      tags: [cart]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                currency:
+                  type: string
+                  pattern: '^[A-Za-z]{3}$'
+                  description: Optional. Only the store base currency is accepted for now.
+      responses:
+        '201':
+          description: The new cart and its token
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [cart_token, cart]
+                properties:
+                  cart_token:
+                    type: string
+                    pattern: '^[a-f0-9]{64}$'
+                  cart:
+                    $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/StorefrontDisabled'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    get:
+      operationId: getCart
+      summary: The current cart
+      tags: [cart]
+      parameters:
+        - $ref: '#/components/parameters/CartToken'
+      responses:
+        '200':
+          $ref: '#/components/responses/CartResponse'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/CartNotFound'
+  /cart/items:
+    post:
+      operationId: addCartItem
+      summary: Add a variant to the cart
+      description: Adds `quantity` to the line of this variant, or creates the line. Stock and purchase rules are the theme cart's.
+      tags: [cart]
+      parameters:
+        - $ref: '#/components/parameters/CartToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [variation_id]
+              properties:
+                variation_id:
+                  type: integer
+                  minimum: 1
+                quantity:
+                  type: integer
+                  minimum: 1
+                  description: Default 1.
+      responses:
+        '200':
+          $ref: '#/components/responses/CartResponse'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/CartNotFound'
+        '409':
+          $ref: '#/components/responses/CartLocked'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /cart/items/{item_key}:
+    patch:
+      operationId: updateCartItem
+      summary: Set the quantity of a line
+      description: 0 removes the line. A key that is not in the cart returns 404 item_not_found.
+      tags: [cart]
+      parameters:
+        - $ref: '#/components/parameters/CartToken'
+        - $ref: '#/components/parameters/ItemKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity:
+                  type: integer
+                  minimum: 0
+      responses:
+        '200':
+          $ref: '#/components/responses/CartResponse'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/CartNotFound'
+        '409':
+          $ref: '#/components/responses/CartLocked'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: removeCartItem
+      summary: Remove a line
+      tags: [cart]
+      parameters:
+        - $ref: '#/components/parameters/CartToken'
+        - $ref: '#/components/parameters/ItemKey'
+      responses:
+        '200':
+          $ref: '#/components/responses/CartResponse'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/CartNotFound'
+        '409':
+          $ref: '#/components/responses/CartLocked'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /cart/coupons:
+    post:
+      operationId: applyCartCoupon
+      summary: Apply a coupon
+      description: A code that does not apply returns 400 invalid_param with the reason in `fields.code`.
+      tags: [cart]
+      parameters:
+        - $ref: '#/components/parameters/CartToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  maxLength: 100
+      responses:
+        '200':
+          $ref: '#/components/responses/CartResponse'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/CartNotFound'
+        '409':
+          $ref: '#/components/responses/CartLocked'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /cart/coupons/{code}:
+    delete:
+      operationId: removeCartCoupon
+      summary: Remove a coupon
+      tags: [cart]
+      parameters:
+        - $ref: '#/components/parameters/CartToken'
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/CartResponse'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/CartNotFound'
+        '409':
+          $ref: '#/components/responses/CartLocked'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /cart/offers/{id}:
+    parameters:
+      - $ref: '#/components/parameters/CartToken'
+      - name: id
+        in: path
+        required: true
+        description: The `config.offer_id` of an `offer` entry in GET /checkout/manifest.
+        schema:
+          type: integer
+    post:
+      operationId: addCartOffer
+      summary: Add an order bump (Pro)
+      description: |
+        Adds the offer's product to the cart at the offer price, by the same
+        rules as the theme checkout. An offer the rules refuse for this cart
+        (its conditions, stock, a second subscription) returns 400
+        invalid_param with the reason in `fields.id`. Adding an offer that is
+        already in the cart returns the cart unchanged.
+      tags: [cart]
+      responses:
+        '200':
+          $ref: '#/components/responses/CartResponse'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/OfferNotFound'
+        '409':
+          $ref: '#/components/responses/CartLocked'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: removeCartOffer
+      summary: Remove an order bump (Pro)
+      description: Removes the line this offer added. Other lines of the same product stay.
+      tags: [cart]
+      responses:
+        '200':
+          $ref: '#/components/responses/CartResponse'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/OfferNotFound'
+        '409':
+          $ref: '#/components/responses/CartLocked'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /cart/handoff:
+    post:
+      operationId: handOffCart
+      summary: Open the WordPress checkout with this cart
+      description: |
+        Returns a single-use link to the store's WordPress checkout, valid for
+        15 minutes. The link carries a hand-off code, never the cart token.
+        Opening it makes this cart the browser's WordPress cart; after payment
+        the shopper returns to the store's headless receipt URL with
+        `order` and `token` in the query. A new call replaces the last link.
+        Use it when GET /store says `checkout_mode: hosted`.
+      tags: [cart]
+      parameters:
+        - $ref: '#/components/parameters/CartToken'
+      responses:
+        '200':
+          description: The single-use link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Handoff'
+        '400':
+          description: The cart is empty (cart_empty).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/CartNotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /checkout/manifest:
+    get:
+      operationId: getCheckoutManifest
+      summary: The checkout form as data
+      description: |
+        The fields the WordPress checkout shows for this cart, in its order,
+        with the store's required flags from Settings → Checkout Fields.
+        Add-ons add entries through the `fluent_cart/storefront/checkout_manifest`
+        filter. Fetch it again after the country changes: the state options
+        follow the cart's country. `gateways` lists the gateways this cart can
+        pay with: a subscription cart gets only the ones that can bill it, the
+        same list the WordPress checkout shows.
+      tags: [checkout]
+      parameters:
+        - $ref: '#/components/parameters/CartToken'
+      responses:
+        '200':
+          description: The checkout fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutManifest'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/CartNotFound'
+  /cart/customer:
+    patch:
+      operationId: updateCartCustomer
+      summary: Save the shopper's details
+      description: |
+        Saves the manifest fields whose `submit_to` is `customer`. A field left
+        out keeps its value. Shipping and tax are recalculated the same way as
+        on the WordPress checkout. A refused value returns 400 invalid_param
+        with the message under its key and saves nothing. `tax_id` is checked
+        with VIES for an EU tax country and may apply reverse charge; an empty
+        string removes it. The other fields are saved before that check.
+      tags: [checkout]
+      parameters:
+        - $ref: '#/components/parameters/CartToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Any manifest field key with `submit_to` customer, e.g. billing_email, billing_country, ship_to_different, order_notes, tax_id.
+              additionalProperties:
+                type: [string, 'null']
+      responses:
+        '200':
+          $ref: '#/components/responses/CartResponse'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/CartNotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /cart/shipping-rates:
+    get:
+      operationId: listShippingRates
+      summary: Shipping rates for the cart's address
+      description: Empty for a cart with nothing to ship. `message` says why there is no rate, e.g. no address yet.
+      tags: [checkout]
+      parameters:
+        - $ref: '#/components/parameters/CartToken'
+      responses:
+        '200':
+          description: The rates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShippingRateList'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/CartNotFound'
+  /cart/shipping-rate:
+    put:
+      operationId: selectShippingRate
+      summary: Choose a shipping rate
+      tags: [checkout]
+      parameters:
+        - $ref: '#/components/parameters/CartToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rate_id]
+              properties:
+                rate_id:
+                  type: string
+                  description: An `id` from GET /cart/shipping-rates. Another value returns 400 with `fields.rate_id`.
+      responses:
+        '200':
+          $ref: '#/components/responses/CartResponse'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/CartNotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /checkout:
+    post:
+      operationId: placeOrder
+      summary: Place the order and start its payment
+      description: |
+        Places the order of the cart with the customer details saved through
+        PATCH /cart/customer, then returns a payment session. The server
+        compares `expected_total` with the cart total first: a difference
+        returns 409 total_changed with the new cart and creates no order.
+
+        Send a new `Idempotency-Key` for each checkout attempt and the same key
+        on a retry: a retry returns the first result and creates no second
+        order. The same key with another body returns 422 idempotency_mismatch.
+        A second request while one runs for the cart returns 409
+        checkout_in_progress.
+
+        A gateway with `storefront_support: hosted`, and every gateway when
+        GET /store says `checkout_mode: hosted`, returns a `hosted_checkout`
+        session: no order exists yet, `order_uuid` and `receipt_token` are
+        null, and `url` is a single-use link to the WordPress checkout (see
+        POST /cart/handoff). A $0 order needs no payment method and returns a
+        `complete` session.
+      tags: [checkout]
+      parameters:
+        - $ref: '#/components/parameters/CartToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expected_total]
+              properties:
+                payment_method:
+                  type: string
+                  description: A gateway `slug` from GET /store. Required unless the order is free.
+                payment_data:
+                  type: object
+                  description: Gateway-specific values, for example a saved payment method id.
+                  additionalProperties:
+                    type: [string, number, boolean, 'null']
+                fields:
+                  type: object
+                  description: Values of the manifest fields whose `submit_to` is `checkout`, e.g. agree_terms, cf_turnstile_token. Leave out the `saved_payment_method` and `offer` entries. The saved card goes in `payment_data` and an offer through /cart/offers/{id}; the server ignores both here.
+                  additionalProperties:
+                    type: [string, number, boolean, 'null']
+                expected_total:
+                  $ref: '#/components/schemas/Money'
+      responses:
+        '200':
+          description: The order and its payment session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaceOrderResult'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/CartNotFound'
+        '409':
+          description: total_changed (with the new cart) or checkout_in_progress. No order is created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutConflict'
+        '422':
+          $ref: '#/components/responses/CheckoutRefused'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /checkout/{order_uuid}/confirm:
+    post:
+      operationId: confirmOrder
+      summary: Finish a client_confirm payment
+      description: |
+        Send the gateway client step's result, e.g. the Stripe `payment_intent`
+        id after it succeeds or fails, or the PayPal `paypal_order_id` after
+        the buyer approves. The gateway webhook stays the source of
+        truth: an order still becomes paid when this call never arrives. A
+        decline returns 422 payment_failed; the order stays open, so the
+        shopper can pay again with a new checkout attempt.
+      tags: [checkout]
+      parameters:
+        - $ref: '#/components/parameters/OrderUuid'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [receipt_token]
+              properties:
+                receipt_token:
+                  type: string
+                  description: The `receipt_token` POST /checkout returned.
+                payment_intent:
+                  type: string
+                  description: Stripe PaymentIntent id (pi_…).
+                setup_intent:
+                  type: string
+                  description: Stripe SetupIntent id (seti_…).
+                paypal_order_id:
+                  type: string
+                  description: The PayPal order id the buttons approved (`client.paypal_order_id` of the session). The server captures it.
+                paypal_subscription_id:
+                  type: string
+                  description: The PayPal subscription id (I-…) the buttons' createSubscription approved. The server checks it belongs to this order's subscription and activates it.
+                transaction_id:
+                  type: string
+                  description: Paddle transaction id (txn_…) from the overlay's checkout.completed event.
+                data_descriptor:
+                  type: string
+                  description: Authorize.Net `opaqueData.dataDescriptor` from Accept.js. Send it with data_value; the server charges the token.
+                data_value:
+                  type: string
+                  maxLength: 8192
+                  description: Authorize.Net `opaqueData.dataValue` from Accept.js, a one-time card token.
+      responses:
+        '200':
+          description: The payment status after the confirmation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfirmResult'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/OrderNotFound'
+        '422':
+          $ref: '#/components/responses/CheckoutRefused'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /orders/{order_uuid}:
+    get:
+      operationId: getReceipt
+      summary: The receipt of an order
+      description: |
+        Works for guests with the order's receipt token. A wrong token and an
+        unknown order both return 404 order_not_found. Downloads appear once
+        the order is paid; their links last one hour.
+      tags: [checkout]
+      parameters:
+        - $ref: '#/components/parameters/OrderUuid'
+        - name: receipt_token
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The receipt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/OrderNotFound'
+  /auth/code:
+    post:
+      operationId: requestSignInCode
+      summary: Email a sign-in code
+      description: |
+        Mails a 6-digit code that lasts 10 minutes when the email belongs to a
+        customer. The answer is the same for every email, so it never tells
+        whether a customer exists. An email gets at most 5 codes an hour; a
+        new code replaces the old one.
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: The same message for every email
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInCodeSent'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/StorefrontDisabled'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /auth/verify:
+    post:
+      operationId: verifySignInCode
+      summary: Trade a sign-in code for a customer token
+      description: |
+        A right code returns a customer token for the `FCT-Customer-Token`
+        header. The code works once. Five wrong codes lock the email for 15
+        minutes (429 too_many_attempts). A guest buyer gets a WordPress account
+        at the first sign-in. When the call sends `FCT-Cart-Token`, that cart
+        is linked to the customer and comes back repriced for them.
+      tags: [auth]
+      parameters:
+        - name: FCT-Cart-Token
+          in: header
+          required: false
+          description: The visitor's cart, to link to the customer.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code]
+              properties:
+                email:
+                  type: string
+                  format: email
+                code:
+                  type: string
+                  pattern: '^[0-9]{6}$'
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInResult'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          description: invalid_store_key, or invalid_code (wrong, used or expired; the same for an unknown email)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/StorefrontDisabled'
+        '429':
+          description: too_many_attempts (the email is locked for 15 minutes) or rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: sign_in_failed (the WordPress account could not be created)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /auth/logout:
+    post:
+      operationId: signOut
+      summary: Revoke the customer token
+      description: Revokes the token in `FCT-Customer-Token`. Answers the same when the token is unknown or already revoked.
+      tags: [auth]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+      responses:
+        '200':
+          description: Signed out
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [signed_out]
+                properties:
+                  signed_out:
+                    type: boolean
+        '401':
+          $ref: '#/components/responses/InvalidStoreKey'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/StorefrontDisabled'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /me:
+    get:
+      operationId: getAccount
+      summary: The signed-in customer
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+      responses:
+        '200':
+          $ref: '#/components/responses/AccountCustomer'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/StorefrontDisabled'
+    patch:
+      operationId: updateAccount
+      summary: Change the customer's name
+      description: A name left out keeps its value. The WordPress user's name changes too.
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                first_name:
+                  type: string
+                  maxLength: 255
+                last_name:
+                  type: string
+                  maxLength: 255
+      responses:
+        '200':
+          $ref: '#/components/responses/AccountCustomer'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+        '422':
+          $ref: '#/components/responses/AccountRefused'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /me/addresses:
+    get:
+      operationId: listAddresses
+      summary: The customer's saved addresses
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+      responses:
+        '200':
+          $ref: '#/components/responses/AddressList'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/StorefrontDisabled'
+    post:
+      operationId: createAddress
+      summary: Save a new address
+      description: |
+        The first address of a type becomes its primary. No `type` saves a
+        billing address. `email` defaults to the account's email. The rules
+        are the WP customer portal's, so a billing address needs each business
+        field that `business_fields` marks required.
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressInput'
+      responses:
+        '201':
+          $ref: '#/components/responses/AddressSaved'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          description: origin_not_allowed, or email_not_verified (the account's email is not proven yet)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          $ref: '#/components/responses/StorefrontDisabled'
+        '422':
+          $ref: '#/components/responses/AccountRefused'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /me/addresses/{id}:
+    put:
+      operationId: updateAddress
+      summary: Replace an address
+      description: |
+        The address keeps its type and primary flag, whatever `type` says. A
+        business field left out keeps its saved value; an empty one clears it.
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+        - $ref: '#/components/parameters/AddressId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/AddressSaved'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+        '422':
+          $ref: '#/components/responses/AccountRefused'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: deleteAddress
+      summary: Delete an address
+      description: A primary address and the last address cannot be deleted (409 address_not_deleted).
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+        - $ref: '#/components/parameters/AddressId'
+      responses:
+        '200':
+          $ref: '#/components/responses/AddressList'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+        '409':
+          $ref: '#/components/responses/AccountConflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /me/addresses/{id}/primary:
+    post:
+      operationId: makePrimaryAddress
+      summary: Make an address the primary of its type
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+        - $ref: '#/components/parameters/AddressId'
+      responses:
+        '200':
+          $ref: '#/components/responses/AddressList'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+        '422':
+          $ref: '#/components/responses/AccountRefused'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /me/orders:
+    get:
+      operationId: listAccountOrders
+      summary: The customer's orders, newest first
+      description: Renewal orders show under their subscription order, as in the WP customer portal.
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: One page of orders
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [orders, pagination]
+                properties:
+                  orders:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AccountOrderSummary'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/StorefrontDisabled'
+  /me/orders/{order_uuid}:
+    get:
+      operationId: getAccountOrder
+      summary: One of the customer's orders
+      description: Another customer's order and an unknown order both return 404 order_not_found.
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+        - name: order_uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9_-]+$'
+      responses:
+        '200':
+          description: The order
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [order]
+                properties:
+                  order:
+                    $ref: '#/components/schemas/AccountOrder'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+  /me/downloads:
+    get:
+      operationId: listDownloads
+      summary: The files of the customer's paid orders
+      description: Each link is signed and lasts one hour.
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: One page of files
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [downloads, pagination]
+                properties:
+                  downloads:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AccountDownload'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/StorefrontDisabled'
+  /me/subscriptions:
+    get:
+      operationId: listSubscriptions
+      summary: The customer's subscriptions
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: One page of subscriptions
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [subscriptions, pagination]
+                properties:
+                  subscriptions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AccountSubscription'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/StorefrontDisabled'
+  /me/subscriptions/{uuid}:
+    get:
+      operationId: getSubscription
+      summary: One of the customer's subscriptions
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+        - $ref: '#/components/parameters/SubscriptionUuid'
+      responses:
+        '200':
+          $ref: '#/components/responses/SubscriptionResponse'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+  /me/subscriptions/{uuid}/cancel:
+    post:
+      operationId: cancelSubscription
+      summary: Cancel a subscription
+      description: |
+        Cancels at the gateway, as the WP customer portal does. An installment
+        plan and a subscription that has ended cannot be cancelled (409
+        subscription_not_cancellable; see `can_cancel`).
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+        - $ref: '#/components/parameters/SubscriptionUuid'
+      responses:
+        '200':
+          $ref: '#/components/responses/SubscriptionResponse'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+        '409':
+          $ref: '#/components/responses/AccountConflict'
+        '422':
+          $ref: '#/components/responses/AccountRefused'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /me/subscriptions/{uuid}/payment-method:
+    post:
+      operationId: updateSubscriptionPaymentMethod
+      summary: Put a new card on a subscription
+      description: |
+        For a subscription whose `can_update_payment_method` is true. Send the
+        payment method the gateway's browser library made (Stripe: the
+        PaymentMethod of `stripe.createPaymentMethod()`). When the card needs a
+        check, the answer is `requires_action` with a `client_secret`: run
+        `stripe.confirmCardSetup(client_secret)`, then send the same call with
+        `verification_status: verified`. `verified` works only after that
+        `requires_action` answer, once Stripe has the check as done. The saved
+        card details are read from Stripe, not from the request.
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+        - $ref: '#/components/parameters/SubscriptionUuid'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment_method]
+              properties:
+                payment_method:
+                  type: object
+                  required: [id]
+                  properties:
+                    id:
+                      type: string
+                verification_status:
+                  type: string
+                  enum: [verify, verified]
+      responses:
+        '200':
+          description: updated, or requires_action
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    additionalProperties: false
+                    required: [status, subscription]
+                    properties:
+                      status:
+                        type: string
+                        enum: [updated]
+                      subscription:
+                        $ref: '#/components/schemas/AccountSubscriptionDetail'
+                  - type: object
+                    additionalProperties: false
+                    required: [status, client_secret]
+                    properties:
+                      status:
+                        type: string
+                        enum: [requires_action]
+                      client_secret:
+                        type: string
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+        '422':
+          $ref: '#/components/responses/AccountRefused'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /me/licenses:
+    get:
+      operationId: listLicenses
+      summary: The customer's license keys (Pro)
+      description: |
+        Needs FluentCart Pro with Product Licensing on (`features.licenses` in
+        GET /store); otherwise 404 licenses_unavailable. The same licenses the
+        WP customer portal lists, newest first.
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: One page of licenses
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [licenses, pagination]
+                properties:
+                  licenses:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AccountLicense'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+  /me/licenses/{license_key}:
+    get:
+      operationId: getLicense
+      summary: One of the customer's licenses with its sites (Pro)
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+        - $ref: '#/components/parameters/LicenseKey'
+      responses:
+        '200':
+          $ref: '#/components/responses/LicenseResponse'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+  /me/licenses/{license_key}/deactivate-site:
+    post:
+      operationId: deactivateLicenseSite
+      summary: Take a site off a license (Pro)
+      description: |
+        Removes the site's activation, as the WP customer portal does, and
+        frees one activation. Send the `site_url` of one of the license's
+        `activations`. A site that is not on this license returns 404
+        site_not_found.
+      tags: [account]
+      parameters:
+        - $ref: '#/components/parameters/CustomerToken'
+        - $ref: '#/components/parameters/LicenseKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [site_url]
+              properties:
+                site_url:
+                  type: string
+                  maxLength: 255
+      responses:
+        '200':
+          $ref: '#/components/responses/LicenseResponse'
+        '400':
+          $ref: '#/components/responses/InvalidParam'
+        '401':
+          $ref: '#/components/responses/CustomerRequired'
+        '403':
+          $ref: '#/components/responses/OriginNotAllowed'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+webhooks:
+  rebuild:
+    post:
+      summary: Rebuild hook delivery
+      description: |
+        Sent by the store to each deploy-hook URL in Settings → Storefront API
+        about 60 seconds after a product, price or stock change. Changes in one
+        60-second window share one POST. A failed delivery is retried once
+        after 5 minutes. `product_ids` lists at most 100 IDs.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RebuildEvent'
+      responses:
+        '200':
+          description: Any 2xx answer counts as delivered.
+components:
+  securitySchemes:
+    StoreKey:
+      type: apiKey
+      in: header
+      name: FCT-Store-Key
+      description: Public store key from Settings → Storefront API. It identifies the store; it is not a secret.
+  parameters:
+    Cursor:
+      name: cursor
+      in: query
+      description: The `next_cursor` of the previous page. Omit it for the first page.
+      schema:
+        type: string
+    Currency:
+      name: currency
+      in: query
+      description: A currency from `store.currencies`. Prices come back converted with the store's rules. Default is the base currency.
+      schema:
+        type: string
+        pattern: '^[A-Za-z]{3}$'
+    ProductSlug:
+      name: slug
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]+$'
+    CartToken:
+      name: FCT-Cart-Token
+      in: header
+      required: true
+      description: Cart token returned by POST /cart. Sent only in this header, never in a URL.
+      schema:
+        type: string
+    ItemKey:
+      name: item_key
+      in: path
+      required: true
+      description: The `key` of a cart line.
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]+$'
+    CustomerToken:
+      name: FCT-Customer-Token
+      in: header
+      required: true
+      description: Customer token returned by POST /auth/verify.
+      schema:
+        type: string
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: A UUID per checkout attempt. A retry with the same key returns the first result.
+      schema:
+        type: string
+    OrderUuid:
+      name: order_uuid
+      in: path
+      required: true
+      description: The `order_uuid` POST /checkout returned.
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]+$'
+    AddressId:
+      name: id
+      in: path
+      required: true
+      description: The `id` of one of the customer's addresses.
+      schema:
+        type: integer
+    SubscriptionUuid:
+      name: uuid
+      in: path
+      required: true
+      description: The `uuid` of one of the customer's subscriptions.
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]+$'
+    LicenseKey:
+      name: license_key
+      in: path
+      required: true
+      description: The `license_key` of one of the customer's licenses.
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]+$'
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+    PerPage:
+      name: per_page
+      in: query
+      description: Default 10.
+      schema:
+        type: integer
+        minimum: 1
+  responses:
+    InvalidParam:
+      description: A parameter is not valid. `fields` names each one.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    NotFound:
+      description: The API is off (storefront_disabled) or the product does not exist or is not published (product_not_found).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    InvalidStoreKey:
+      description: The store key is missing or not valid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    OriginNotAllowed:
+      description: The request Origin is not on the store's allowed list.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    StorefrontDisabled:
+      description: The store owner has turned the Storefront API off.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    RateLimited:
+      description: Too many requests.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    CartResponse:
+      description: The whole cart after the call
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [cart]
+            properties:
+              cart:
+                $ref: '#/components/schemas/Cart'
+    CartNotFound:
+      description: |
+        The API is off (storefront_disabled), the token is missing, unknown,
+        expired or of a completed order (cart_not_found: create a new cart),
+        or the line or coupon is not in the cart (item_not_found, coupon_not_found).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    CartLocked:
+      description: The cart is locked to an existing payment and cannot change (cart_locked).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    OfferNotFound:
+      description: |
+        The API is off (storefront_disabled), the cart token is not valid
+        (cart_not_found), or no active offer has this id (offer_not_found).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    OrderNotFound:
+      description: The API is off (storefront_disabled), or no order has this uuid and receipt token (order_not_found).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    CheckoutRefused:
+      description: |
+        The checkout or the gateway refused: payment_failed (with the gateway's
+        message), gateway_not_supported, idempotency_mismatch, or a checkout
+        rule code such as product_unavailable or invalid_payment_method.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    CustomerRequired:
+      description: |
+        invalid_store_key, or customer_token_required: the `FCT-Customer-Token`
+        is missing, expired or revoked, or the account's email still needs
+        verifying in the WP customer portal.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    AccountNotFound:
+      description: |
+        The API is off (storefront_disabled), or the record is not the
+        customer's or does not exist: order_not_found, subscription_not_found,
+        address_not_found, customer_not_found, license_not_found,
+        site_not_found. Another customer's record and an unknown one get the
+        same answer. licenses_unavailable: the store does not sell licenses.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    AccountRefused:
+      description: |
+        The store refused the change, with its message: profile_not_saved,
+        address_not_saved, subscription_not_cancelled or
+        payment_method_not_updated.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    AccountConflict:
+      description: |
+        address_not_deleted (a primary address, or the last address) or
+        subscription_not_cancellable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    AccountCustomer:
+      description: The customer
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [customer]
+            properties:
+              customer:
+                $ref: '#/components/schemas/SignedInCustomer'
+    AddressList:
+      description: All the customer's addresses, billing first
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [addresses, business_fields]
+            properties:
+              addresses:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+              business_fields:
+                type: array
+                description: |
+                  The business fields the store turned on in Checkout Fields. A
+                  billing address form asks for them; a shipping address never
+                  stores them.
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [key, label, required]
+                  properties:
+                    key:
+                      type: string
+                      enum: [company_name, vat_number, legal_registration_id]
+                    label:
+                      type: string
+                    required:
+                      type: boolean
+    AddressSaved:
+      description: The saved address
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [address]
+            properties:
+              address:
+                $ref: '#/components/schemas/Address'
+    SubscriptionResponse:
+      description: The subscription
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [subscription]
+            properties:
+              subscription:
+                $ref: '#/components/schemas/AccountSubscriptionDetail'
+    LicenseResponse:
+      description: The license with its sites
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [license]
+            properties:
+              license:
+                $ref: '#/components/schemas/AccountLicenseDetail'
+  schemas:
+    RebuildEvent:
+      type: object
+      required: [reason, product_ids, sent_at]
+      properties:
+        reason:
+          type: string
+          enum: [product_updated, variants_updated, stock_changed, product_status_changed, product_deleted, multiple, test]
+          description: What changed. `multiple` when the window holds more than one kind of change.
+        product_ids:
+          type: array
+          items:
+            type: integer
+        sent_at:
+          type: string
+          format: date-time
+    Money:
+      type: object
+      description: An amount in major units as a string decimal, e.g. "49.00". Never a float.
+      additionalProperties: false
+      required: [amount, currency_code]
+      properties:
+        amount:
+          type: string
+          pattern: '^-?\d+(\.\d+)?$'
+        currency_code:
+          type: string
+          pattern: '^[A-Z]{3}$'
+    ErrorEnvelope:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message, fields]
+          properties:
+            code:
+              type: string
+              description: Stable machine code, e.g. storefront_disabled, invalid_store_key, origin_not_allowed, rate_limited, invalid_param, product_not_found, cart_not_found, item_not_found, coupon_not_found, cart_locked, total_changed, checkout_in_progress, idempotency_mismatch, gateway_not_supported, payment_failed, order_not_found, invalid_code, too_many_attempts, sign_in_failed, customer_token_required, customer_not_found, address_not_found, subscription_not_found, email_not_verified, profile_not_saved, address_not_saved, address_not_deleted, subscription_not_cancellable, subscription_not_cancelled, payment_method_not_updated, cart_empty, checkout_failed, and with FluentCart Pro offer_not_found, licenses_unavailable, license_not_found, site_not_found. A failed theme-checkout validation passes its own code through with HTTP 422.
+            message:
+              type: string
+            fields:
+              type: object
+              description: Field name to message, for invalid_param errors. Empty otherwise.
+              additionalProperties:
+                type: string
+    Country:
+      type: object
+      additionalProperties: false
+      required: [code, name]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+    Gateway:
+      type: object
+      additionalProperties: false
+      required: [slug, title, storefront_support, logo, client]
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        storefront_support:
+          type: string
+          enum: [onsite, hosted]
+          description: onsite pays on the headless site; hosted hands off to the WordPress checkout.
+        logo:
+          type: [string, 'null']
+          description: URL of the gateway's logo, or null.
+        client:
+          type: object
+          additionalProperties: true
+          description: |
+            Public gateway configuration (publishable keys only). Never a secret.
+            Stripe sends publishable_key and checkout_mode (onsite or hosted).
+            PayPal sends client_id, and sdk_params (extra PayPal JS SDK query
+            parameters from the store's fluent_cart/payments/paypal_sdk_src
+            filter) when the store sets any. For a cart with a subscription
+            (checkout manifest, or GET store with a cart token): Stripe adds
+            `elements` ({mode: payment, subscription or setup, setup_future_usage?})
+            for the Payment Element, and PayPal adds `mode` (subscription loads
+            the SDK with vault=true&intent=subscription; payment is a one-time capture).
+            Paddle (Pro) sends client_token, environment, theme and locale.
+            Authorize.Net (Pro) sends api_login_id, client_key and environment for Accept.js.
+            Mollie (Pro) sends nothing, because it pays by redirect.
+    NumberFormat:
+      type: object
+      description: How the store shows prices in its base currency.
+      additionalProperties: false
+      required: [decimal_separator, thousand_separator, decimals, currency_sign, currency_position]
+      properties:
+        decimal_separator:
+          type: string
+          enum: ['.', ',']
+        thousand_separator:
+          type: string
+          enum: ['.', ',']
+        decimals:
+          type: integer
+          minimum: 0
+        currency_sign:
+          type: string
+        currency_position:
+          type: string
+          enum: [before, after, iso_before, iso_after, symbol_before_iso, symbol_after_iso, symbol_and_iso]
+          description: |
+            Where the sign or ISO code goes. before "$49.00", after "49.00$",
+            iso_before "USD 49.00", iso_after "49.00 USD", symbol_before_iso
+            "$49.00 USD", symbol_after_iso "USD 49.00$", symbol_and_iso "USD $49.00".
+    StoreInfo:
+      type: object
+      additionalProperties: false
+      required: [store, checkout_mode, gateways, features]
+      properties:
+        store:
+          type: object
+          additionalProperties: false
+          required: [name, url, logo, currency, currencies, countries, number_format]
+          properties:
+            name:
+              type: string
+            url:
+              type: string
+            logo:
+              type: [string, 'null']
+              description: URL of the store logo from FluentCart → Settings → Store; null when none is set.
+            currency:
+              type: string
+              pattern: '^[A-Z]{3}$'
+              description: The store's base currency.
+            currencies:
+              type: array
+              description: Currencies a shopper can choose, base currency first.
+              items:
+                type: string
+                pattern: '^[A-Z]{3}$'
+            countries:
+              type: array
+              items:
+                $ref: '#/components/schemas/Country'
+            number_format:
+              $ref: '#/components/schemas/NumberFormat'
+        checkout_mode:
+          type: string
+          enum: [headless, hosted]
+        gateways:
+          type: array
+          items:
+            $ref: '#/components/schemas/Gateway'
+        features:
+          type: object
+          additionalProperties: false
+          required: [licenses]
+          description: The optional account parts this store serves. Show a page only when its feature is true.
+          properties:
+            licenses:
+              type: boolean
+              description: The /me/licenses routes work (FluentCart Pro with Product Licensing on).
+
+    ImageSize:
+      type: object
+      additionalProperties: false
+      required: [name, url, width, height]
+      properties:
+        name:
+          type: string
+          description: WordPress image size name, e.g. thumbnail, medium, large.
+        url:
+          type: string
+        width:
+          type: integer
+        height:
+          type: integer
+    Image:
+      type: object
+      additionalProperties: false
+      required: [id, url, alt, width, height, sizes]
+      properties:
+        id:
+          type: [integer, 'null']
+          description: WordPress attachment ID.
+        url:
+          type: string
+          description: Full-size URL.
+        alt:
+          type: string
+        width:
+          type: [integer, 'null']
+        height:
+          type: [integer, 'null']
+        sizes:
+          type: array
+          description: Smaller copies, narrowest first. Use them for srcset.
+          items:
+            $ref: '#/components/schemas/ImageSize'
+    SubscriptionTerms:
+      type: object
+      additionalProperties: false
+      required: [interval, times, trial_days, signup_fee, signup_fee_label]
+      properties:
+        interval:
+          type: string
+          description: Billing interval, e.g. daily, weekly, monthly, quarterly, half_yearly, yearly.
+        times:
+          type: integer
+          description: Number of payments. 0 means until cancelled.
+        trial_days:
+          type: integer
+        signup_fee:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        signup_fee_label:
+          type: string
+    Variant:
+      type: object
+      additionalProperties: false
+      required: [id, title, sku, price, compare_at_price, in_stock, payment_type, subscription, image]
+      properties:
+        id:
+          type: integer
+          description: Use this as variation_id when you add the variant to a cart.
+        title:
+          type: string
+        sku:
+          type: [string, 'null']
+        price:
+          $ref: '#/components/schemas/Money'
+        compare_at_price:
+          description: The old price for a sale, or null.
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        in_stock:
+          type: boolean
+        payment_type:
+          type: string
+          enum: [onetime, subscription]
+        subscription:
+          description: Billing terms for a subscription variant, null otherwise.
+          oneOf:
+            - $ref: '#/components/schemas/SubscriptionTerms'
+            - type: 'null'
+        image:
+          oneOf:
+            - $ref: '#/components/schemas/Image'
+            - type: 'null'
+    CollectionRef:
+      type: object
+      additionalProperties: false
+      required: [id, slug, name, type]
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [category, brand]
+    Collection:
+      type: object
+      additionalProperties: false
+      required: [id, slug, name, type, description, parent_id, product_count]
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [category, brand]
+        description:
+          type: string
+        parent_id:
+          type: [integer, 'null']
+        product_count:
+          type: integer
+          description: Published products in this collection.
+    Rating:
+      type: object
+      additionalProperties: false
+      required: [average, count]
+      properties:
+        average:
+          type: number
+          description: Average of the approved star ratings, 0 to 5. 0 when there are none.
+        count:
+          type: integer
+          description: Number of approved reviews.
+    Product:
+      type: object
+      additionalProperties: false
+      required: [id, slug, title, url, description, excerpt, type, fulfillment_type, in_stock, price_range, default_variant_id, images, variants, collections, rating, seo, created_at, updated_at]
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+          description: The product page on the WordPress site.
+        description:
+          type: string
+          description: HTML.
+        excerpt:
+          type: string
+        type:
+          type: string
+          description: simple, simple_variations or advanced_variations.
+        fulfillment_type:
+          type: string
+          description: physical or digital.
+        in_stock:
+          type: boolean
+          description: True when at least one variant is in stock.
+        price_range:
+          description: Lowest and highest variant price. Null when the product has no active variant.
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [min, max]
+              properties:
+                min:
+                  $ref: '#/components/schemas/Money'
+                max:
+                  $ref: '#/components/schemas/Money'
+            - type: 'null'
+        default_variant_id:
+          type: [integer, 'null']
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/Image'
+        variants:
+          type: array
+          description: Active variants in the store's order.
+          items:
+            $ref: '#/components/schemas/Variant'
+        collections:
+          type: array
+          items:
+            $ref: '#/components/schemas/CollectionRef'
+        rating:
+          $ref: '#/components/schemas/Rating'
+        seo:
+          type: object
+          additionalProperties: false
+          required: [title, description, canonical_url]
+          properties:
+            title:
+              type: string
+            description:
+              type: string
+            canonical_url:
+              type: string
+        created_at:
+          type: [string, 'null']
+          description: UTC, ISO 8601.
+        updated_at:
+          type: [string, 'null']
+          description: UTC, ISO 8601. The last change to the product or a variant. Pass the newest one seen as the next updated_since.
+    ProductList:
+      type: object
+      additionalProperties: false
+      required: [products, next_cursor, total]
+      properties:
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        next_cursor:
+          type: [string, 'null']
+        total:
+          type: integer
+          description: Products that match the filters, on all pages.
+    Review:
+      type: object
+      additionalProperties: false
+      required: [id, title, content, rating, reviewer_name, is_verified, variant_id, created_at]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        rating:
+          type: [integer, 'null']
+        reviewer_name:
+          type: string
+          description: Shown in the store's name format. Empty when the store hides reviewer names.
+        is_verified:
+          type: boolean
+          description: The reviewer bought the product.
+        variant_id:
+          type: [integer, 'null']
+        created_at:
+          type: [string, 'null']
+          description: UTC, ISO 8601.
+    ReviewList:
+      type: object
+      additionalProperties: false
+      required: [reviews, next_cursor, rating, reviews_enabled]
+      properties:
+        reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+        next_cursor:
+          type: [string, 'null']
+        rating:
+          $ref: '#/components/schemas/Rating'
+        reviews_enabled:
+          type: boolean
+          description: False when the store or this product has reviews turned off. The list is then empty.
+    CartLine:
+      type: object
+      additionalProperties: false
+      required: [key, variation_id, product_id, sku, title, variant_title, quantity, unit_price, subtotal, discount, total, image, payment_type, subscription, in_stock]
+      properties:
+        key:
+          type: string
+          description: Use it in /cart/items/{item_key}.
+        variation_id:
+          type: [integer, 'null']
+        product_id:
+          type: [integer, 'null']
+        sku:
+          type: [string, 'null']
+          description: The variant's SKU, null when it has none.
+        title:
+          type: string
+          description: Product title.
+        variant_title:
+          type: string
+        quantity:
+          type: integer
+        unit_price:
+          $ref: '#/components/schemas/Money'
+        subtotal:
+          $ref: '#/components/schemas/Money'
+          description: unit_price × quantity, before discounts.
+        discount:
+          $ref: '#/components/schemas/Money'
+        total:
+          $ref: '#/components/schemas/Money'
+          description: subtotal − discount.
+        image:
+          type: [string, 'null']
+          description: Image URL.
+        payment_type:
+          type: string
+          enum: [onetime, subscription]
+        subscription:
+          description: Billing terms of a subscription line, null for a one-time line.
+          oneOf:
+            - $ref: '#/components/schemas/CartLineSubscription'
+            - type: 'null'
+        in_stock:
+          type: boolean
+          description: False when the stock ran out after the line was added. Checkout refuses the cart until it changes.
+    CartLineSubscription:
+      type: object
+      additionalProperties: false
+      required: [interval, times, trial_days, signup_fee, signup_fee_label, first_payment, recurring_amount]
+      properties:
+        interval:
+          type: string
+          description: Billing interval, e.g. daily, weekly, monthly, quarterly, half_yearly, yearly.
+        times:
+          type: integer
+          description: Number of payments. 0 means until cancelled.
+        trial_days:
+          type: integer
+          description: Free days before the first recurring payment. 0 means no trial.
+        signup_fee:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        signup_fee_label:
+          type: string
+        first_payment:
+          $ref: '#/components/schemas/Money'
+          description: What this line charges now, before shipping and tax. A trial charges only its signup fee.
+        recurring_amount:
+          $ref: '#/components/schemas/Money'
+          description: Each recurring payment, after recurring discounts, before tax.
+    CheckoutField:
+      type: object
+      required: [key, type, label, required, autocomplete, options, section, value, condition, submit_to, config]
+      properties:
+        key:
+          type: string
+          description: The input name. Send the value under this key.
+        type:
+          type: string
+          description: |
+            text, email, tel, select, textarea, checkbox, captcha, tax_id. With
+            FluentCart Pro: saved_payment_method (config is a SavedPaymentMethodConfig)
+            and offer (config is an OfferConfig). Other add-ons may add their own types.
+        label:
+          type: string
+        required:
+          type: boolean
+          description: Required when the field shows (see `condition`).
+        autocomplete:
+          type: [string, 'null']
+        options:
+          type: [array, 'null']
+          description: For a select.
+          items:
+            type: object
+            additionalProperties: false
+            required: [value, label]
+            properties:
+              value:
+                type: string
+              label:
+                type: string
+        section:
+          type: string
+          description: contact, billing_address, business, shipping_address, order, terms or captcha; payment and offers with FluentCart Pro.
+        value:
+          type: [string, 'null']
+          description: The value saved on the cart.
+        condition:
+          type: [object, 'null']
+          description: Show and require the field only when the field `key` has `value`.
+          additionalProperties: false
+          required: [key, value]
+          properties:
+            key:
+              type: string
+            value:
+              type: string
+        submit_to:
+          type: string
+          enum: [customer, checkout]
+          description: customer = PATCH /cart/customer; checkout = with the order (POST /checkout).
+        config:
+          type: object
+          description: |
+            Type-specific data. captcha: {provider: "turnstile", site_key}. tax_id:
+            {validates (EU number checked with VIES), valid, reverse_charge}.
+            agree_terms: {html}. saved_payment_method: SavedPaymentMethodConfig.
+            offer: OfferConfig.
+    CheckoutManifest:
+      type: object
+      additionalProperties: false
+      required: [fields, requires_shipping, gateways, checkout_mode, checkout_method_style, default_country]
+      properties:
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckoutField'
+        requires_shipping:
+          type: boolean
+        gateways:
+          type: array
+          description: The gateways this cart can pay with, with their client configuration for this cart.
+          items:
+            $ref: '#/components/schemas/Gateway'
+        checkout_mode:
+          type: string
+          enum: [headless, hosted]
+          description: Same as GET store's checkout_mode. hosted means every payment runs on the WordPress checkout through a hand-off.
+        checkout_method_style:
+          type: string
+          enum: [logo, radio]
+          description: How the store shows payment methods (Settings → Checkout), as logo cards or radio rows. A headless checkout may override it.
+        default_country:
+          type: [string, 'null']
+          pattern: '^[A-Z]{2}$'
+          description: The store's country (Settings → Store), the country a new checkout starts on; null when not set.
+    ShippingRate:
+      type: object
+      additionalProperties: false
+      required: [id, title, description, carrier, cost, selected]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: [string, 'null']
+        carrier:
+          type: [string, 'null']
+        cost:
+          $ref: '#/components/schemas/Money'
+        selected:
+          type: boolean
+    ShippingRateList:
+      type: object
+      additionalProperties: false
+      required: [rates, message]
+      properties:
+        rates:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShippingRate'
+        message:
+          type: [string, 'null']
+    CartCoupon:
+      type: object
+      additionalProperties: false
+      required: [code, title, discount]
+      properties:
+        code:
+          type: string
+        title:
+          type: string
+          description: The code with the rate, e.g. "TENOFF (10%)".
+        discount:
+          $ref: '#/components/schemas/Money'
+    Cart:
+      type: object
+      additionalProperties: false
+      required: [currency_code, item_count, lines, coupons, requires_shipping, has_subscription, reverse_charge, totals]
+      properties:
+        currency_code:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        item_count:
+          type: integer
+          description: Sum of the line quantities.
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartLine'
+        coupons:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartCoupon'
+        requires_shipping:
+          type: boolean
+        has_subscription:
+          type: boolean
+        reverse_charge:
+          type: boolean
+          description: A validated EU VAT number moved the VAT to the buyer; the tax total is 0.
+        totals:
+          type: object
+          additionalProperties: false
+          required: [subtotal, discount, shipping, tax, fees, total]
+          properties:
+            subtotal:
+              $ref: '#/components/schemas/Money'
+            discount:
+              $ref: '#/components/schemas/Money'
+            shipping:
+              $ref: '#/components/schemas/Money'
+            tax:
+              $ref: '#/components/schemas/Money'
+              description: Tax on the items and shipping. Set once an address is known (checkout).
+            fees:
+              $ref: '#/components/schemas/Money'
+            total:
+              $ref: '#/components/schemas/Money'
+              description: What the shopper pays now, the same as the theme cart total.
+    CheckoutConflict:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorEnvelope/properties/error'
+        cart:
+          $ref: '#/components/schemas/Cart'
+    PaymentSession:
+      description: What the client does next. `gateway` is the slug of the gateway that takes the payment.
+      oneOf:
+        - type: object
+          description: Nothing more to do (COD, a $0 order, a payment already taken).
+          additionalProperties: false
+          required: [type, gateway]
+          properties:
+            type:
+              type: string
+              enum: [complete]
+            gateway:
+              type: string
+        - type: object
+          description: Run the gateway's client step, then call POST /checkout/{order_uuid}/confirm. For Stripe, `client` is a StripeSessionClient; for PayPal, a PayPalSessionClient, or a PayPalSubscriptionSessionClient for a PayPal subscription; for Paddle, a PaddleSessionClient; for Authorize.Net, an AuthorizeNetSessionClient; for a saved card (fct_saved_card), a SavedCardSessionClient.
+          additionalProperties: false
+          required: [type, gateway, client]
+          properties:
+            type:
+              type: string
+              enum: [client_confirm]
+            gateway:
+              type: string
+            client:
+              type: object
+              additionalProperties: true
+        - type: object
+          description: |
+            Send the browser to `url`. The shopper returns to the store's headless
+            receipt URL. `redirect` goes to the gateway's page. `hosted_checkout`
+            is a single-use link to the WordPress checkout; `gateway` is the
+            chosen method, or empty when the store takes every payment there.
+          additionalProperties: false
+          required: [type, gateway, url]
+          properties:
+            type:
+              type: string
+              enum: [redirect, hosted_checkout]
+            gateway:
+              type: string
+            url:
+              type: string
+    StripeSessionClient:
+      type: object
+      description: The `client` of a Stripe client_confirm session.
+      additionalProperties: false
+      required: [publishable_key, client_secret, intent_type, return_url, billing_details]
+      properties:
+        publishable_key:
+          type: string
+        client_secret:
+          type: string
+          description: Secret of this payment's intent, for Stripe.js only.
+        intent_type:
+          type: string
+          enum: [payment, setup]
+          description: payment uses stripe.confirmPayment, setup uses stripe.confirmSetup.
+        return_url:
+          type: string
+          description: Where an issuer that forces a full-page 3DS redirect sends the shopper. WordPress confirms there and redirects to the receipt.
+        billing_details:
+          type: object
+          additionalProperties: true
+    SavedCardSessionClient:
+      type: object
+      description: |
+        The `client` of a fct_saved_card client_confirm session: the saved card
+        needs 3DS. Run stripe.handleNextAction({clientSecret}), then confirm
+        with the payment_intent id.
+      additionalProperties: false
+      required: [publishable_key, client_secret]
+      properties:
+        publishable_key:
+          type: string
+        client_secret:
+          type: string
+    SavedPaymentMethodConfig:
+      type: object
+      description: |
+        The `config` of the saved_payment_method manifest entry, sent only to a
+        signed-in customer and only with their own methods. To pay with one,
+        place the order with `payment_method` set to `payment_method` and
+        `payment_data.saved_payment_method_id` set to the method `id`. The
+        entry's `value` is the default method.
+      additionalProperties: false
+      required: [payment_method, methods]
+      properties:
+        payment_method:
+          type: string
+          description: The gateway slug to send, fct_saved_card.
+        methods:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, gateway, type, brand, last4, exp_month, exp_year, email, is_default]
+            properties:
+              id:
+                type: string
+                description: An opaque id. The card token never leaves the server.
+              gateway:
+                type: string
+                description: The provider that saved it, stripe or paypal.
+              type:
+                type: string
+                description: card, link or paypal.
+              brand:
+                type: [string, 'null']
+              last4:
+                type: [string, 'null']
+              exp_month:
+                type: [integer, string, 'null']
+              exp_year:
+                type: [integer, string, 'null']
+              email:
+                type: [string, 'null']
+                description: The account of a PayPal or Link entry.
+              is_default:
+                type: boolean
+    OfferConfig:
+      type: object
+      description: |
+        The `config` of an offer manifest entry (an order bump). The entry's
+        `value` is "yes" while the offer is in the cart. Add it with
+        POST /cart/offers/{offer_id} and remove it with DELETE.
+      additionalProperties: false
+      required: [offer_id, product_id, variation_id, product_title, variant_title, description, image, price, original_price, added]
+      properties:
+        offer_id:
+          type: integer
+        product_id:
+          type: integer
+        variation_id:
+          type: integer
+        product_title:
+          type: string
+        variant_title:
+          type: string
+        description:
+          type: string
+          description: Plain text.
+        image:
+          type: string
+        price:
+          $ref: '#/components/schemas/Money'
+        original_price:
+          description: The price before the offer discount; null when there is no discount.
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        added:
+          type: boolean
+    PayPalSessionClient:
+      type: object
+      description: The `client` of a PayPal client_confirm session. Return `paypal_order_id` from the PayPal Buttons createOrder callback.
+      additionalProperties: false
+      required: [client_id, paypal_order_id, currency]
+      properties:
+        client_id:
+          type: string
+          description: The public client id for the PayPal JS SDK.
+        paypal_order_id:
+          type: string
+        currency:
+          type: string
+          description: The order currency. The PayPal Buttons load before the order exists, so load the SDK in the cart total's currency; it is the same currency.
+    PayPalSubscriptionSessionClient:
+      type: object
+      description: |
+        The `client` of a PayPal subscription session. In the buttons'
+        createSubscription callback, call actions.subscription.create with
+        plan_id, custom_id and application_context.brand_name, then confirm with
+        `paypal_subscription_id`.
+      additionalProperties: false
+      required: [client_id, plan_id, custom_id, brand_name]
+      properties:
+        client_id:
+          type: string
+        plan_id:
+          type: string
+          description: The PayPal billing plan made for this subscription.
+        custom_id:
+          type: string
+          description: Binds the PayPal subscription to this order's subscription. Send it unchanged.
+        brand_name:
+          type: string
+    PaddleSessionClient:
+      type: object
+      description: The `client` of a Paddle client_confirm session. The server already created the Paddle transaction; open it with Paddle.js by id.
+      additionalProperties: false
+      required: [client_token, environment, theme, locale, transaction_id]
+      properties:
+        client_token:
+          type: string
+          description: Paddle client-side token, public by design.
+        environment:
+          type: string
+          enum: [sandbox, production]
+        theme:
+          type: string
+          enum: [light, dark]
+        locale:
+          type: string
+        transaction_id:
+          type: string
+          description: The Paddle transaction (txn_…) to open in the overlay.
+    AuthorizeNetSessionClient:
+      type: object
+      description: The `client` of an Authorize.Net client_confirm session. Turn the card into a token with Accept.js `dispatchData`, then send its opaqueData as data_descriptor and data_value to confirm, which charges it. A decline answers 422 payment_failed with the bank's message.
+      additionalProperties: false
+      required: [api_login_id, client_key, environment]
+      properties:
+        api_login_id:
+          type: string
+          description: The API Login ID, public by design for Accept.js.
+        client_key:
+          type: string
+          description: The public client key for Accept.js. Never the transaction key.
+        environment:
+          type: string
+          enum: [sandbox, production]
+          description: sandbox loads Accept.js from jstest.authorize.net, production from js.authorize.net.
+    PlaceOrderResult:
+      type: object
+      additionalProperties: false
+      required: [order_uuid, receipt_token, payment_session]
+      properties:
+        order_uuid:
+          type: [string, 'null']
+          description: Null for a hosted_checkout session, whose order the WordPress checkout makes.
+        receipt_token:
+          type: [string, 'null']
+          description: Opens the receipt and the confirm call. Keep it with the order uuid. Null with order_uuid.
+        payment_session:
+          $ref: '#/components/schemas/PaymentSession'
+    Handoff:
+      type: object
+      additionalProperties: false
+      required: [url, expires_at]
+      properties:
+        url:
+          type: string
+          description: The WordPress checkout link. It works once.
+        expires_at:
+          type: string
+          format: date-time
+          description: UTC. The link stops working at this time.
+    SignInCodeSent:
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        message:
+          type: string
+    SignInResult:
+      type: object
+      additionalProperties: false
+      required: [customer_token, expires_at, created, customer]
+      properties:
+        created:
+          type: boolean
+          description: True when this sign-in created the WordPress user (the customer's account), even when a guest customer record already existed; false for a sign-in to an existing account.
+        customer_token:
+          type: string
+          description: Send it in the `FCT-Customer-Token` header. Keep it like a password.
+        expires_at:
+          type: string
+          format: date-time
+          description: UTC. Default 30 days after sign-in.
+        customer:
+          $ref: '#/components/schemas/SignedInCustomer'
+        cart:
+          $ref: '#/components/schemas/Cart'
+    SignedInCustomer:
+      type: object
+      additionalProperties: false
+      required: [email, first_name, last_name]
+      properties:
+        email:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+    ConfirmResult:
+      type: object
+      additionalProperties: false
+      required: [order_uuid, status, order_status, payment_status, message]
+      properties:
+        order_uuid:
+          type: string
+        status:
+          type: string
+          enum: [paid, pending]
+          description: pending means the gateway has not settled yet; its webhook finishes the order.
+        order_status:
+          type: string
+        payment_status:
+          type: string
+        message:
+          type: [string, 'null']
+    ReceiptLine:
+      type: object
+      additionalProperties: false
+      required: [variation_id, sku, title, variation_title, quantity, unit_price, total, image]
+      properties:
+        variation_id:
+          type: [integer, 'null']
+          description: The variant ordered, null for a custom line.
+        sku:
+          type: [string, 'null']
+          description: The variant's SKU now, null when it has none.
+        title:
+          type: string
+        variation_title:
+          type: string
+        quantity:
+          type: integer
+        unit_price:
+          $ref: '#/components/schemas/Money'
+        total:
+          $ref: '#/components/schemas/Money'
+        image:
+          oneOf:
+            - $ref: '#/components/schemas/Image'
+            - type: 'null'
+          description: The variant's picture, else the product's featured image; null when it has none.
+    ReceiptDownload:
+      type: object
+      additionalProperties: false
+      required: [title, files]
+      properties:
+        title:
+          type: string
+        files:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [title, url, size, size_bytes]
+            properties:
+              title:
+                type: string
+              url:
+                type: string
+              size:
+                type: string
+                description: Readable, as the store formats it ("51 Bytes").
+              size_bytes:
+                type: [integer, 'null']
+                description: The file size in bytes; null when unknown.
+    ReceiptSubscription:
+      type: object
+      additionalProperties: false
+      required: [uuid, item_name, status, interval, trial_days, recurring_amount, next_billing_date]
+      properties:
+        uuid:
+          type: string
+          description: The subscription's id for GET /me/subscriptions/{uuid}; that route answers only its signed-in owner.
+        item_name:
+          type: string
+        status:
+          type: string
+          description: e.g. trialing, active, pending (the gateway has not confirmed yet).
+        interval:
+          type: string
+        trial_days:
+          type: integer
+        recurring_amount:
+          $ref: '#/components/schemas/Money'
+        next_billing_date:
+          type: [string, 'null']
+          description: UTC, ISO 8601. The trial end for a trialing subscription.
+    Receipt:
+      type: object
+      additionalProperties: false
+      required: [order]
+      properties:
+        order:
+          type: object
+          additionalProperties: false
+          required: [uuid, invoice_no, status, payment_status, payment_method, payment_title, created_at, currency_code, lines, totals, downloads, subscriptions]
+          properties:
+            uuid:
+              type: string
+            invoice_no:
+              type: string
+            status:
+              type: string
+              description: Order status, e.g. processing, completed, on-hold.
+            payment_status:
+              type: string
+              description: pending until the gateway confirms, then paid.
+            payment_method:
+              type: string
+            payment_title:
+              type: string
+            created_at:
+              type: [string, 'null']
+              description: UTC, ISO 8601.
+            currency_code:
+              type: string
+              pattern: '^[A-Z]{3}$'
+            lines:
+              type: array
+              items:
+                $ref: '#/components/schemas/ReceiptLine'
+            totals:
+              type: object
+              additionalProperties: false
+              required: [subtotal, discount, shipping, tax, total, paid]
+              properties:
+                subtotal:
+                  $ref: '#/components/schemas/Money'
+                discount:
+                  $ref: '#/components/schemas/Money'
+                shipping:
+                  $ref: '#/components/schemas/Money'
+                tax:
+                  $ref: '#/components/schemas/Money'
+                total:
+                  $ref: '#/components/schemas/Money'
+                paid:
+                  $ref: '#/components/schemas/Money'
+            downloads:
+              type: array
+              items:
+                $ref: '#/components/schemas/ReceiptDownload'
+            subscriptions:
+              type: array
+              description: The subscriptions this order started.
+              items:
+                $ref: '#/components/schemas/ReceiptSubscription'
+    Address:
+      type: object
+      additionalProperties: false
+      required: [id, type, is_primary, label, name, email, phone, address_1, address_2, city, state, postcode, country, company_name, vat_number, legal_registration_id]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [billing, shipping]
+        is_primary:
+          type: boolean
+        label:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        address_1:
+          type: string
+        address_2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        postcode:
+          type: string
+        country:
+          type: string
+          description: ISO 3166-1 alpha-2, e.g. US.
+        company_name:
+          type: string
+        vat_number:
+          type: string
+        legal_registration_id:
+          type: string
+    AddressInput:
+      type: object
+      required: [name, postcode, country]
+      properties:
+        type:
+          type: string
+          enum: [billing, shipping]
+          description: For a new address only. Default billing.
+        label:
+          type: string
+          maxLength: 15
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        address_1:
+          type: string
+        address_2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        postcode:
+          type: string
+        country:
+          type: string
+        company_name:
+          type: string
+        vat_number:
+          type: string
+        legal_registration_id:
+          type: string
+    Pagination:
+      type: object
+      additionalProperties: false
+      required: [total, per_page, current_page, last_page]
+      properties:
+        total:
+          type: integer
+        per_page:
+          type: integer
+        current_page:
+          type: integer
+        last_page:
+          type: integer
+    AccountOrderSummary:
+      type: object
+      additionalProperties: false
+      required: [uuid, invoice_no, type, status, payment_status, created_at, total, renewals_count, items]
+      properties:
+        uuid:
+          type: string
+        invoice_no:
+          type: string
+        type:
+          type: string
+          description: payment, subscription or renewal.
+        status:
+          type: string
+        payment_status:
+          type: string
+          description: paid, pending, refunded, partially_refunded and so on, as on the order detail.
+        created_at:
+          type: [string, 'null']
+          description: UTC, ISO 8601.
+        total:
+          $ref: '#/components/schemas/Money'
+        renewals_count:
+          type: integer
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [variation_id, title, variation_title, quantity, image]
+            properties:
+              variation_id:
+                type: [integer, 'null']
+              title:
+                type: string
+              variation_title:
+                type: string
+              quantity:
+                type: integer
+              image:
+                oneOf:
+                  - $ref: '#/components/schemas/Image'
+                  - type: 'null'
+                description: The variant's picture, else the product's featured image; null when it has none.
+    AccountTransaction:
+      type: object
+      additionalProperties: false
+      required: [uuid, invoice_no, type, status, total, payment_method_title, card_brand, card_last_4, created_at, order_uuid]
+      properties:
+        uuid:
+          type: string
+        invoice_no:
+          type: string
+        type:
+          type: string
+          description: charge or refund.
+        status:
+          type: string
+        total:
+          $ref: '#/components/schemas/Money'
+        payment_method_title:
+          type: string
+        card_brand:
+          type: string
+        card_last_4:
+          type: string
+        created_at:
+          type: [string, 'null']
+        order_uuid:
+          type: [string, 'null']
+          description: The order this payment belongs to (GET /me/orders/{order_uuid}); null when unknown.
+    AccountOrder:
+      type: object
+      additionalProperties: false
+      required: [uuid, invoice_no, status, payment_status, shipping_status, payment_method, payment_title, created_at, currency_code, lines, totals, downloads, subscriptions, billing_address, shipping_address, transactions, receipt_token, pay_url, fulfillment_type]
+      properties:
+        uuid:
+          type: string
+        invoice_no:
+          type: string
+        status:
+          type: string
+        payment_status:
+          type: string
+        shipping_status:
+          type: string
+        payment_method:
+          type: string
+        payment_title:
+          type: string
+        created_at:
+          type: [string, 'null']
+          description: UTC, ISO 8601.
+        currency_code:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiptLine'
+        totals:
+          type: object
+          additionalProperties: false
+          required: [subtotal, discount, shipping, tax, total, paid, refunded]
+          properties:
+            subtotal:
+              $ref: '#/components/schemas/Money'
+            discount:
+              $ref: '#/components/schemas/Money'
+            shipping:
+              $ref: '#/components/schemas/Money'
+            tax:
+              $ref: '#/components/schemas/Money'
+            total:
+              $ref: '#/components/schemas/Money'
+            paid:
+              $ref: '#/components/schemas/Money'
+            refunded:
+              $ref: '#/components/schemas/Money'
+        downloads:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiptDownload'
+        subscriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiptSubscription'
+        billing_address:
+          type: string
+          description: One line of text.
+        shipping_address:
+          type: string
+        fulfillment_type:
+          type: string
+          description: digital, physical or mixed, as the order row has it. A digital order has nothing to ship.
+        pay_url:
+          type: [string, 'null']
+          description: Core's pay link for this order while it still waits for payment (pending, partially paid or failed, and not cancelled); null otherwise. Returned only to the signed-in owner of the order.
+        receipt_token:
+          type: string
+          description: The order's receipt token, the same one the guest receipt link carries. Opens GET /orders/{order_uuid}?receipt_token= (a printable receipt). Returned only to the signed-in owner of the order.
+        transactions:
+          type: array
+          description: Payments and refunds of this order and, for a subscription, its renewals.
+          items:
+            $ref: '#/components/schemas/AccountTransaction'
+    AccountLicense:
+      type: object
+      additionalProperties: false
+      required: [license_key, status, title, variant_title, product_id, variation_id, activation_count, activation_limit, expires_at, created_at, order_uuid, renewal_url, image]
+      properties:
+        license_key:
+          type: string
+        status:
+          type: string
+          description: active, expired or disabled, as the WP customer portal shows it.
+        title:
+          type: string
+          description: The product name.
+        variant_title:
+          type: string
+        product_id:
+          type: integer
+        variation_id:
+          type: integer
+        activation_count:
+          type: integer
+          description: Sites using the license now.
+        activation_limit:
+          type: [integer, 'null']
+          description: Most sites at once; null is unlimited.
+        expires_at:
+          type: [string, 'null']
+          description: UTC, ISO 8601; null never expires.
+        created_at:
+          type: [string, 'null']
+          description: UTC, ISO 8601.
+        order_uuid:
+          type: [string, 'null']
+          description: The order that issued the license (GET /me/orders/{order_uuid}).
+        renewal_url:
+          type: [string, 'null']
+          description: A WordPress page that renews the license's subscription; null when there is nothing to renew.
+        image:
+          oneOf:
+            - $ref: '#/components/schemas/Image'
+            - type: 'null'
+          description: The product's picture; null when it has none.
+    AccountLicenseDetail:
+      type: object
+      additionalProperties: false
+      required: [license_key, status, title, variant_title, product_id, variation_id, activation_count, activation_limit, expires_at, created_at, order_uuid, renewal_url, activations, image]
+      properties:
+        license_key:
+          type: string
+        status:
+          type: string
+          description: active, expired or disabled, as the WP customer portal shows it.
+        title:
+          type: string
+          description: The product name.
+        variant_title:
+          type: string
+        product_id:
+          type: integer
+        variation_id:
+          type: integer
+        activation_count:
+          type: integer
+          description: Sites using the license now.
+        activation_limit:
+          type: [integer, 'null']
+          description: Most sites at once; null is unlimited.
+        expires_at:
+          type: [string, 'null']
+          description: UTC, ISO 8601; null never expires.
+        created_at:
+          type: [string, 'null']
+          description: UTC, ISO 8601.
+        order_uuid:
+          type: [string, 'null']
+          description: The order that issued the license (GET /me/orders/{order_uuid}).
+        renewal_url:
+          type: [string, 'null']
+          description: A WordPress page that renews the license's subscription; null when there is nothing to renew.
+        activations:
+          type: array
+          description: The sites using the license, newest first.
+          items:
+            $ref: '#/components/schemas/LicenseActivation'
+        image:
+          oneOf:
+            - $ref: '#/components/schemas/Image'
+            - type: 'null'
+          description: The product's picture; null when it has none.
+    LicenseActivation:
+      type: object
+      additionalProperties: false
+      required: [site_url, is_local, status, activated_at]
+      properties:
+        site_url:
+          type: string
+          description: As the store keeps it, without the scheme. Send it back to deactivate the site.
+        is_local:
+          type: boolean
+          description: A local or staging site. It does not count in `activation_count`.
+        status:
+          type: string
+        activated_at:
+          type: [string, 'null']
+          description: UTC, ISO 8601.
+    AccountDownload:
+      type: object
+      additionalProperties: false
+      required: [title, url, size, product_id, product_title, image]
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+          description: Signed; lasts one hour.
+        size:
+          type: string
+          description: The file size in bytes, as digits ("51"); empty when unknown.
+        product_id:
+          type: [integer, 'null']
+          description: The product the file belongs to, for grouping files per product; null when it cannot be told.
+        product_title:
+          type: [string, 'null']
+        image:
+          oneOf:
+            - $ref: '#/components/schemas/Image'
+            - type: 'null'
+          description: The product's featured image; null when it has none.
+    AccountSubscription:
+      type: object
+      additionalProperties: false
+      required: [uuid, title, status, interval, recurring_amount, next_billing_date, bill_times, bill_count, payment_method, payment_method_title, card, can_cancel, can_update_payment_method, product_id, variation_id, image, created_at]
+      properties:
+        uuid:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+          description: e.g. active, trialing, paused, canceled, expired.
+        interval:
+          type: string
+        recurring_amount:
+          $ref: '#/components/schemas/Money'
+          description: What each renewal bills, tax included.
+        next_billing_date:
+          type: [string, 'null']
+          description: UTC, ISO 8601.
+        bill_times:
+          type: integer
+          description: 0 runs until cancelled; more is an installment plan.
+        bill_count:
+          type: integer
+        payment_method:
+          type: string
+        payment_method_title:
+          type: string
+        card:
+          oneOf:
+            - type: 'null'
+            - type: object
+              additionalProperties: false
+              required: [brand, last_4]
+              properties:
+                brand:
+                  type: string
+                last_4:
+                  type: string
+        can_cancel:
+          type: boolean
+        can_update_payment_method:
+          type: boolean
+          description: True when the payment-method route takes a new card (Stripe only). A PayPal account changes in the WP customer portal.
+        product_id:
+          type: [integer, 'null']
+        variation_id:
+          type: [integer, 'null']
+        image:
+          oneOf:
+            - $ref: '#/components/schemas/Image'
+            - type: 'null'
+          description: The plan's picture (the variant's, else the product's featured image); null when it has none.
+        created_at:
+          type: [string, 'null']
+          description: When the subscription started; UTC, ISO 8601.
+    AccountSubscriptionDetail:
+      type: object
+      additionalProperties: false
+      required: [uuid, title, status, interval, recurring_amount, next_billing_date, bill_times, bill_count, payment_method, payment_method_title, card, can_cancel, can_update_payment_method, canceled_at, cancel_scheduled, order_uuid, transactions, product_id, variation_id, image, created_at]
+      properties:
+        uuid:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        interval:
+          type: string
+        recurring_amount:
+          $ref: '#/components/schemas/Money'
+          description: What each renewal bills, tax included.
+        next_billing_date:
+          type: [string, 'null']
+        bill_times:
+          type: integer
+        bill_count:
+          type: integer
+        payment_method:
+          type: string
+        payment_method_title:
+          type: string
+        card:
+          oneOf:
+            - type: 'null'
+            - type: object
+              additionalProperties: false
+              required: [brand, last_4]
+              properties:
+                brand:
+                  type: string
+                last_4:
+                  type: string
+        can_cancel:
+          type: boolean
+        can_update_payment_method:
+          type: boolean
+          description: True when the payment-method route takes a new card (Stripe only). A PayPal account changes in the WP customer portal.
+        canceled_at:
+          type: [string, 'null']
+        cancel_scheduled:
+          type: boolean
+        order_uuid:
+          type: string
+        transactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountTransaction'
+        product_id:
+          type: [integer, 'null']
+        variation_id:
+          type: [integer, 'null']
+        image:
+          oneOf:
+            - $ref: '#/components/schemas/Image'
+            - type: 'null'
+          description: The plan's picture (the variant's, else the product's featured image); null when it has none.
+        created_at:
+          type: [string, 'null']
+          description: When the subscription started; UTC, ISO 8601.

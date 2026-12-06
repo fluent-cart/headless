@@ -1,0 +1,79 @@
+---
+import type { Product } from '@fluent-cart/storefront';
+import ProductGallery from '@fluent-cart/astro/ProductGallery.astro';
+import ProductInfo from '@fluent-cart/astro/ProductInfo.astro';
+import Reviews from '@fluent-cart/astro/Reviews.astro';
+import ProductDescription from '@fluent-cart/astro/ProductDescription.astro';
+import ProductSchema from '@fluent-cart/astro/ProductSchema.astro';
+import Theme from '../../layouts/Theme.astro';
+import TrustBadges from '../../components/TrustBadges.astro';
+import FrequentlyBought from '../../components/FrequentlyBought.astro';
+import RecentlyViewed from '../../components/RecentlyViewed.astro';
+import { catalog } from '../../lib/catalog';
+import { swatchVariants, swatchesWorthShowing } from '../../lib/cards';
+import { theme } from '../../config/theme';
+
+export async function getStaticPaths() {
+  const products = await catalog();
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product, products } }));
+}
+
+const { product, products } = Astro.props as { product: Product; products: Product[] };
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const pictured = swatchVariants(product);
+const swatches = pictured.length > 1 && swatchesWorthShowing(pictured);
+const category = product.collections.find((collection) => collection.type === 'category');
+const shown = product.variants.find((variant) => variant.id === product.default_variant_id) ?? product.variants[0];
+const priceText = product.price_range
+  ? (product.price_range.min.amount === product.price_range.max.amount ? '' : 'From ') + new Intl.NumberFormat('en', { style: 'currency', currency: product.price_range.min.currency_code }).format(Number(product.price_range.min.amount))
+  : '';
+const recentItem = { slug: product.slug, title: product.title, image: product.images[0] ? (product.images[0].sizes.find((size) => size.width >= 300) ?? product.images[0]).url : '', price: priceText };
+---
+<Theme title={product.seo.title || product.title} description={product.seo.description} image={product.images[0]?.url} type="product" price={shown?.price}>
+  <ProductSchema slot="head" product={product} url={pageUrl} crumbs={[{ name: 'Home', url: '/' }, { name: 'Shop', url: '/collections/all' }, ...(category ? [{ name: category.name, url: `/collections/${category.slug}` }] : []), { name: product.title }]} />
+  <section class="tf-section tf-product">
+    <nav class="tf-crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/collections/all">Shop</a></li>
+        {category && <li><a href={`/collections/${category.slug}`}>{category.name}</a></li>}
+        <li aria-current="page">{product.title}</li>
+      </ol>
+    </nav>
+    <div class="tf-product-layout" data-tf-recent-item={JSON.stringify(recentItem)}>
+      <div class="tf-gallery" data-tf-gallery>
+        <ProductGallery product={product} sizes="(min-width: 64rem) 44rem, 100vw" variant={theme.product.gallery} />
+        {product.images.length > 0 && (
+          <button type="button" class="tf-zoom-open" data-part="zoom-open" aria-haspopup="dialog" aria-label="View images full screen">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>
+          </button>
+        )}
+      </div>
+      <div class="tf-product-info">
+        <ProductInfo product={product} swatches={swatches} variant={theme.product.buyBox} picker={theme.product.picker} priceVariant={theme.product.price} showSavings={theme.product.showSavings} />
+        <TrustBadges items={theme.product.trust} />
+        <div class="tf-accordions">
+          {theme.product.panels.map((panel) => (
+            <details>
+              <summary>{panel.title}</summary>
+              <p>{panel.text}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- The long description at full width, under the buy area -->
+  <div class="tf-section tf-description"><ProductDescription product={product} /></div>
+  <FrequentlyBought product={product} catalog={products} limit={theme.product.bundle} />
+  {product.rating && product.rating.count > 0 && <div class="tf-section"><Reviews product={product} /></div>}
+  <RecentlyViewed current={product.slug} limit={theme.product.recent} />
+  <script>
+    import { startGallery } from '../../scripts/gallery.js';
+    import { rememberProduct } from '../../scripts/recent.js';
+    document.querySelectorAll<HTMLElement>('[data-tf-gallery]').forEach(startGallery);
+    // For "Recently viewed": the product only, no personal data
+    const own = document.querySelector<HTMLElement>('[data-tf-recent-item]');
+    if (own) rememberProduct(JSON.parse(own.getAttribute('data-tf-recent-item')!));
+  </script>
+</Theme>

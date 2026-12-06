@@ -1,0 +1,206 @@
+---
+/**
+ * The buy box of a product page: collections, title, rating, price, short
+ * description, variant chips, stock, quantity and <fct-add-to-cart>. The long
+ * description goes in <ProductDescription>, below.
+ *
+ *   <ProductInfo product={product} />
+ *
+ * Each variant's price and stock line is in the HTML with data-variant-id; the
+ * selected one shows. The default slot goes after the buy row: perks lines such as
+ * "Free shipping over $75" (the store's own policies, so the kit sets none).
+ * Import '@fluent-cart/astro/elements' on the page so the add-to-cart button works.
+ *
+ * variant: stacked (default) | compact (tighter, quantity and button on one
+ * row) | side-panel (a framed panel that stays in view while the page scrolls)
+ * picker: the VariantPicker look (chips, swatches, image-chips, select, plans)
+ * priceVariant / showSavings: the Price look and its "Save N%" badge
+ */
+import Price from './Price.astro';
+import VariantPicker from './VariantPicker.astro';
+import { stars, startVariant } from './format.js';
+import { productItem } from '../analytics.js';
+
+interface Props {
+  product: any;
+  selectedId?: number | null;
+  reviewsHref?: string;
+  locale?: string;
+  /** Variant chips with each variant's own picture (VariantPicker swatches) */
+  swatches?: boolean;
+  variant?: 'stacked' | 'compact' | 'side-panel';
+  picker?: 'chips' | 'swatches' | 'image-chips' | 'select' | 'plans';
+  priceVariant?: 'inline' | 'stacked' | 'large';
+  showSavings?: boolean;
+  /** The title's level (default 1); 2 when a page shows more than one buy box */
+  headingLevel?: 1 | 2 | 3;
+  /** The variant radio group's name, when a page has two pickers of the same product */
+  pickerName?: string;
+  /** The phone's sticky buy bar (default true); off where a page shows several buy boxes */
+  stickyBar?: boolean;
+  [attribute: string]: unknown;
+}
+
+const { product, selectedId, reviewsHref = '#reviews', locale, swatches = false, variant, picker, priceVariant, showSavings = false, headingLevel = 1, pickerName, stickyBar = true, ...attributes } = Astro.props;
+const look = variant && variant !== 'stacked' ? variant : undefined;
+const Heading = `h${headingLevel}`;
+const variants: any[] = product.variants;
+const selected = variants.length ? startVariant(product, selectedId ?? product.default_variant_id) : null;
+const rating = product.rating && product.rating.count > 0 ? product.rating : null;
+// GA4: view_item on load (analytics-dom.js); add_to_cart takes the category and brand from data-fct-product
+const viewItem = selected ? productItem(product, selected) : null;
+const analyticsView = viewItem ? JSON.stringify({ currency: selected.price.currency_code, value: viewItem.price, items: [viewItem] }) : undefined;
+const { item_category, item_brand } = viewItem || {};
+const analyticsProduct = JSON.stringify(Object.fromEntries(Object.entries({ item_category, item_brand }).filter(([, value]) => value)));
+---
+<div class="fct-product-info" data-product-id={product.id} data-variant={look} data-fct-view-item={analyticsView} data-fct-product={analyticsProduct} {...attributes}>
+  <div data-part="head">
+    {product.collections.length > 0 && (
+      <span data-part="eyebrow">{product.collections.map((collection: any) => collection.name).join(' · ')}</span>
+    )}
+    <Heading data-part="title">{product.title}</Heading>
+    {rating && (
+      <a data-part="rating" href={reviewsHref}>
+        <span class="fct-stars" aria-hidden="true">{stars(rating.average)}</span> {rating.average} · {rating.count} {rating.count === 1 ? 'review' : 'reviews'}
+      </a>
+    )}
+  </div>
+
+  {variants.map((variant) => (
+    <Price
+      data-part="price"
+      data-variant-id={variant.id}
+      hidden={variant.id !== selected.id}
+      price={variant.price}
+      compareAt={variant.compare_at_price}
+      subscription={variant.subscription}
+      locale={locale}
+      variant={priceVariant}
+      showSavings={showSavings}
+    />
+  ))}
+
+  {product.excerpt && <p data-part="excerpt">{product.excerpt}</p>}
+
+  <VariantPicker product={product} selectedId={selected ? selected.id : null} locale={locale} swatches={swatches} variant={picker} name={pickerName} label={picker === 'plans' ? 'Plan' : undefined} />
+
+  {selected ? (
+    <>
+      {variants.map((variant) => (
+        <p data-part="stock" data-variant-id={variant.id} data-in-stock={String(variant.in_stock)} hidden={variant.id !== selected.id}>
+          {variant.in_stock ? 'In stock' : 'Sold out'}
+        </p>
+      ))}
+      <div data-part="buy">
+        <div data-part="quantity" role="group" aria-label="Quantity">
+          <button type="button" data-step="-1" aria-label="Decrease quantity" disabled>−</button>
+          <output aria-live="polite">1</output>
+          <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+        </div>
+        <fct-add-to-cart variation-id={selected.id} quantity="1">
+          <button type="button" class="fct-button" data-size="lg" data-part="add" disabled={!selected.in_stock}>Add to cart</button>
+        </fct-add-to-cart>
+      </div>
+      {/* Phones: once the buy row scrolls away, a bar at the bottom keeps the price and Add to cart */}
+      {stickyBar && (
+        <div data-part="sticky-buy" hidden>
+          <span data-part="sticky-title">{product.title}</span>
+          <span data-part="sticky-price"></span>
+          <button type="button" class="fct-button" data-part="sticky-add">Add to cart</button>
+        </div>
+      )}
+    </>
+  ) : (
+    <p data-part="stock" data-in-stock="false">Not for sale</p>
+  )}
+
+  <slot />
+
+</div>
+
+<script>
+  import '../analytics-dom.js';
+  // The sticky buy bar: shown on phones while the buy row is above the screen and no footer is on it
+  document.querySelectorAll<HTMLElement>('.fct-product-info').forEach((info) => {
+    const bar = info.querySelector<HTMLElement>('[data-part="sticky-buy"]');
+    const buy = info.querySelector('[data-part="buy"]');
+    if (!bar || !buy || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+    const phone = window.matchMedia('(max-width: 640px)');
+    let buyAbove = false;
+    let footerShown = false;
+    const update = () => {
+      const show = phone.matches && buyAbove && !footerShown;
+      if (show) {
+        const price = info.querySelector<HTMLElement>('[data-part="price"]:not([hidden]) [data-part="now"]');
+        bar.querySelector('[data-part="sticky-price"]')!.textContent = price ? price.textContent : '';
+        const add = buy.querySelector<HTMLButtonElement>('fct-add-to-cart button');
+        bar.querySelector<HTMLButtonElement>('[data-part="sticky-add"]')!.disabled = !!add && add.disabled;
+      }
+      bar.hidden = !show;
+    };
+    // The observer says when the buy row is on screen. A jump from below it to above it
+    // (an anchor link, a fast fling) crosses no threshold, so a scroll check tells above from below.
+    let buyOnScreen = true;
+    const check = () => {
+      buyAbove = !buyOnScreen && buy.getBoundingClientRect().bottom < 0;
+      update();
+    };
+    new IntersectionObserver((entries) => {
+      buyOnScreen = entries[entries.length - 1].isIntersecting;
+      check();
+    }).observe(buy);
+    let queued = false;
+    window.addEventListener('scroll', () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          check();
+        });
+      }
+    }, { passive: true });
+    const footer = document.querySelector('footer');
+    if (footer) {
+      new IntersectionObserver((entries) => {
+        footerShown = entries[entries.length - 1].isIntersecting;
+        update();
+      }).observe(footer);
+    }
+    phone.addEventListener('change', update);
+    // The real button adds: the variant and the quantity stay one source
+    bar.querySelector('[data-part="sticky-add"]')!.addEventListener('click', () => buy.querySelector<HTMLButtonElement>('fct-add-to-cart button')?.click());
+  });
+
+  const infoOf = (node: EventTarget | null) => (node instanceof Element ? node.closest('.fct-product-info') : null);
+
+  document.addEventListener('fct:variant-change', (event) => {
+    const { productId, variantId } = (event as CustomEvent).detail;
+    document.querySelectorAll(`.fct-product-info[data-product-id="${productId}"]`).forEach((info) => {
+      info.querySelectorAll<HTMLElement>('[data-variant-id]').forEach((node) => {
+        node.hidden = node.getAttribute('data-variant-id') !== String(variantId);
+      });
+      const stock = info.querySelector(`[data-part="stock"][data-variant-id="${variantId}"]`);
+      const addToCart = info.querySelector('fct-add-to-cart');
+      addToCart?.setAttribute('variation-id', String(variantId));
+      const button = addToCart?.querySelector('button');
+      if (button) {
+        button.disabled = stock?.getAttribute('data-in-stock') !== 'true';
+      }
+    });
+  });
+
+  document.addEventListener('click', (event) => {
+    const step = event.target instanceof Element ? event.target.closest('.fct-product-info [data-part="quantity"] [data-step]') : null;
+    const info = infoOf(step);
+    if (!step || !info) {
+      return;
+    }
+    const output = info.querySelector('[data-part="quantity"] output')!;
+    const quantity = Math.max(1, Number(output.textContent) + Number(step.getAttribute('data-step')));
+    output.textContent = String(quantity);
+    info.querySelector<HTMLButtonElement>('[data-part="quantity"] [data-step="-1"]')!.disabled = quantity <= 1;
+    info.querySelector('fct-add-to-cart')?.setAttribute('quantity', String(quantity));
+  });
+</script>

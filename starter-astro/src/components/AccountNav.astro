@@ -1,0 +1,32 @@
+---
+const links = [
+  ['/account', 'Dashboard'],
+  ['/account/profile', 'Profile'],
+  ['/account/addresses', 'Addresses'],
+  ['/account/orders', 'Orders'],
+  ['/account/downloads', 'Downloads'],
+  ['/account/subscriptions', 'Subscriptions'],
+];
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+<nav class="account-nav" aria-label="Account">
+  {links.map(([href, text]) => <a href={href} aria-current={here === href ? 'page' : undefined}>{text}</a>)}
+  <a href="/account/licenses" data-feature="licenses" hidden aria-current={here === '/account/licenses' ? 'page' : undefined}>Licenses</a>
+</nav>
+<style>
+  .account-nav { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 1rem 0 1.75rem; border-bottom: 1px solid var(--fct-divider); }
+  .account-nav a { padding: 0.625rem 0.75rem; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--fct-text-muted); font-size: 0.875rem; text-decoration: none; }
+  .account-nav a:hover { color: var(--fct-text); }
+  .account-nav a[aria-current='page'] { border-bottom-color: var(--fct-accent); color: var(--fct-text); font-weight: 600; }
+  .account-nav a[hidden] { display: none; }
+</style>
+<script>
+  import { getClient } from '@fluent-cart/astro/client';
+
+  // Licenses need FluentCart Pro with licensing on: show the link only when the store says so
+  getClient().store.info().then((info) => {
+    if (info.features && info.features.licenses) {
+      document.querySelectorAll<HTMLElement>('[data-feature="licenses"]').forEach((link) => (link.hidden = false));
+    }
+  }).catch(() => {});
+</script>

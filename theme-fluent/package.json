@@ -1,0 +1,21 @@
+{
+  "name": "theme-fluent",
+  "private": true,
+  "type": "module",
+  "description": "A full-featured storefront theme for FluentCart on Astro, built on @fluent-cart/astro and @fluent-cart/storefront.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --import ./test/register.mjs --test test/*.test.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fluent-cart/astro": "0.1.0",
+    "@fluent-cart/storefront": "0.1.0",
+    "astro": "7.4.13"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.15"
+  }
+}

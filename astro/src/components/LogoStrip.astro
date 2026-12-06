@@ -1,0 +1,23 @@
+---
+/**
+ * A row of partner or press logos (or plain names), greyed until hovered.
+ *
+ *   <LogoStrip title="As seen in" logos={[{ src: '/logos/press.svg', alt: 'Press', href: 'https://…' }]} />
+ *
+ * A logo without `src` shows its `alt` as a wordmark.
+ */
+interface Props {
+  logos: { src?: string; alt: string; href?: string; width?: number; height?: number }[];
+  title?: string;
+}
+const { logos, title } = Astro.props;
+---
+<section class="fct-logo-strip" aria-label={title || 'Partners'}>
+  {title && <p data-part="title">{title}</p>}
+  <ul data-part="list">
+    {logos.map((logo) => {
+      const mark = logo.src ? <img src={logo.src} alt={logo.alt} width={logo.width || 120} height={logo.height || 40} loading="lazy" decoding="async" /> : <span data-part="wordmark">{logo.alt}</span>;
+      return <li data-part="item">{logo.href ? <a href={logo.href}>{mark}</a> : mark}</li>;
+    })}
+  </ul>
+</section>

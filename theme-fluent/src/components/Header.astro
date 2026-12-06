@@ -1,0 +1,92 @@
+---
+/**
+ * The site header: brand, the Shop menu (columns from collections, each with a
+ * product image), a few collection links, search, currency, account and cart.
+ * Below 860px a menu button opens a drawer with the same links.
+ */
+import Image from '@fluent-cart/astro/Image.astro';
+import SearchBox from '@fluent-cart/astro/SearchBox.astro';
+import CurrencySelector from './CurrencySelector.astro';
+import type { CollectionSummary } from '../lib/catalog';
+import { distinctCovers } from '../lib/collections';
+
+interface Props {
+  storeName: string;
+  collections: CollectionSummary[];
+  currencies?: string[];
+  baseCurrency?: string;
+  columns?: number;
+  productsPerColumn?: number;
+  links?: number;
+  allCount: number;
+}
+const { storeName, collections, currencies = [], baseCurrency = 'USD', columns = 4, productsPerColumn = 3, links = 3, allCount } = Astro.props;
+// Columns with a different picture each; the nav links and the drawer list every collection
+const columnsWithCovers = distinctCovers(collections.filter((collection) => collection.products.length > 0), columns);
+const menu = collections.filter((collection) => collection.products.length > 0).slice(0, columns);
+const here = Astro.url.pathname;
+---
+<header class="tf-header" data-tf-header>
+  <div class="tf-header-inner">
+    <button type="button" class="tf-menu-button" data-part="menu-button" aria-controls="tf-drawer" aria-expanded="false" aria-label="Menu">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+    </button>
+    <a class="tf-brand" href="/">{storeName}</a>
+    <nav class="tf-nav" aria-label="Main">
+      <ul>
+        <li>
+          <button type="button" class="tf-nav-link" data-part="mega-toggle" aria-expanded="false" aria-controls="tf-mega">Shop<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"></path></svg></button>
+          <div class="tf-mega" id="tf-mega" hidden>
+            <div class="tf-mega-inner">
+              {columnsWithCovers.map(({ collection, cover }) => {
+                return (
+                  <section class="tf-mega-column" aria-labelledby={`tf-mega-${collection.slug}`}>
+                    <a class="tf-mega-media tf-media" href={`/collections/${collection.slug}`} tabindex="-1" aria-hidden="true">{cover && <Image image={cover.images[0]} sizes="200px" />}</a>
+                    <h2 id={`tf-mega-${collection.slug}`}><a href={`/collections/${collection.slug}`}>{collection.name}</a></h2>
+                    <ul>
+                      {collection.products.slice(0, productsPerColumn).map((product) => <li><a href={`/products/${product.slug}`}>{product.title}</a></li>)}
+                    </ul>
+                    <a class="tf-mega-all" href={`/collections/${collection.slug}`}>View all {collection.products.length}</a>
+                  </section>
+                );
+              })}
+            </div>
+          </div>
+        </li>
+        {menu.slice(0, links).map((collection) => (
+          <li><a class="tf-nav-link" href={`/collections/${collection.slug}`} aria-current={here.startsWith(`/collections/${collection.slug}`) ? 'page' : undefined}>{collection.name}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="tf-actions">
+      <SearchBox collapsible />
+      <CurrencySelector currencies={currencies} base={baseCurrency} />
+      <a class="tf-action-link" href="/account">Account</a>
+      <fct-cart-badge><button type="button" class="fct-cart-badge-button" data-part="button" data-fct-cart-open>Cart <span data-part="count" data-count="0">0</span></button></fct-cart-badge>
+    </div>
+  </div>
+
+  <dialog class="tf-drawer" id="tf-drawer" aria-label="Menu">
+    <div class="tf-drawer-head">
+      <span class="tf-brand">{storeName}</span>
+      <button type="button" class="tf-drawer-close" data-part="drawer-close" aria-label="Close menu">×</button>
+    </div>
+    <nav aria-label="Menu">
+      <ul class="tf-drawer-links">
+        <li><a href="/collections/all">Shop all <span>{allCount}</span></a></li>
+        {collections.filter((collection) => collection.products.length > 0).map((collection) => (
+          <li><a href={`/collections/${collection.slug}`}>{collection.name} <span>{collection.products.length}</span></a></li>
+        ))}
+      </ul>
+      <ul class="tf-drawer-secondary">
+        <li><a href="/account">Account</a></li>
+        <li><a href="/search">Search</a></li>
+      </ul>
+    </nav>
+    <CurrencySelector currencies={currencies} base={baseCurrency} id="tf-currency-drawer" />
+  </dialog>
+</header>
+<script>
+  import { startHeader } from '../scripts/header.js';
+  document.querySelectorAll<HTMLElement>('[data-tf-header]').forEach((header) => startHeader(header));
+</script>

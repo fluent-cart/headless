@@ -1,0 +1,19 @@
+---
+/** Short reassurance lines under the buy box, from config. Say only what the store does */
+interface Props { items: { icon: 'lock' | 'card' | 'truck' | 'return' | 'chat'; text: string }[] }
+const { items } = Astro.props;
+const PATHS = {
+  lock: 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',
+  card: 'M3 6h18v12H3zM3 10h18',
+  truck: 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01',
+  return: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
+  chat: 'M4 5h16v11H8l-4 4z',
+};
+---
+{items.length > 0 && (
+  <ul class="tf-trust">
+    {items.map((item) => (
+      <li><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d={PATHS[item.icon]}></path></svg>{item.text}</li>
+    ))}
+  </ul>
+)}

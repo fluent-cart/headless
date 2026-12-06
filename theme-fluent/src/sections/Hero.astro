@@ -1,0 +1,62 @@
+---
+/**
+ * The hero slideshow. layout 'split' (default): copy on one side, a product
+ * on the media plate on the other (contained, never cropped), one product per
+ * slide. layout 'full': a full-bleed image for merchants with lifestyle photos.
+ * Controls sit under the slides, never over the copy.
+ */
+import Image from '@fluent-cart/astro/Image.astro';
+import type { Product } from '@fluent-cart/storefront';
+
+interface Slide { heading: string; text?: string; cta?: { label: string; href: string }; productSlug?: string; image?: string }
+interface Props { slides: Slide[]; products: Product[]; layout?: 'split' | 'full'; interval?: number }
+const { slides, products, layout = 'split', interval = 6000 } = Astro.props;
+const withImage = products.filter((product) => product.images.length && product.fulfillment_type === 'physical');
+const pool = withImage.length ? withImage : products.filter((product) => product.images.length);
+const resolved = slides.map((slide, index) => ({
+  ...slide,
+  product: (slide.productSlug && products.find((product) => product.slug === slide.productSlug)) || pool[index % Math.max(pool.length, 1)] || null,
+}));
+---
+<section class:list={['tf-hero', `tf-hero-${layout}`]} aria-roledescription="carousel" aria-label="Highlights" data-tf-slideshow data-interval={interval}>
+  <div class="tf-hero-slides" data-part="slides" aria-live="off">
+    {resolved.map((slide, index) => (
+      <div class="tf-slide" data-part="slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${resolved.length}: ${slide.heading}`} data-active={index === 0 || undefined} aria-hidden={index === 0 ? 'false' : 'true'} inert={index > 0 || undefined}>
+        <div class="tf-slide-copy">
+          {index === 0 ? <h1>{slide.heading}</h1> : <h2>{slide.heading}</h2>}
+          {slide.text && <p class="tf-lead">{slide.text}</p>}
+          {slide.cta && <a class="tf-button" href={slide.cta.href}>{slide.cta.label}</a>}
+          {slide.product && layout === 'split' && (
+            <p class="tf-slide-product"><a href={`/products/${slide.product.slug}`}>{slide.product.title}</a></p>
+          )}
+        </div>
+        <div class:list={["tf-slide-media", { "tf-media": layout === "split" && !slide.image }]}>
+          {slide.image ? (
+            <img src={slide.image} alt="" loading={index === 0 ? 'eager' : 'lazy'} />
+          ) : slide.product && (
+            <Image image={slide.product.images[0]} loading={index === 0 ? 'eager' : 'lazy'} sizes={layout === 'split' ? '(min-width: 64rem) 50vw, 100vw' : '100vw'} />
+          )}
+        </div>
+      </div>
+    ))}
+  </div>
+  {resolved.length > 1 && (
+    <div class="tf-hero-controls">
+      <button type="button" class="tf-hero-button" data-part="prev" aria-label="Previous slide"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"></path></svg></button>
+      <div class="tf-hero-dots">
+        {resolved.map((slide, index) => (
+          <button type="button" class="tf-hero-dot" data-part="dot" aria-label={`Show slide ${index + 1}: ${slide.heading}`} aria-current={index === 0 ? 'true' : 'false'}></button>
+        ))}
+      </div>
+      <button type="button" class="tf-hero-button" data-part="next" aria-label="Next slide"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"></path></svg></button>
+      <button type="button" class="tf-hero-button" data-part="pause" aria-label="Pause slideshow" data-state="playing">
+        <svg class="tf-icon-pause" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"></rect><rect x="14" y="5" width="4" height="14"></rect></svg>
+        <svg class="tf-icon-play" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"></path></svg>
+      </button>
+    </div>
+  )}
+</section>
+<script>
+  import { startSlideshow } from '../scripts/slideshow.js';
+  document.querySelectorAll<HTMLElement>('[data-tf-slideshow]').forEach(startSlideshow);
+</script>

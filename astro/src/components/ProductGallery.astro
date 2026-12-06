@@ -1,0 +1,113 @@
+---
+/**
+ * Product images: a main image and a column of thumbnails.
+ *
+ *   <ProductGallery product={product} />
+ *
+ * Every image is in the HTML; a thumbnail shows its image. The gallery starts on
+ * the default variant's image. When a VariantPicker of the same product selects
+ * a variant with an image, the gallery shows it: its thumbnail when the gallery
+ * has the same picture, else the variant's own image with no thumbnail current.
+ *
+ * variant: thumbs-left (default) | thumbs-below | grid-2col (every picture, two
+ * columns) | stacked (every picture, one column) | slider (a swipeable
+ * scroll-snap row with dots)
+ */
+import Image from './Image.astro';
+import { startVariant } from './format.js';
+import { variantTargets } from './gallery.js';
+
+interface Props {
+  product: any;
+  selectedId?: number | null;
+  sizes?: string;
+  variant?: 'thumbs-left' | 'thumbs-below' | 'grid-2col' | 'stacked' | 'slider';
+  [attribute: string]: unknown;
+}
+
+const { product, selectedId, sizes = '(min-width: 55rem) 36rem, 100vw', variant, ...attributes } = Astro.props;
+const look = variant && variant !== 'thumbs-left' ? variant : undefined;
+// Every picture shows at once: images below the first load lazily
+const allShown = look === 'grid-2col' || look === 'stacked' || look === 'slider';
+const images: any[] = product.images;
+const targets = variantTargets(product);
+// Variant images the gallery does not have, each with a main figure of its own
+const ownImages = (product.variants as any[]).filter((variant) => targets[variant.id] && targets[variant.id].own);
+const start = product.variants.length ? startVariant(product, selectedId ?? product.default_variant_id) : null;
+const first = start ? targets[start.id] : null;
+const currentIndex = first && !first.own ? first.index : first && first.own ? -1 : 0;
+const ownStart = first && first.own ? start.id : null;
+---
+<div class="fct-product-gallery" data-product-id={product.id} data-variant={look} data-variant-targets={JSON.stringify(targets)} {...attributes}>
+  {images.length === 0 && ownImages.length === 0 && <div data-part="placeholder" data-fct-frame aria-hidden="true"></div>}
+  {look === 'slider' ? (
+    <div data-part="track" tabindex="0" aria-label={`${product.title} pictures`}>
+      {images.map((image, index) => (
+        <figure data-part="main" data-fct-frame data-index={index} data-image-url={image.url}>
+          <Image image={{ ...image, alt: image.alt || product.title }} sizes={look === 'grid-2col' ? '(min-width: 55rem) 18rem, 50vw' : sizes} loading={index === currentIndex || (allShown && look !== 'slider' && index < 2) ? 'eager' : 'lazy'} />
+        </figure>
+      ))}
+      {ownImages.map((variant) => (
+        <figure data-part="main" data-fct-frame data-variant-id={variant.id} data-image-url={variant.image.url} hidden={variant.id !== ownStart}>
+          <Image image={{ ...variant.image, alt: variant.image.alt || `${product.title} – ${variant.title}` }} sizes={sizes} loading={variant.id === ownStart ? 'eager' : 'lazy'} />
+        </figure>
+      ))}
+    </div>
+  ) : (
+    <Fragment>
+  {images.map((image, index) => (
+    <figure data-part="main" data-fct-frame data-index={index} data-image-url={image.url} hidden={!allShown && index !== currentIndex}>
+      <Image image={{ ...image, alt: image.alt || product.title }} sizes={look === 'grid-2col' ? '(min-width: 55rem) 18rem, 50vw' : sizes} loading={index === currentIndex || (allShown && look !== 'slider' && index < 2) ? 'eager' : 'lazy'} />
+    </figure>
+  ))}
+  {ownImages.map((variant) => (
+    <figure data-part="main" data-fct-frame data-variant-id={variant.id} data-image-url={variant.image.url} hidden={variant.id !== ownStart}>
+      <Image image={{ ...variant.image, alt: variant.image.alt || `${product.title} – ${variant.title}` }} sizes={sizes} loading={variant.id === ownStart ? 'eager' : 'lazy'} />
+    </figure>
+  ))}
+    </Fragment>
+  )}
+  {images.length > 1 && (
+    <div data-part="thumbs">
+      {images.map((image, index) => (
+        <button type="button" data-part="thumb" data-fct-frame data-index={index} aria-current={index === currentIndex ? 'true' : 'false'} aria-label={`Show image ${index + 1} of ${images.length}`}>
+          {look !== 'slider' && <img src={(image.sizes.find((size: any) => size.width >= 100) ?? image).url} alt="" width="72" height="72" loading="lazy" decoding="async" />}
+        </button>
+      ))}
+    </div>
+  )}
+</div>
+
+<script>
+  import '../image-fallback.js';
+  import { showImage, showVariant } from './gallery.js';
+
+  // A thumbnail shows its image; it does not change the variant
+  document.addEventListener('click', (event) => {
+    const thumb = event.target instanceof Element ? event.target.closest('.fct-product-gallery [data-part="thumb"]') : null;
+    if (thumb) {
+      showImage(thumb.closest('.fct-product-gallery')!, { index: Number(thumb.getAttribute('data-index')) });
+    }
+  });
+
+  // Slider: the dots follow the swipe
+  document.querySelectorAll<HTMLElement>('.fct-product-gallery[data-variant="slider"]').forEach((gallery) => {
+    const track = gallery.querySelector<HTMLElement>('[data-part="track"]');
+    if (!track) return;
+    let queued = false;
+    track.addEventListener('scroll', () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        const index = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+        gallery.querySelectorAll('[data-part="thumb"]').forEach((dot) => dot.setAttribute('aria-current', String(dot.getAttribute('data-index') === String(index))));
+      });
+    }, { passive: true });
+  });
+
+  document.addEventListener('fct:variant-change', (event) => {
+    const { productId, variantId } = (event as CustomEvent).detail;
+    document.querySelectorAll(`.fct-product-gallery[data-product-id="${productId}"]`).forEach((gallery) => showVariant(gallery, variantId));
+  });
+</script>

@@ -1,0 +1,42 @@
+---
+/**
+ * A Storefront API image with srcset from its WordPress sizes. Put it in a
+ * [data-fct-frame] element to get the placeholder when the image fails to load.
+ *
+ *   <Image image={product.images[0]} sizes="(min-width: 48rem) 50vw, 100vw" />
+ */
+interface Props {
+  image: {
+    url: string;
+    alt: string;
+    width: number | null;
+    height: number | null;
+    sizes: { url: string; width: number }[];
+  };
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+
+const { image, sizes = '100vw', loading = 'lazy', class: className } = Astro.props;
+const candidates = [...image.sizes.map((size) => `${size.url} ${size.width}w`)];
+if (image.width) {
+  candidates.push(`${image.url} ${image.width}w`);
+}
+const srcset = candidates.length > 1 ? candidates.join(', ') : undefined;
+---
+<img
+  src={image.url}
+  srcset={srcset}
+  sizes={srcset ? sizes : undefined}
+  alt={image.alt}
+  width={image.width ?? undefined}
+  height={image.height ?? undefined}
+  loading={loading}
+  decoding="async"
+  class={className}
+/>
+
+<script>
+  import '../image-fallback.js';
+</script>

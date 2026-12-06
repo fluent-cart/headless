@@ -1,0 +1,28 @@
+---
+/**
+ * Collection tiles: an image card per collection with its name and count under
+ * the image. The image comes from coverProduct() (config, else the first
+ * physical product). Two columns on phones.
+ */
+import Image from '@fluent-cart/astro/Image.astro';
+import type { CollectionSummary } from '../lib/catalog';
+import { distinctCovers } from '../lib/collections';
+
+interface Props { title: string; limit?: number; collections: CollectionSummary[]; only?: string[] }
+const { title, limit = 4, collections, only } = Astro.props;
+const pool = only ? (only.map((slug) => collections.find((collection) => collection.slug === slug)).filter(Boolean) as CollectionSummary[]) : collections;
+const picked = distinctCovers(pool, limit);
+---
+<section class="tf-section">
+  <div class="tf-section-head"><h2>{title}</h2><a href="/collections/all">Shop all</a></div>
+  <ul class="tf-tiles" style={`--tf-tiles: ${Math.min(picked.length, 4)}`}>
+    {picked.map(({ collection, cover }) => (
+      <li>
+        <a class="tf-tile" href={`/collections/${collection.slug}`}>
+          <span class="tf-tile-media tf-media"><Image image={cover!.images[0]} sizes="(min-width: 64rem) 25vw, 50vw" /></span>
+          <span class="tf-tile-label"><strong>{collection.name}</strong><span>{collection.products.length} {collection.products.length === 1 ? 'product' : 'products'}</span></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

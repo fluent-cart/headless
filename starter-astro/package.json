@@ -1,0 +1,22 @@
+{
+  "name": "starter-astro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test:e2e": "playwright test",
+    "test": "node --test e2e/live-guard.test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "11.1.12",
+    "@fluent-cart/astro": "0.1.0",
+    "@fluent-cart/storefront": "0.1.0",
+    "astro": "7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/sitemap": "3.7.7",
+    "@playwright/test": "1.65.1"
+  }
+}

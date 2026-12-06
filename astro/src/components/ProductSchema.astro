@@ -1,0 +1,28 @@
+---
+/**
+ * Structured data for a product page: schema.org Product (with its offers and,
+ * when it has reviews, its rating) and, with `crumbs`, a BreadcrumbList.
+ *
+ *   <ProductSchema product={product} url={Astro.url.href}
+ *     crumbs={[{ name: 'Home', url: '/' }, { name: 'Shop', url: '/products' }, { name: product.title }]} />
+ *
+ * Relative crumb URLs resolve against `url`. Put it anywhere on the page.
+ */
+import { breadcrumbJsonLd, jsonLdText, productJsonLd } from '../seo.js';
+
+interface Props {
+  product: any;
+  /** The product page's full URL on this site */
+  url: string;
+  crumbs?: { name: string; url?: string }[];
+}
+
+const { product, url, crumbs } = Astro.props;
+const absolute = (href?: string) => (href ? new URL(href, url).href : undefined);
+const productData = jsonLdText(productJsonLd(product, { url }));
+const crumbData = crumbs && crumbs.length
+  ? jsonLdText(breadcrumbJsonLd(crumbs.map((crumb, index) => ({ name: crumb.name, url: index === crumbs.length - 1 ? absolute(crumb.url) || url : absolute(crumb.url) }))))
+  : null;
+---
+<script type="application/ld+json" set:html={productData} />
+{crumbData && <script type="application/ld+json" set:html={crumbData} />}

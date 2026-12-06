@@ -1,0 +1,77 @@
+---
+/**
+ * The theme's page frame: announcement bar, header, footer, cart drawer and the
+ * preset tokens. Presets are token files; ?preset=plain|bold|luxe switches them
+ * on the demo.
+ */
+import StoreFooter from '@fluent-cart/astro/StoreFooter.astro';
+import '@fluent-cart/astro/theme.css';
+import '../styles/presets/plain.css';
+import '../styles/presets/bold.css';
+import '../styles/presets/luxe.css';
+import '../styles/theme.css';
+import AnnouncementBar from '../components/AnnouncementBar.astro';
+import Header from '../components/Header.astro';
+import { theme } from '../config/theme';
+import { catalog, collectionsOf } from '../lib/catalog';
+import { storeInfo } from '../lib/store';
+import { DISMISSED } from '../scripts/announce.js';
+
+interface Props { title: string; description?: string; noindex?: boolean; image?: string; type?: 'website' | 'product'; price?: { amount: string; currency_code: string } }
+const { title, description, noindex = false, image, type = 'website', price } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const [info, products] = await Promise.all([storeInfo(), catalog()]);
+const collections = collectionsOf(products);
+const announcementKey = theme.announcement.messages.map((message) => message.text).join('|');
+---
+<!doctype html>
+<html lang="en" data-preset="plain" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:url" content={canonical} />
+    {description && <meta property="og:description" content={description} />}
+    {image && <meta property="og:image" content={new URL(image, canonical).href} />}
+    {price && <meta property="product:price:amount" content={price.amount} />}
+    {price && <meta property="product:price:currency" content={price.currency_code} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <script is:inline define:vars={{ dismissedKey: DISMISSED, announcementKey }}>
+      // Before the first paint: the demo's ?preset=, and a dismissed announcement bar
+      var root = document.documentElement;
+      var preset = new URLSearchParams(location.search).get('preset');
+      if (/^(plain|bold|luxe)$/.test(preset || '')) root.setAttribute('data-preset', preset);
+      try { if (localStorage.getItem(dismissedKey) === announcementKey) root.setAttribute('data-announce-dismissed', ''); } catch (e) {}
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="tf-skip" href="#main">Skip to content</a>
+    <AnnouncementBar {...theme.announcement} />
+    <Header
+      storeName={info.name}
+      collections={collections}
+      currencies={info.currencies}
+      baseCurrency={info.currency}
+      allCount={products.length}
+      {...theme.menu}
+    />
+    <main id="main"><slot /></main>
+    <StoreFooter
+      variant={theme.footer.variant}
+      newsletter={theme.footer.newsletter}
+      columns={[
+        { title: 'Shop', links: [{ href: '/collections/all', label: 'All products' }, { href: '/elements', label: 'Element gallery' }] },
+        { title: 'Account', links: [{ href: '/account/sign-in', label: 'Sign in' }, { href: '/account/orders', label: 'Orders' }] },
+      ]}
+    />
+    <fct-cart checkout-url="/checkout"></fct-cart>
+    <script>
+      import '@fluent-cart/astro/elements';
+    </script>
+  </body>
+</html>

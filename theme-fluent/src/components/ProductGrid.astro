@@ -1,0 +1,22 @@
+---
+/** A grid of theme product cards, named for analytics (view_item_list, select_item) */
+import ProductCard from './ProductCard.astro';
+import type { Product } from '@fluent-cart/storefront';
+
+interface Props { products: Product[]; listName: string; listId?: string; headingLevel?: 2 | 3; visible?: number; id?: string; pending?: boolean }
+const { products, listName, listId = listName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''), headingLevel = 3, visible = Infinity, id, pending = false } = Astro.props;
+const now = Date.now();
+---
+<ul class="tf-grid" id={id} data-fct-list-id={listId} data-fct-list-name={listName} data-fct-list-pending={pending || undefined}>
+  {products.map((product, index) => (
+    <li data-part="item" hidden={index >= visible || undefined}>
+      <ProductCard product={product} headingLevel={headingLevel} loading={index < 4 ? 'eager' : 'lazy'} position={index} now={now} />
+    </li>
+  ))}
+  <slot />
+</ul>
+<script>
+  import '@fluent-cart/astro/analytics-dom';
+  import { startCards } from '../scripts/cards.js';
+  startCards(document);
+</script>

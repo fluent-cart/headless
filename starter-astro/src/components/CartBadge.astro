@@ -1,0 +1,20 @@
+---
+import { getClient } from '@fluent-cart/astro/client';
+import { cookieStore } from '@fluent-cart/storefront';
+
+// A server island: rendered per request, so static pages still show this visitor's count.
+// The browser keeps the cart token in a first-party cookie on this site; the WP cookie is never used.
+// <fct-cart-badge> keeps this button and updates its count when the cart changes.
+let count = 0;
+try {
+  const cart = await getClient(cookieStore(Astro.cookies, { httpOnly: false })).store.cart.retrieve();
+  count = cart ? cart.item_count : 0;
+} catch {
+  count = 0;
+}
+---
+<fct-cart-badge>
+  <button type="button" class="fct-cart-badge-button" data-part="button" data-fct-cart-open aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
+    Cart <span data-part="count" data-count={count}>{count}</span>
+  </button>
+</fct-cart-badge>

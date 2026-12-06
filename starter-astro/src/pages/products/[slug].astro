@@ -1,0 +1,66 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import ProductGallery from '@fluent-cart/astro/ProductGallery.astro';
+import ProductDescription from '@fluent-cart/astro/ProductDescription.astro';
+import ProductInfo from '@fluent-cart/astro/ProductInfo.astro';
+import Reviews from '@fluent-cart/astro/Reviews.astro';
+import ProductSchema from '@fluent-cart/astro/ProductSchema.astro';
+import RelatedProducts from '@fluent-cart/astro/RelatedProducts.astro';
+import Base from '../../layouts/Base.astro';
+
+// One static page per published product, from the fluentCartLoader() collection
+export async function getStaticPaths() {
+  const products = await getCollection('products');
+  // The whole catalog goes along: related products are chosen from it at build time
+  const catalog = products.map((entry) => entry.data);
+  return products.map((entry) => ({ params: { slug: entry.id }, props: { entry, catalog } }));
+}
+
+const { entry, catalog } = Astro.props as { entry: CollectionEntry<'products'>; catalog: CollectionEntry<'products'>['data'][] };
+const product = entry.data;
+// This page's own URL: the product lives here, not on the WordPress site
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const shown = product.variants.find((variant) => variant.id === product.default_variant_id) ?? product.variants[0];
+---
+<Base title={product.seo.title} wide description={product.seo.description} image={product.images[0]?.url} type="product" price={shown?.price}>
+  <ProductSchema slot="head" product={product} url={pageUrl} crumbs={[{ name: 'Home', url: '/' }, { name: 'Shop', url: '/products' }, { name: product.title }]} />
+  <p class="crumbs"><a href="/">Home</a> / <a href="/products">Shop</a> / {product.title}</p>
+
+  <article class="product" data-slug={product.slug}>
+    <ProductGallery product={product} />
+    <ProductInfo product={product} />
+  </article>
+
+  <ProductDescription product={product} />
+  <RelatedProducts product={product} products={catalog} />
+  <Reviews product={product} />
+
+  <style>
+    .product { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: start; }
+    .product > :first-child { position: sticky; top: 5.5rem; }
+    @media (max-width: 55rem) { .product { grid-template-columns: 1fr; gap: 1.5rem; } .product > :first-child { position: static; } }
+  </style>
+
+  <script>
+    import { getClient } from '@fluent-cart/astro/client';
+    import { formatMoney } from '../../lib/money';
+
+    const client = getClient();
+    const slug = document.querySelector<HTMLElement>('.product')!.dataset.slug!;
+
+    // The page is static in the base currency; ?currency=EUR swaps in live converted prices
+    const currency = new URLSearchParams(location.search).get('currency');
+    if (currency) {
+      client.store.product.retrieve(slug, { currency }).then((fresh) => {
+        for (const variant of fresh.variants) {
+          const price = document.querySelector(`.fct-product-info [data-part="price"][data-variant-id="${variant.id}"]`);
+          const now = price?.querySelector('[data-part="now"]');
+          const was = price?.querySelector('[data-part="was"]');
+          if (now) now.textContent = formatMoney(variant.price);
+          if (was && variant.compare_at_price) was.lastChild!.textContent = formatMoney(variant.compare_at_price);
+        }
+      }).catch(() => {});
+    }
+
+  </script>
+</Base>

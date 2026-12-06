@@ -1,0 +1,96 @@
+---
+import type { Product } from '@fluent-cart/storefront';
+import { breadcrumbJsonLd, jsonLdText } from '@fluent-cart/astro/seo';
+import Theme from '../../layouts/Theme.astro';
+import ProductGrid from '../../components/ProductGrid.astro';
+import CollectionFilters from '../../components/CollectionFilters.astro';
+import { catalog, collectionsOf, type CollectionSummary } from '../../lib/catalog';
+import { storeInfo } from '../../lib/store';
+import filterCore from '../../scripts/filter-core.js?raw';
+
+// /collections/all and one page per collection with products; filters run over the cards built here
+export async function getStaticPaths() {
+  const products = await catalog();
+  const collections = collectionsOf(products);
+  const all: CollectionSummary = { slug: 'all', name: 'All products', type: 'category', products };
+  return [all, ...collections].map((collection) => ({ params: { slug: collection.slug }, props: { collection, collections } }));
+}
+
+const { collection, collections } = Astro.props as { collection: CollectionSummary; collections: CollectionSummary[] };
+const info = await storeInfo();
+const products: Product[] = collection.products;
+const isAll = collection.slug === 'all';
+const anyOnSale = products.some((product) => product.variants.some((variant) => variant.compare_at_price && Number(variant.compare_at_price.amount) > Number(variant.price.amount)));
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const crumbs = jsonLdText(breadcrumbJsonLd([
+  { name: 'Home', url: new URL('/', pageUrl).href },
+  { name: 'Shop', url: new URL('/collections/all', pageUrl).href },
+  ...(isAll ? [] : [{ name: collection.name, url: pageUrl }]),
+]));
+const PAGE = 24;
+const inline = `${filterCore}
+(function () {
+  var list = document.getElementById('tf-results');
+  list.setAttribute('data-tf-results', '');
+  var core = globalThis.tfFilterCore;
+  var state = core.parse(location.search);
+  // Only a filtered or sorted URL changes what the build shows
+  if (core.active(state) || state.sort !== 'featured') core.apply(list, state, core.PAGE);
+  document.documentElement.removeAttribute('data-tf-filtered');
+})();`;
+---
+<Theme title={collection.name} description={`${collection.name}: ${products.length} products`}>
+  <Fragment slot="head">
+    <script is:inline>
+      // A filtered URL: the grid waits, hidden, until the inline filter after it has applied it
+      if (/[?&](collection|available|sale|min|max|sort)=/.test(location.search)) document.documentElement.setAttribute('data-tf-filtered', '');
+    </script>
+    <script type="application/ld+json" set:html={crumbs} />
+  </Fragment>
+  <section class="tf-section tf-collection" data-tf-collection>
+    <nav class="tf-crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        {isAll ? <li aria-current="page">Shop</li> : <><li><a href="/collections/all">Shop</a></li><li aria-current="page">{collection.name}</li></>}
+      </ol>
+    </nav>
+    <h1 class="tf-collection-title">{collection.name}</h1>
+    <div class="tf-collection-bar">
+      <button type="button" class="tf-filter-open" data-tf-filter-open aria-haspopup="dialog" aria-expanded="false">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>
+        Filter
+      </button>
+      <!-- The chips sit in this fixed-height row: when they appear after load, nothing below moves -->
+      <div class="tf-chips" data-tf-chips hidden></div>
+      <p class="tf-result-count" data-tf-count aria-live="polite">{products.length > PAGE ? `Showing ${PAGE} of ${products.length} products` : `${products.length} ${products.length === 1 ? 'product' : 'products'}`}</p>
+      <label class="tf-sort">
+        <span>Sort by</span>
+        <select data-tf-sort name="sort">
+          <option value="featured" selected>Featured</option>
+          <option value="newest">Newest</option>
+          <option value="price-asc">Price, low to high</option>
+          <option value="price-desc">Price, high to low</option>
+          <option value="name">Name, A–Z</option>
+        </select>
+      </label>
+    </div>
+    <div class="tf-collection-layout">
+      <CollectionFilters collections={collections} showCollections={isAll} anyOnSale={anyOnSale} currency={info.currency} total={products.length} />
+      <div class="tf-results">
+        <ProductGrid products={products} listName={collection.name} listId={`collection_${collection.slug}`} headingLevel={2} visible={PAGE} id="tf-results">
+          <li data-part="empty" class="tf-empty" hidden>
+            <p>No products match these filters.</p>
+            <button type="button" class="tf-button tf-button-quiet" data-tf-clear>Clear filters</button>
+          </li>
+        </ProductGrid>
+        <script is:inline set:html={inline} />
+        <div class="tf-more"><button type="button" class="tf-button tf-button-quiet" data-tf-more hidden={products.length <= PAGE}>Load more</button></div>
+      </div>
+    </div>
+  </section>
+  <script>
+    import { startFilters } from '../../scripts/filters.js';
+    const root = document.querySelector<HTMLElement>('[data-tf-collection]');
+    if (root) startFilters(root);
+  </script>
+</Theme>

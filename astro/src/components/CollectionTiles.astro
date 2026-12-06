@@ -1,0 +1,39 @@
+---
+/**
+ * Links to collections as picture tiles.
+ *
+ *   <CollectionTiles collections={[{ title: 'Menswear', href: '/collections/menswear', image, count: 10 }]} />
+ *
+ * variant: label-below (default) | overlay | circles | chips (one scrolling row of pills)
+ * `image` is a Storefront API image (a product picture of the collection, say).
+ */
+import Image from './Image.astro';
+
+interface Props {
+  collections: { title: string; href: string; image?: any; count?: number }[];
+  variant?: 'label-below' | 'overlay' | 'circles' | 'chips';
+  /** A label for the list (default "Collections") */
+  label?: string;
+}
+
+const { collections, variant, label = 'Collections' } = Astro.props;
+const look = variant && variant !== 'label-below' ? variant : undefined;
+const products = (count?: number) => (count === undefined ? '' : `${count} ${count === 1 ? 'product' : 'products'}`);
+---
+<ul class="fct-collection-tiles" data-variant={look} aria-label={label}>
+  {collections.map((collection) => (
+    <li data-part="item">
+      <a href={collection.href} data-part="link">
+        {look !== 'chips' && (
+          <span data-part="media" data-fct-frame={collection.image ? '' : undefined}>
+            {collection.image ? <Image image={collection.image} sizes={look === 'circles' ? '120px' : '(min-width: 52rem) 18rem, 45vw'} /> : <span data-part="letter" aria-hidden="true">{collection.title.charAt(0)}</span>}
+          </span>
+        )}
+        <span data-part="label">
+          <span data-part="title">{collection.title}</span>
+          {collection.count !== undefined && look !== 'chips' && <span data-part="count">{products(collection.count)}</span>}
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>

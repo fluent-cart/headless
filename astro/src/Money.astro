@@ -1,0 +1,13 @@
+---
+/**
+ * Formats a Storefront API money object: { amount: "49.00", currency_code: "USD" }.
+ */
+interface Props {
+  money: { amount: string; currency_code: string };
+  locale?: string;
+}
+
+const { money, locale } = Astro.props;
+const formatted = new Intl.NumberFormat(locale, { style: 'currency', currency: money.currency_code }).format(Number(money.amount));
+---
+<span data-currency={money.currency_code}>{formatted}</span>

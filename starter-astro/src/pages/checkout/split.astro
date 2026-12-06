@@ -1,0 +1,9 @@
+---
+import CheckoutLayout from '../../layouts/CheckoutLayout.astro';
+import CheckoutForm from '@fluent-cart/astro/CheckoutForm.astro';
+// The split preset: a summary panel beside the form. Keep the checkout page you use and delete the other
+---
+<CheckoutLayout title="Checkout" bare>
+  <h1 class="fct-visually-hidden">Checkout</h1>
+  <CheckoutForm receiptUrl="/receipt" layout="split" backUrl="/products" />
+</CheckoutLayout>

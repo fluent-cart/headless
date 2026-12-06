@@ -1,0 +1,48 @@
+---
+/**
+ * Filter controls for a collection page: collections (on "all"), availability,
+ * sale, price range, each option with a live count. On wide screens it is a
+ * sidebar; below 861px a modal drawer opened from "Filter and sort".
+ */
+import type { CollectionSummary } from '../lib/catalog';
+
+interface Props { collections: CollectionSummary[]; showCollections: boolean; anyOnSale: boolean; currency: string; total: number }
+const { collections, showCollections, anyOnSale, currency, total } = Astro.props;
+const symbol = new Intl.NumberFormat('en', { style: 'currency', currency }).formatToParts(0).find((part) => part.type === 'currency')?.value ?? currency;
+---
+<dialog class="tf-filters" data-tf-filter-drawer aria-labelledby="tf-filters-title">
+  <form data-tf-filters>
+    <div class="tf-filters-head">
+      <h2 id="tf-filters-title">Filters</h2>
+      <button type="button" class="tf-filters-close" data-tf-filter-close aria-label="Close filters">×</button>
+    </div>
+    {showCollections && (
+      <fieldset>
+        <legend>Collection</legend>
+        {collections.map((collection) => (
+          <label><input type="checkbox" name="collection" value={collection.slug} data-label={collection.name} /> <span>{collection.name}</span> <span class="tf-count" data-count-for={`collection:${collection.slug}`}>{collection.products.length}</span></label>
+        ))}
+      </fieldset>
+    )}
+    <fieldset>
+      <legend>Availability</legend>
+      <label><input type="checkbox" name="available" value="1" /> <span>In stock</span> <span class="tf-count" data-count-for="available"></span></label>
+    </fieldset>
+    {anyOnSale && (
+      <fieldset>
+        <legend>Offers</legend>
+        <label><input type="checkbox" name="sale" value="1" /> <span>On sale</span> <span class="tf-count" data-count-for="sale"></span></label>
+      </fieldset>
+    )}
+    <fieldset class="tf-price">
+      <legend>Price</legend>
+      <label><span class="tf-visually-hidden">Lowest price in {currency}</span><span aria-hidden="true">{symbol}</span><input type="number" name="min" min="0" step="1" inputmode="numeric" placeholder="From" /></label>
+      <span aria-hidden="true">–</span>
+      <label><span class="tf-visually-hidden">Highest price in {currency}</span><span aria-hidden="true">{symbol}</span><input type="number" name="max" min="0" step="1" inputmode="numeric" placeholder="To" /></label>
+    </fieldset>
+    <div class="tf-filters-actions">
+      <button type="button" class="tf-button tf-button-quiet" data-tf-clear>Clear all</button>
+      <button type="button" class="tf-button" data-tf-filter-close data-tf-show-count>Show {total} products</button>
+    </div>
+  </form>
+</dialog>

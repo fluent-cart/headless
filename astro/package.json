@@ -1,0 +1,104 @@
+{
+  "name": "@fluent-cart/astro",
+  "version": "0.1.0",
+  "description": "Astro integration for a FluentCart headless storefront.",
+  "license": "MIT",
+  "author": "FluentCart Inc",
+  "homepage": "https://github.com/fluent-cart/headless/tree/main/astro#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fluent-cart/headless.git",
+    "directory": "astro"
+  },
+  "bugs": "https://github.com/fluent-cart/headless/issues",
+  "keywords": [
+    "fluentcart",
+    "astro",
+    "astro-integration",
+    "astro-loader",
+    "withastro",
+    "headless",
+    "ecommerce"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./src/client.js",
+    "./loader": "./src/loader.js",
+    "./Money.astro": "./src/Money.astro",
+    "./Image.astro": "./src/components/Image.astro",
+    "./CheckoutForm.astro": "./src/components/CheckoutForm.astro",
+    "./analytics": "./src/analytics.js",
+    "./stores/cart": "./src/stores/cart.js",
+    "./elements": "./src/elements/index.js",
+    "./elements/checkout": "./src/elements/checkout.js",
+    "./Receipt.astro": "./src/components/Receipt.astro",
+    "./elements/receipt": "./src/elements/receipt.js",
+    "./SignIn.astro": "./src/components/SignIn.astro",
+    "./elements/sign-in": "./src/elements/sign-in.js",
+    "./elements/customer-menu": "./src/elements/customer-menu.js",
+    "./stores/customer": "./src/stores/customer.js",
+    "./Account.astro": "./src/components/Account.astro",
+    "./elements/account": "./src/elements/account.js",
+    "./ProductCard.astro": "./src/components/ProductCard.astro",
+    "./ProductGrid.astro": "./src/components/ProductGrid.astro",
+    "./ProductGallery.astro": "./src/components/ProductGallery.astro",
+    "./Price.astro": "./src/components/Price.astro",
+    "./VariantPicker.astro": "./src/components/VariantPicker.astro",
+    "./ProductInfo.astro": "./src/components/ProductInfo.astro",
+    "./CollectionNav.astro": "./src/components/CollectionNav.astro",
+    "./theme.css": "./src/theme.css",
+    "./StoreHeader.astro": "./src/components/StoreHeader.astro",
+    "./StoreFooter.astro": "./src/components/StoreFooter.astro",
+    "./Hero.astro": "./src/components/Hero.astro",
+    "./FeaturedProducts.astro": "./src/components/FeaturedProducts.astro",
+    "./Reviews.astro": "./src/components/Reviews.astro",
+    "./ProductDescription.astro": "./src/components/ProductDescription.astro",
+    "./ProductSchema.astro": "./src/components/ProductSchema.astro",
+    "./SearchBox.astro": "./src/components/SearchBox.astro",
+    "./RelatedProducts.astro": "./src/components/RelatedProducts.astro",
+    "./related": "./src/related.js",
+    "./elements/search": "./src/elements/search.js",
+    "./analytics-dom": "./src/analytics-dom.js",
+    "./seo": "./src/seo.js",
+    "./CollectionTiles.astro": "./src/components/CollectionTiles.astro",
+    "./Banner.astro": "./src/components/Banner.astro",
+    "./ImageWithText.astro": "./src/components/ImageWithText.astro",
+    "./USPStrip.astro": "./src/components/USPStrip.astro",
+    "./Testimonials.astro": "./src/components/Testimonials.astro",
+    "./LogoStrip.astro": "./src/components/LogoStrip.astro",
+    "./Newsletter.astro": "./src/components/Newsletter.astro",
+    "./carousel": "./src/carousel.js",
+    "./PlanPicker.astro": "./src/components/PlanPicker.astro",
+    "./VariantCompare.astro": "./src/components/VariantCompare.astro",
+    "./elements/checkout-steps": "./src/elements/checkout-steps.js",
+    "./CheckoutTrust.astro": "./src/components/CheckoutTrust.astro"
+  },
+  "scripts": {
+    "test": "node --import ./test/register.mjs --test test/*.test.mjs",
+    "catalog": "node cli/catalog.mjs"
+  },
+  "files": [
+    "src",
+    "bin",
+    "cli",
+    "agents"
+  ],
+  "bin": {
+    "fluent-cart": "bin/fluent-cart.mjs"
+  },
+  "peerDependencies": {
+    "astro": ">=5"
+  },
+  "dependencies": {
+    "@fluent-cart/storefront": "0.1.0",
+    "nanostores": "1.5.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "astro": "7.4.13",
+    "linkedom": "0.18.15"
+  }
+}

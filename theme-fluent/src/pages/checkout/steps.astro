@@ -1,0 +1,13 @@
+---
+/**
+ * The checkout in steps (Contact → Delivery → Payment), with a padlock Pay
+ * button, the coupon behind a link and the trust line: the kit's
+ * CheckoutForm looks, live. The steps script loads only on this page.
+ */
+import CheckoutLayout from '../../layouts/CheckoutLayout.astro';
+import CheckoutForm from '@fluent-cart/astro/CheckoutForm.astro';
+---
+<CheckoutLayout title="Checkout">
+  <h1 class="tf-visually-hidden">Checkout</h1>
+  <CheckoutForm receiptUrl="/receipt" layout="steps" pay="lock" coupon="link" trust />
+</CheckoutLayout>

@@ -1,0 +1,74 @@
+---
+/**
+ * The site header: logo (or the store name), main links, the customer menu and
+ * the cart badge. The store name and logo come from GET /storefront/store at
+ * build time; pass `name` or `logo` to override them.
+ *
+ *   <StoreHeader />
+ *   <StoreHeader links={[{ href: '/shop', label: 'Shop' }]}>
+ *     <MyCartBadge slot="cart" />
+ *   </StoreHeader>
+ *
+ * Import '@fluent-cart/astro/elements' and '@fluent-cart/astro/elements/sign-in'
+ * on the page for the badge and the customer menu.
+ *
+ * variant: logo-left (default) | logo-centered (links left, the logo in the
+ * middle, actions right) | minimal (the logo and the actions, no links)
+ */
+import { storeInfo } from './store-info.js';
+import SearchBox from './SearchBox.astro';
+
+interface Props {
+  name?: string;
+  logo?: string | null;
+  homeHref?: string;
+  links?: { href: string; label: string }[];
+  signInUrl?: string;
+  /** The search page for the header's search icon; false for no search */
+  searchUrl?: string | false;
+  variant?: 'logo-left' | 'logo-centered' | 'minimal';
+}
+
+const info = await storeInfo();
+const {
+  name = info?.store.name || 'Store',
+  logo = info?.store.logo ?? null,
+  homeHref = '/',
+  links = [
+    { href: '/products', label: 'Shop' },
+    { href: '/account', label: 'Account' },
+  ],
+  signInUrl = '/account/sign-in',
+  searchUrl = '/search',
+  variant,
+} = Astro.props;
+const look = variant && variant !== 'logo-left' ? variant : undefined;
+const here = Astro.url.pathname;
+const current = (href: string) => (href === '/' ? here === '/' : here === href || here.startsWith(href + '/'));
+---
+<header class="fct-store-header" data-variant={look}>
+  <div data-part="inner">
+    <a data-part="brand" href={homeHref}>
+      {/* The name is the link text; theme.css hides it visually while the logo shows */}
+      {logo && <img data-part="logo" data-fct-fallback src={logo} alt="" height="32" />}
+      <span data-part="name">{name}</span>
+    </a>
+    {look !== 'minimal' && links.length > 0 && (
+      <nav data-part="nav" aria-label="Main">
+        {links.map((link) => <a href={link.href} aria-current={current(link.href) ? 'page' : undefined}>{link.label}</a>)}
+      </nav>
+    )}
+    <div data-part="actions">
+      {searchUrl && <SearchBox collapsible searchUrl={searchUrl} />}
+      <fct-customer-menu sign-in-url={signInUrl}><a href={signInUrl}>Sign in</a></fct-customer-menu>
+      <slot name="cart">
+        {/* The button is in the HTML, so the header does not grow when the element starts */}
+        <fct-cart-badge><button type="button" class="fct-cart-badge-button" data-part="button" data-fct-cart-open>Cart <span data-part="count" data-count="0">0</span></button></fct-cart-badge>
+      </slot>
+    </div>
+  </div>
+</header>
+
+<script>
+  import '../image-fallback.js';
+</script>

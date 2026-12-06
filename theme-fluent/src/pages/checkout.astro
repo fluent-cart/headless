@@ -1,0 +1,8 @@
+---
+import CheckoutLayout from '../layouts/CheckoutLayout.astro';
+import CheckoutForm from '@fluent-cart/astro/CheckoutForm.astro';
+---
+<CheckoutLayout title="Checkout">
+  <h1 class="tf-visually-hidden">Checkout</h1>
+  <CheckoutForm receiptUrl="/receipt" layout="classic" />
+</CheckoutLayout>

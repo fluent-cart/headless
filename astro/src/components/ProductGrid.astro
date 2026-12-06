@@ -1,0 +1,80 @@
+---
+/**
+ * A grid of ProductCards, with an empty state and skeleton cards.
+ *
+ *   <ProductGrid products={products} />
+ *   <ProductGrid products={[]} loading={8} />   skeleton cards while a page fetches
+ *   <ProductGrid products={products} variant="carousel" card={{ variant: 'minimal' }} />
+ *
+ * variant: grid (default) | carousel | list | bento | staggered
+ * columns: 2 to 5 on wide screens (default: as many 220px columns as fit)
+ * card: ProductCard options for every card (variant, imageRatio, showRating)
+ *
+ * The "empty" part is always rendered (hidden when there are products), so a
+ * page that filters the cards in the browser can show it. Its default text
+ * can be replaced with the "empty" slot.
+ */
+import ProductCard from './ProductCard.astro';
+
+interface Props {
+  products: any[];
+  /** Number of skeleton cards to show in place of products */
+  loading?: number;
+  emptyText?: string;
+  headingLevel?: 2 | 3 | 4;
+  href?: (product: any) => string;
+  /** The list's name and id in analytics (view_item_list, select_item) */
+  listName?: string;
+  listId?: string;
+  /** The grid's layout; omitted is today's grid */
+  variant?: 'grid' | 'carousel' | 'list' | 'bento' | 'staggered';
+  columns?: 2 | 3 | 4 | 5;
+  /** Options for every card */
+  card?: { variant?: string; imageRatio?: string; showRating?: boolean };
+  [attribute: string]: unknown;
+}
+
+const { products, loading = 0, emptyText = 'No products in this collection.', headingLevel, href, listName = 'Products', listId, variant, columns, card = {}, ...attributes } = Astro.props;
+const analyticsListId = listId || listName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const layout = variant && variant !== 'grid' ? variant : undefined;
+// A list shows horizontal cards unless told otherwise
+const cardOptions: any = { ...(layout === 'list' && !card.variant ? { variant: 'horizontal' } : {}), ...card };
+const carousel = layout === 'carousel';
+// Stable across builds: one carousel per list id on a page
+const carouselId = carousel ? `fct-carousel-${analyticsListId}` : undefined;
+const showEmpty = !loading && products.length === 0;
+---
+{carousel && (
+  <div class="fct-carousel-controls" data-part="controls">
+    <button type="button" data-fct-carousel-prev aria-controls={carouselId} aria-label="Previous products">‹</button>
+    <button type="button" data-fct-carousel-next aria-controls={carouselId} aria-label="Next products">›</button>
+  </div>
+)}
+<ul
+  class="fct-product-grid"
+  id={carouselId}
+  data-fct-list-id={analyticsListId}
+  data-fct-list-name={listName}
+  data-variant={layout}
+  data-columns={columns}
+  tabindex={carousel ? 0 : undefined}
+  aria-label={carousel ? listName : undefined}
+  data-fct-carousel={carousel ? '' : undefined}
+  {...attributes}
+>
+  {products.map((product, index) => (
+    <li data-part="item">
+      <ProductCard product={product} headingLevel={headingLevel} href={href ? href(product) : undefined} loading={index < 4 ? 'eager' : 'lazy'} {...cardOptions} />
+    </li>
+  ))}
+  {Array.from({ length: loading }, () => (
+    <li data-part="skeleton" aria-hidden="true"><span></span><span></span><span></span></li>
+  ))}
+  <li data-part="empty" hidden={!showEmpty}>
+    <slot name="empty"><p>{emptyText}</p></slot>
+  </li>
+</ul>
+<script>
+  import '../analytics-dom.js';
+  import '../carousel.js';
+</script>

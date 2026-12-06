@@ -1,0 +1,1839 @@
+{
+  "$comment": "Generated from the kit source by npx @fluent-cart/astro init. Do not edit: the next init replaces it.",
+  "version": "0.1.0",
+  "components": [
+    {
+      "name": "Account",
+      "import": "@fluent-cart/astro/Account.astro",
+      "summary": "One part of the signed-in customer's account. Each part loads its own data in the browser with the customer token.",
+      "props": [
+        {
+          "name": "section",
+          "optional": false,
+          "type": "'dashboard' | 'profile' | 'addresses' | 'orders' | 'order' | 'downloads' | 'subscriptions' | 'subscription' | 'licenses'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "signInUrl",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'/account/sign-in'"
+        },
+        {
+          "name": "orderUrl",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'/account/order'"
+        },
+        {
+          "name": "subscriptionUrl",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'/account/subscription'"
+        },
+        {
+          "name": "headingLevel",
+          "optional": true,
+          "type": "number",
+          "doc": "The level of the element's page header (default 2); 1 when the page has no heading of its own",
+          "default": "2"
+        }
+      ],
+      "slots": [],
+      "parts": []
+    },
+    {
+      "name": "Banner",
+      "import": "@fluent-cart/astro/Banner.astro",
+      "summary": "A wide announcement block: a heading, a line of text and one action.",
+      "props": [
+        {
+          "name": "title",
+          "optional": false,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "text",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "action",
+          "optional": true,
+          "type": "{ href: string; label: string }",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'accent' | 'soft' | 'outline'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "headingLevel",
+          "optional": true,
+          "type": "2 | 3",
+          "doc": "",
+          "default": "2"
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "action",
+        "copy",
+        "text",
+        "title"
+      ]
+    },
+    {
+      "name": "CheckoutForm",
+      "import": "@fluent-cart/astro/CheckoutForm.astro",
+      "summary": "The store's checkout form, built in the browser from GET checkout/manifest: the fields from Settings → Checkout Fields, shipping rates, tax, totals and the payment step. After payment the shopper goes to `receiptUrl`.",
+      "props": [
+        {
+          "name": "receiptUrl",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'/receipt'"
+        },
+        {
+          "name": "layout",
+          "optional": true,
+          "type": "'classic' | 'split' | 'steps'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "columns",
+          "optional": true,
+          "type": "boolean",
+          "doc": "@deprecated: layout=\"classic\"",
+          "default": "false"
+        },
+        {
+          "name": "labelStyle",
+          "optional": true,
+          "type": "'grouped' | 'docked' | 'floating' | 'placeholder'",
+          "doc": "grouped (the default), docked, floating or placeholder",
+          "default": null
+        },
+        {
+          "name": "paymentView",
+          "optional": true,
+          "type": "'logo' | 'radio'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "signInUrl",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'/account/sign-in'"
+        },
+        {
+          "name": "backUrl",
+          "optional": true,
+          "type": "string",
+          "doc": "split: the \"Back to store\" link",
+          "default": "'/'"
+        },
+        {
+          "name": "summary",
+          "optional": true,
+          "type": "'card' | 'minimal' | 'collapsible'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "payment",
+          "optional": true,
+          "type": "'cards' | 'list' | 'tabs' | 'accordion'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "pay",
+          "optional": true,
+          "type": "'full' | 'lock' | 'large'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "express",
+          "optional": true,
+          "type": "'divider' | 'boxed'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "coupon",
+          "optional": true,
+          "type": "'inline' | 'link'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "trust",
+          "optional": true,
+          "type": "boolean | { returns?: string }",
+          "doc": "A trust line under the checkout: true for the padlock and the accepted methods, or { returns } to add your returns line",
+          "default": null
+        }
+      ],
+      "slots": [
+        "default"
+      ],
+      "parts": [
+        "aside",
+        "back",
+        "coupon-link",
+        "details-toggle",
+        "main",
+        "panel",
+        "panel-head",
+        "step-nav",
+        "step-number",
+        "step-status",
+        "steps",
+        "store",
+        "summary-bar"
+      ]
+    },
+    {
+      "name": "CheckoutTrust",
+      "import": "@fluent-cart/astro/CheckoutTrust.astro",
+      "summary": "A quiet trust line for a checkout: a padlock, the payment methods the store accepts (from GET /storefront/store at build time) and, if you give one, your returns line. Static HTML: it adds no script.",
+      "props": [
+        {
+          "name": "returns",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "methods",
+          "optional": true,
+          "type": "string[]",
+          "doc": "Override the accepted methods' names",
+          "default": null
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "trust",
+        "trust-icon",
+        "trust-returns"
+      ]
+    },
+    {
+      "name": "CollectionNav",
+      "import": "@fluent-cart/astro/CollectionNav.astro",
+      "summary": "Collection links as pills, with \"All\" first. The current one has aria-current.",
+      "props": [
+        {
+          "name": "collections",
+          "optional": false,
+          "type": "{ slug: string; name: string }[]",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "current",
+          "optional": true,
+          "type": "string | null",
+          "doc": "",
+          "default": "null"
+        },
+        {
+          "name": "href",
+          "optional": true,
+          "type": "(slug: string) => string",
+          "doc": "",
+          "default": "(slug: string) => `/products?collection=${encodeURIComponent(slug)}`"
+        },
+        {
+          "name": "allHref",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'/products'"
+        },
+        {
+          "name": "allLabel",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'All'"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'Collections'"
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "link",
+        "list"
+      ]
+    },
+    {
+      "name": "CollectionTiles",
+      "import": "@fluent-cart/astro/CollectionTiles.astro",
+      "summary": "Links to collections as picture tiles.",
+      "props": [
+        {
+          "name": "collections",
+          "optional": false,
+          "type": "{ title: string; href: string; image?: any; count?: number }[]",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'label-below' | 'overlay' | 'circles' | 'chips'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "doc": "A label for the list (default \"Collections\")",
+          "default": "'Collections'"
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "count",
+        "item",
+        "label",
+        "letter",
+        "link",
+        "media",
+        "title"
+      ]
+    },
+    {
+      "name": "FeaturedProducts",
+      "import": "@fluent-cart/astro/FeaturedProducts.astro",
+      "summary": "A titled row of products with a \"View all\" link.",
+      "props": [
+        {
+          "name": "products",
+          "optional": false,
+          "type": "any[]",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'Featured'"
+        },
+        {
+          "name": "limit",
+          "optional": true,
+          "type": "number",
+          "doc": "",
+          "default": "4"
+        },
+        {
+          "name": "href",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'/products'"
+        },
+        {
+          "name": "linkLabel",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'View all'"
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "head",
+        "link",
+        "title"
+      ]
+    },
+    {
+      "name": "Hero",
+      "import": "@fluent-cart/astro/Hero.astro",
+      "summary": "A large intro block: eyebrow, heading, text, buttons and pictures.",
+      "props": [
+        {
+          "name": "title",
+          "optional": false,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "eyebrow",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "text",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "actions",
+          "optional": true,
+          "type": "{ href: string; label: string; secondary?: boolean }[]",
+          "doc": "",
+          "default": "[]"
+        },
+        {
+          "name": "image",
+          "optional": true,
+          "type": "any",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'split' | 'full-bleed' | 'centered' | 'collage' | 'video'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "images",
+          "optional": true,
+          "type": "any[]",
+          "doc": "collage: up to 3 pictures",
+          "default": "[]"
+        },
+        {
+          "name": "video",
+          "optional": true,
+          "type": "{ src: string; poster?: any; type?: string }",
+          "doc": "video: a muted loop; `poster` is a Storefront API image",
+          "default": null
+        },
+        {
+          "name": "headingLevel",
+          "optional": true,
+          "type": "1 | 2",
+          "doc": "The heading level (default 1: a hero usually opens the page)",
+          "default": "1"
+        }
+      ],
+      "slots": [
+        "media"
+      ],
+      "parts": [
+        "actions",
+        "copy",
+        "eyebrow",
+        "media",
+        "text",
+        "tile",
+        "title",
+        "video"
+      ]
+    },
+    {
+      "name": "Image",
+      "import": "@fluent-cart/astro/Image.astro",
+      "summary": "A Storefront API image with srcset from its WordPress sizes. Put it in a [data-fct-frame] element to get the placeholder when the image fails to load.",
+      "props": [
+        {
+          "name": "image",
+          "optional": false,
+          "type": "{ url: string; alt: string; width: number | null; height: number | null; sizes: { url: string; width: number }[]; }",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "sizes",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'100vw'"
+        },
+        {
+          "name": "loading",
+          "optional": true,
+          "type": "'lazy' | 'eager'",
+          "doc": "",
+          "default": "'lazy'"
+        },
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        }
+      ],
+      "slots": [],
+      "parts": []
+    },
+    {
+      "name": "ImageWithText",
+      "import": "@fluent-cart/astro/ImageWithText.astro",
+      "summary": "A picture beside a block of text and an action.",
+      "props": [
+        {
+          "name": "title",
+          "optional": false,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "text",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "eyebrow",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "image",
+          "optional": true,
+          "type": "any",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "action",
+          "optional": true,
+          "type": "{ href: string; label: string }",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "imageSide",
+          "optional": true,
+          "type": "'left' | 'right'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "headingLevel",
+          "optional": true,
+          "type": "2 | 3",
+          "doc": "",
+          "default": "2"
+        }
+      ],
+      "slots": [
+        "media"
+      ],
+      "parts": [
+        "action",
+        "copy",
+        "eyebrow",
+        "media",
+        "text",
+        "title"
+      ]
+    },
+    {
+      "name": "LogoStrip",
+      "import": "@fluent-cart/astro/LogoStrip.astro",
+      "summary": "A row of partner or press logos (or plain names), greyed until hovered.",
+      "props": [
+        {
+          "name": "logos",
+          "optional": false,
+          "type": "{ src?: string; alt: string; href?: string; width?: number; height?: number }[]",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "item",
+        "list",
+        "title",
+        "wordmark"
+      ]
+    },
+    {
+      "name": "Money",
+      "import": "@fluent-cart/astro/Money.astro",
+      "summary": "Formats a Storefront API money object: { amount: \"49.00\", currency_code: \"USD\" }.",
+      "props": [
+        {
+          "name": "money",
+          "optional": false,
+          "type": "{ amount: string; currency_code: string }",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "locale",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        }
+      ],
+      "slots": [],
+      "parts": []
+    },
+    {
+      "name": "Newsletter",
+      "import": "@fluent-cart/astro/Newsletter.astro",
+      "summary": "An email sign-up form. It posts to `action` (your mailing tool's form URL); the kit has no mailing list of its own.",
+      "props": [
+        {
+          "name": "action",
+          "optional": false,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'Join our newsletter'"
+        },
+        {
+          "name": "text",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "button",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'Sign up'"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'inline' | 'banner'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "name",
+          "optional": true,
+          "type": "string",
+          "doc": "The email field's name (default \"email\")",
+          "default": "'email'"
+        },
+        {
+          "name": "headingLevel",
+          "optional": true,
+          "type": "2 | 3",
+          "doc": "",
+          "default": "2"
+        },
+        {
+          "name": "id",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'fct-newsletter'"
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "copy",
+        "form",
+        "text",
+        "title"
+      ]
+    },
+    {
+      "name": "PlanPicker",
+      "import": "@fluent-cart/astro/PlanPicker.astro",
+      "summary": "Subscription plans as cards: each variant's price per interval, its trial and sign-up fee, and \"Save N%\" against the monthly plan when both prices are known (never guessed). It is a VariantPicker (variant=\"plans\"): the gallery, the buy box and the add-to-cart button follow it.",
+      "props": [
+        {
+          "name": "product",
+          "optional": false,
+          "type": "any",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "selectedId",
+          "optional": true,
+          "type": "number | null",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'Plan'"
+        },
+        {
+          "name": "locale",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "name",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        }
+      ],
+      "slots": [],
+      "parts": []
+    },
+    {
+      "name": "Price",
+      "import": "@fluent-cart/astro/Price.astro",
+      "summary": "A price: sale price with the old price struck out, \"From $X\" for a range, or a recurring price with its plan terms.",
+      "props": [
+        {
+          "name": "price",
+          "optional": true,
+          "type": "Money | null",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "compareAt",
+          "optional": true,
+          "type": "Money | null",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "range",
+          "optional": true,
+          "type": "{ min: Money; max: Money } | null",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "subscription",
+          "optional": true,
+          "type": "{ interval: string; times: number; trial_days: number; signup_fee: Money | null; signup_fee_label: string; } | null",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "locale",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "from",
+          "optional": true,
+          "type": "boolean",
+          "doc": "\"From $39.99\": the lowest of several prices",
+          "default": "false"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'inline' | 'stacked' | 'large'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "showSavings",
+          "optional": true,
+          "type": "boolean",
+          "doc": "",
+          "default": "false"
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "from",
+        "interval",
+        "now",
+        "savings",
+        "terms",
+        "was"
+      ]
+    },
+    {
+      "name": "ProductCard",
+      "import": "@fluent-cart/astro/ProductCard.astro",
+      "summary": "A product tile for a grid: image, title, price and rating, linked to the product page.",
+      "props": [
+        {
+          "name": "product",
+          "optional": false,
+          "type": "any",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "href",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "`/products/${product.slug}`"
+        },
+        {
+          "name": "headingLevel",
+          "optional": true,
+          "type": "2 | 3 | 4",
+          "doc": "Heading level of the title, to fit the page outline",
+          "default": "3"
+        },
+        {
+          "name": "loading",
+          "optional": true,
+          "type": "'lazy' | 'eager'",
+          "doc": "",
+          "default": "'lazy'"
+        },
+        {
+          "name": "sizes",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'(min-width: 72rem) 17rem"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'standard' | 'minimal' | 'overlay' | 'horizontal' | 'compact' | 'editorial' | 'bordered'",
+          "doc": "The card's look; omitted is today's standard card",
+          "default": null
+        },
+        {
+          "name": "imageRatio",
+          "optional": true,
+          "type": "'square' | 'portrait' | 'landscape'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "showRating",
+          "optional": true,
+          "type": "boolean",
+          "doc": "The star rating, when the product has reviews (default true)",
+          "default": "true"
+        },
+        {
+          "name": "showSwatches",
+          "optional": true,
+          "type": "boolean",
+          "doc": "Variant pictures as small round chips under the price (up to 5, then +N), when the variants have their own images",
+          "default": "false"
+        },
+        {
+          "name": "quickAdd",
+          "optional": true,
+          "type": "boolean",
+          "doc": "An Add to cart button for a single-variant product; a product with options gets \"Choose options\" (a link to its page)",
+          "default": "false"
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "body",
+        "excerpt",
+        "flag",
+        "link",
+        "media",
+        "meta",
+        "more",
+        "price",
+        "quick-add",
+        "rating",
+        "swatches",
+        "title"
+      ]
+    },
+    {
+      "name": "ProductDescription",
+      "import": "@fluent-cart/astro/ProductDescription.astro",
+      "summary": "A product's long description, full width below the gallery and buy box. The HTML comes from the product editor in WordPress; theme.css styles its headings, lists, links, images and tables through the tokens.",
+      "props": [
+        {
+          "name": "product",
+          "optional": false,
+          "type": "any",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'Description'"
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "body",
+        "title"
+      ]
+    },
+    {
+      "name": "ProductGallery",
+      "import": "@fluent-cart/astro/ProductGallery.astro",
+      "summary": "Product images: a main image and a column of thumbnails.",
+      "props": [
+        {
+          "name": "product",
+          "optional": false,
+          "type": "any",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "selectedId",
+          "optional": true,
+          "type": "number | null",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "sizes",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'(min-width: 55rem) 36rem"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'thumbs-left' | 'thumbs-below' | 'grid-2col' | 'stacked' | 'slider'",
+          "doc": "",
+          "default": null
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "main",
+        "placeholder",
+        "thumb",
+        "thumbs",
+        "track"
+      ]
+    },
+    {
+      "name": "ProductGrid",
+      "import": "@fluent-cart/astro/ProductGrid.astro",
+      "summary": "A grid of ProductCards, with an empty state and skeleton cards.",
+      "props": [
+        {
+          "name": "products",
+          "optional": false,
+          "type": "any[]",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "loading",
+          "optional": true,
+          "type": "number",
+          "doc": "Number of skeleton cards to show in place of products",
+          "default": "0"
+        },
+        {
+          "name": "emptyText",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'No products in this collection.'"
+        },
+        {
+          "name": "headingLevel",
+          "optional": true,
+          "type": "2 | 3 | 4",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "href",
+          "optional": true,
+          "type": "(product: any) => string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "listName",
+          "optional": true,
+          "type": "string",
+          "doc": "The list's name and id in analytics (view_item_list, select_item)",
+          "default": "'Products'"
+        },
+        {
+          "name": "listId",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'grid' | 'carousel' | 'list' | 'bento' | 'staggered'",
+          "doc": "The grid's layout; omitted is today's grid",
+          "default": null
+        },
+        {
+          "name": "columns",
+          "optional": true,
+          "type": "2 | 3 | 4 | 5",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "card",
+          "optional": true,
+          "type": "{ variant?: string; imageRatio?: string; showRating?: boolean }",
+          "doc": "Options for every card",
+          "default": "{}"
+        }
+      ],
+      "slots": [
+        "empty"
+      ],
+      "parts": [
+        "controls",
+        "empty",
+        "item",
+        "skeleton"
+      ]
+    },
+    {
+      "name": "ProductInfo",
+      "import": "@fluent-cart/astro/ProductInfo.astro",
+      "summary": "The buy box of a product page: collections, title, rating, price, short description, variant chips, stock, quantity and <fct-add-to-cart>. The long description goes in <ProductDescription>, below.",
+      "props": [
+        {
+          "name": "product",
+          "optional": false,
+          "type": "any",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "selectedId",
+          "optional": true,
+          "type": "number | null",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "reviewsHref",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'#reviews'"
+        },
+        {
+          "name": "locale",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "swatches",
+          "optional": true,
+          "type": "boolean",
+          "doc": "Variant chips with each variant's own picture (VariantPicker swatches)",
+          "default": "false"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'stacked' | 'compact' | 'side-panel'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "picker",
+          "optional": true,
+          "type": "'chips' | 'swatches' | 'image-chips' | 'select' | 'plans'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "priceVariant",
+          "optional": true,
+          "type": "'inline' | 'stacked' | 'large'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "showSavings",
+          "optional": true,
+          "type": "boolean",
+          "doc": "",
+          "default": "false"
+        },
+        {
+          "name": "headingLevel",
+          "optional": true,
+          "type": "1 | 2 | 3",
+          "doc": "The title's level (default 1); 2 when a page shows more than one buy box",
+          "default": "1"
+        },
+        {
+          "name": "pickerName",
+          "optional": true,
+          "type": "string",
+          "doc": "The variant radio group's name, when a page has two pickers of the same product",
+          "default": null
+        },
+        {
+          "name": "stickyBar",
+          "optional": true,
+          "type": "boolean",
+          "doc": "The phone's sticky buy bar (default true); off where a page shows several buy boxes",
+          "default": "true"
+        }
+      ],
+      "slots": [
+        "default"
+      ],
+      "parts": [
+        "add",
+        "buy",
+        "excerpt",
+        "eyebrow",
+        "head",
+        "now",
+        "price",
+        "quantity",
+        "rating",
+        "sticky-add",
+        "sticky-buy",
+        "sticky-price",
+        "sticky-title",
+        "stock",
+        "title"
+      ]
+    },
+    {
+      "name": "ProductSchema",
+      "import": "@fluent-cart/astro/ProductSchema.astro",
+      "summary": "Structured data for a product page: schema.org Product (with its offers and, when it has reviews, its rating) and, with `crumbs`, a BreadcrumbList.",
+      "props": [
+        {
+          "name": "product",
+          "optional": false,
+          "type": "any",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "url",
+          "optional": false,
+          "type": "string",
+          "doc": "The product page's full URL on this site",
+          "default": null
+        },
+        {
+          "name": "crumbs",
+          "optional": true,
+          "type": "{ name: string; url?: string }[]",
+          "doc": "",
+          "default": null
+        }
+      ],
+      "slots": [],
+      "parts": []
+    },
+    {
+      "name": "Receipt",
+      "import": "@fluent-cart/astro/Receipt.astro",
+      "summary": "The order receipt, read in the browser from ?order=…&token=… in the page URL.",
+      "props": [
+        {
+          "name": "accountUrl",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        }
+      ],
+      "slots": [],
+      "parts": []
+    },
+    {
+      "name": "RelatedProducts",
+      "import": "@fluent-cart/astro/RelatedProducts.astro",
+      "summary": "\"You may also like\" under a product: products from the same collections first, then from the rest of the catalog; never the product itself or a sold-out one. Built from the catalog you pass in, so it makes no API call.",
+      "props": [
+        {
+          "name": "product",
+          "optional": false,
+          "type": "any",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "products",
+          "optional": false,
+          "type": "any[]",
+          "doc": "The catalog to choose from",
+          "default": null
+        },
+        {
+          "name": "limit",
+          "optional": true,
+          "type": "number",
+          "doc": "",
+          "default": "4"
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'You may also like'"
+        },
+        {
+          "name": "href",
+          "optional": true,
+          "type": "(product: any) => string",
+          "doc": "",
+          "default": null
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "title"
+      ]
+    },
+    {
+      "name": "Reviews",
+      "import": "@fluent-cart/astro/Reviews.astro",
+      "summary": "A product's rating summary and its reviews. The summary is built from the product's rating; the list loads in the browser, so a newly approved review shows without a rebuild.",
+      "props": [
+        {
+          "name": "product",
+          "optional": false,
+          "type": "any",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "perPage",
+          "optional": true,
+          "type": "number",
+          "doc": "",
+          "default": "5"
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'Reviews'"
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "average",
+        "count",
+        "list",
+        "list-wrap",
+        "more",
+        "stars",
+        "status",
+        "summary",
+        "title"
+      ]
+    },
+    {
+      "name": "SearchBox",
+      "import": "@fluent-cart/astro/SearchBox.astro",
+      "summary": "Product search: a form that submits to the search page and, with JavaScript, shows live results as the shopper types (<fct-search>, the ARIA combobox).",
+      "props": [
+        {
+          "name": "searchUrl",
+          "optional": true,
+          "type": "string",
+          "doc": "The search results page",
+          "default": "'/search'"
+        },
+        {
+          "name": "productUrl",
+          "optional": true,
+          "type": "string",
+          "doc": "A product page; {slug} is replaced",
+          "default": "'/products/{slug}'"
+        },
+        {
+          "name": "placeholder",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'Search products'"
+        },
+        {
+          "name": "limit",
+          "optional": true,
+          "type": "number",
+          "doc": "Results in the dropdown",
+          "default": "6"
+        },
+        {
+          "name": "collapsible",
+          "optional": true,
+          "type": "boolean",
+          "doc": "",
+          "default": "false"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string",
+          "doc": "The current query, e.g. on the search page",
+          "default": "''"
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "close",
+        "form",
+        "input",
+        "panel",
+        "results",
+        "status",
+        "toggle"
+      ]
+    },
+    {
+      "name": "SignIn",
+      "import": "@fluent-cart/astro/SignIn.astro",
+      "summary": "Customer sign-in by emailed code. After sign-in the shopper goes to `redirect`.",
+      "props": [
+        {
+          "name": "redirect",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "email",
+        "status",
+        "submit"
+      ]
+    },
+    {
+      "name": "StoreFooter",
+      "import": "@fluent-cart/astro/StoreFooter.astro",
+      "summary": "The site footer: store name, link columns and a small print line.",
+      "props": [
+        {
+          "name": "name",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "info?.store.name || 'Store'"
+        },
+        {
+          "name": "tagline",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "columns",
+          "optional": true,
+          "type": "{ title: string; links: { href: string; label: string }[] }[]",
+          "doc": "",
+          "default": "[ { title: 'Shop', links: [{ href: '/products', label: 'All products' }, { href: '/checkout', label: 'Checkout' }] }, { title: 'Account', links: [{ href: '/account/sign-in', label: 'Sign in' }, { href: '/account/orders', label: 'Orders' }] }, ]"
+        },
+        {
+          "name": "smallPrint",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "`© ${new Date().getFullYear()} ${name}`"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'columns' | 'compact' | 'newsletter'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "newsletter",
+          "optional": true,
+          "type": "{ action: string; title?: string; text?: string; button?: string }",
+          "doc": "The newsletter variant's form: it posts to your mailing tool's action",
+          "default": null
+        }
+      ],
+      "slots": [
+        "default"
+      ],
+      "parts": [
+        "brand",
+        "column",
+        "inner",
+        "links",
+        "signup",
+        "small-print"
+      ]
+    },
+    {
+      "name": "StoreHeader",
+      "import": "@fluent-cart/astro/StoreHeader.astro",
+      "summary": "The site header: logo (or the store name), main links, the customer menu and the cart badge. The store name and logo come from GET /storefront/store at build time; pass `name` or `logo` to override them.",
+      "props": [
+        {
+          "name": "name",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "info?.store.name || 'Store'"
+        },
+        {
+          "name": "logo",
+          "optional": true,
+          "type": "string | null",
+          "doc": "",
+          "default": "info?.store.logo ?? null"
+        },
+        {
+          "name": "homeHref",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'/'"
+        },
+        {
+          "name": "links",
+          "optional": true,
+          "type": "{ href: string; label: string }[]",
+          "doc": "",
+          "default": "[ { href: '/products', label: 'Shop' }, { href: '/account', label: 'Account' }, ]"
+        },
+        {
+          "name": "signInUrl",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'/account/sign-in'"
+        },
+        {
+          "name": "searchUrl",
+          "optional": true,
+          "type": "string | false",
+          "doc": "The search page for the header's search icon; false for no search",
+          "default": "'/search'"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'logo-left' | 'logo-centered' | 'minimal'",
+          "doc": "",
+          "default": null
+        }
+      ],
+      "slots": [
+        "cart"
+      ],
+      "parts": [
+        "actions",
+        "brand",
+        "button",
+        "count",
+        "inner",
+        "logo",
+        "name",
+        "nav"
+      ]
+    },
+    {
+      "name": "Testimonials",
+      "import": "@fluent-cart/astro/Testimonials.astro",
+      "summary": "Customer quotes.",
+      "props": [
+        {
+          "name": "items",
+          "optional": false,
+          "type": "{ quote: string; name: string; role?: string; rating?: number; verified?: boolean }[]",
+          "doc": "verified: true only for a quote from a real, checked purchase",
+          "default": null
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'cards' | 'slider'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "headingLevel",
+          "optional": true,
+          "type": "2 | 3",
+          "doc": "",
+          "default": "2"
+        },
+        {
+          "name": "id",
+          "optional": true,
+          "type": "string",
+          "doc": "For the slider's buttons; unique per page",
+          "default": "'fct-testimonials'"
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "author",
+        "controls",
+        "head",
+        "item",
+        "list",
+        "quote",
+        "rating",
+        "title",
+        "verified"
+      ]
+    },
+    {
+      "name": "USPStrip",
+      "import": "@fluent-cart/astro/USPStrip.astro",
+      "summary": "A row of short promises with an icon each: shipping, returns, secure payment…",
+      "props": [
+        {
+          "name": "items",
+          "optional": false,
+          "type": "{ icon?: string; title: string; text?: string }[]",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'row' | 'cards' | 'centered'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'Why shop with us'"
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "copy",
+        "icon",
+        "item",
+        "text",
+        "title"
+      ]
+    },
+    {
+      "name": "VariantCompare",
+      "import": "@fluent-cart/astro/VariantCompare.astro",
+      "summary": "The product's variants side by side: price (with the old price on a sale), billing, and stock. For a buyer weighing plans or sizes.",
+      "props": [
+        {
+          "name": "product",
+          "optional": false,
+          "type": "any",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "locale",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "caption",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "`Compare ${product.title} options`"
+        }
+      ],
+      "slots": [],
+      "parts": []
+    },
+    {
+      "name": "VariantPicker",
+      "import": "@fluent-cart/astro/VariantPicker.astro",
+      "summary": "Variant chips as native radio buttons. A sold-out variant is shown but disabled. A subscription variant shows its billing interval under its title.",
+      "props": [
+        {
+          "name": "product",
+          "optional": false,
+          "type": "any",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "selectedId",
+          "optional": true,
+          "type": "number | null",
+          "doc": "",
+          "default": "product.default_variant_id"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'Option'"
+        },
+        {
+          "name": "locale",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "swatches",
+          "optional": true,
+          "type": "boolean",
+          "doc": "Show each variant's own picture in its chip",
+          "default": "false"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "'chips' | 'swatches' | 'image-chips' | 'select' | 'plans'",
+          "doc": "",
+          "default": null
+        },
+        {
+          "name": "name",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": null
+        }
+      ],
+      "slots": [],
+      "parts": [
+        "label",
+        "option",
+        "option-note",
+        "option-price",
+        "option-savings",
+        "option-swatch",
+        "option-terms",
+        "option-title",
+        "options",
+        "select"
+      ]
+    }
+  ],
+  "elements": [
+    {
+      "import": "@fluent-cart/astro/elements/account",
+      "file": "src/elements/account.js",
+      "tags": [
+        "fct-account-dashboard",
+        "fct-account-profile",
+        "fct-account-addresses",
+        "fct-account-orders",
+        "fct-account-order",
+        "fct-account-downloads",
+        "fct-account-subscriptions",
+        "fct-account-subscription",
+        "fct-account-licenses"
+      ],
+      "attributes": [
+        "heading-level",
+        "sign-in-url"
+      ],
+      "events": []
+    },
+    {
+      "import": "@fluent-cart/astro/elements/checkout",
+      "file": "src/elements/checkout.js",
+      "tags": [
+        "fct-checkout",
+        "fct-order-summary",
+        "fct-order-summary-toggle",
+        "fct-checkout-pay"
+      ],
+      "attributes": [
+        "coupon",
+        "heading",
+        "hide-label",
+        "label-style",
+        "layout",
+        "payment-view",
+        "preload-gateway",
+        "receipt-url",
+        "show-label",
+        "sign-in-url"
+      ],
+      "events": []
+    },
+    {
+      "import": "@fluent-cart/astro/elements/customer-menu",
+      "file": "src/elements/customer-menu.js",
+      "tags": [
+        "fct-customer-menu"
+      ],
+      "attributes": [
+        "sign-in-url"
+      ],
+      "events": []
+    },
+    {
+      "import": "@fluent-cart/astro/elements",
+      "file": "src/elements/index.js",
+      "tags": [
+        "fct-add-to-cart",
+        "fct-cart",
+        "fct-coupon",
+        "fct-cart-badge"
+      ],
+      "attributes": [
+        "checkout-url",
+        "data-fct-product",
+        "quantity",
+        "toggle-label",
+        "variation-id"
+      ],
+      "events": []
+    },
+    {
+      "import": "@fluent-cart/astro/elements/receipt",
+      "file": "src/elements/receipt.js",
+      "tags": [
+        "fct-receipt"
+      ],
+      "attributes": [
+        "account-url",
+        "continue-url"
+      ],
+      "events": []
+    },
+    {
+      "import": "@fluent-cart/astro/elements/search",
+      "file": "src/elements/search.js",
+      "tags": [
+        "fct-search"
+      ],
+      "attributes": [
+        "data-href",
+        "limit",
+        "min-chars",
+        "product-url",
+        "search-url"
+      ],
+      "events": []
+    },
+    {
+      "import": "@fluent-cart/astro/elements/sign-in",
+      "file": "src/elements/sign-in.js",
+      "tags": [
+        "fct-sign-in"
+      ],
+      "attributes": [
+        "account-url",
+        "redirect"
+      ],
+      "events": [
+        "fct-signed-in"
+      ]
+    }
+  ],
+  "tokens": [
+    "--fct-accent",
+    "--fct-accent-contrast",
+    "--fct-border",
+    "--fct-code-box",
+    "--fct-code-gap",
+    "--fct-danger",
+    "--fct-danger-soft",
+    "--fct-divider",
+    "--fct-font",
+    "--fct-image-glyph",
+    "--fct-info",
+    "--fct-info-soft",
+    "--fct-media-bg",
+    "--fct-media-glyph",
+    "--fct-overlay",
+    "--fct-radius",
+    "--fct-radius-lg",
+    "--fct-sale",
+    "--fct-section-gap",
+    "--fct-shadow",
+    "--fct-shadow-lg",
+    "--fct-star",
+    "--fct-success",
+    "--fct-success-soft",
+    "--fct-surface",
+    "--fct-surface-2",
+    "--fct-text",
+    "--fct-text-muted",
+    "--fct-warning-soft"
+  ]
+}

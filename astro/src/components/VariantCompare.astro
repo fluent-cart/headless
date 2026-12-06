@@ -1,0 +1,44 @@
+---
+/**
+ * The product's variants side by side: price (with the old price on a sale),
+ * billing, and stock. For a buyer weighing plans or sizes.
+ *
+ *   <VariantCompare product={product} />
+ */
+import Price from './Price.astro';
+import { formatMoney } from './format.js';
+import { intervalUnit } from '../elements/terms.js';
+
+interface Props {
+  product: any;
+  locale?: string;
+  caption?: string;
+}
+const { product, locale, caption = `Compare ${product.title} options` } = Astro.props;
+const variants: any[] = product.variants;
+const billing = (variant: any) => {
+  if (!variant.subscription) return 'One-time';
+  const parts = [`Every ${intervalUnit(variant.subscription.interval)}`];
+  if (variant.subscription.trial_days) parts.push(`${variant.subscription.trial_days}-day trial`);
+  if (variant.subscription.signup_fee) parts.push(`+ ${formatMoney(variant.subscription.signup_fee, locale)} ${String(variant.subscription.signup_fee_label || 'setup fee').toLowerCase()}`);
+  return parts.join(', ');
+};
+---
+{variants.length > 1 && (
+  <div class="fct-variant-compare">
+    <table>
+      <caption>{caption}</caption>
+      <thead><tr><th scope="col">Option</th><th scope="col">Price</th><th scope="col">Billing</th><th scope="col">Availability</th></tr></thead>
+      <tbody>
+        {variants.map((variant) => (
+          <tr data-variant-row={variant.id}>
+            <th scope="row">{variant.title}</th>
+            <td><Price price={variant.price} compareAt={variant.compare_at_price} locale={locale} showSavings /></td>
+            <td>{billing(variant)}</td>
+            <td data-in-stock={String(variant.in_stock)}>{variant.in_stock ? 'In stock' : 'Sold out'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}

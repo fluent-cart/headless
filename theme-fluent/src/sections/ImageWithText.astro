@@ -1,0 +1,18 @@
+---
+import Image from '@fluent-cart/astro/Image.astro';
+import type { Product } from '@fluent-cart/storefront';
+
+interface Props { eyebrow?: string; heading: string; text: string; cta?: { label: string; href: string }; productSlug?: string; imageSide?: 'left' | 'right'; products: Product[] }
+const { eyebrow, heading, text, cta, productSlug, imageSide = 'left', products } = Astro.props;
+const withImage = products.filter((product) => product.images.length);
+const product = (productSlug && withImage.find((item) => item.slug === productSlug)) || withImage[Math.min(2, withImage.length - 1)];
+---
+<section class:list={['tf-section', 'tf-split', { 'is-reversed': imageSide === 'right' }]}>
+  <div class="tf-split-media tf-media">{product && <Image image={product.images[product.images.length > 1 ? 1 : 0]} sizes="(min-width: 64rem) 50vw, 100vw" />}</div>
+  <div class="tf-split-copy">
+    {eyebrow && <p class="tf-eyebrow">{eyebrow}</p>}
+    <h2>{heading}</h2>
+    <p>{text}</p>
+    {cta && <a class="tf-button tf-button-quiet" href={cta.href}>{cta.label}</a>}
+  </div>
+</section>

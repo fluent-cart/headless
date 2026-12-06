@@ -1,0 +1,17 @@
+---
+/**
+ * Customer sign-in by emailed code. After sign-in the shopper goes to `redirect`.
+ *
+ *   <SignIn redirect="/" />
+ */
+interface Props {
+  redirect?: string;
+}
+
+const { redirect } = Astro.props;
+---
+{/* The email step, drawn on the server exactly as the element draws it, so the page does not move when the script runs */}
+<fct-sign-in redirect={redirect}><form class="fct-sign-in"><label for="fct-sign-in-email">Email</label><input id="fct-sign-in-email" class="fct-input" type="email" name="email" autocomplete="email" required data-part="email" /><button type="submit" class="fct-button" data-part="submit">Send code</button></form><p role="status" aria-live="polite" data-part="status"></p></fct-sign-in>
+<script>
+  import '@fluent-cart/astro/elements/sign-in';
+</script>

@@ -1,0 +1,32 @@
+/*
+ * Preset "Plain": quiet and airy. Near-black on white, system sans, soft corners.
+ * Tokens only: the kit's --fct-* and the theme's --tf-*. Plain is the default.
+ */
+:where(:root),
+:where(:root[data-preset='plain']) {
+  --fct-accent: #1d2026;
+  --fct-accent-contrast: #ffffff;
+  --fct-text: #1d2026;
+  --fct-text-muted: #5f6470;
+  --fct-surface: #ffffff;
+  --fct-surface-2: #f4f5f7;
+  --fct-border: #d9dce1;
+  --fct-divider: #eceef1;
+  --fct-sale: #b4232c;
+  --fct-radius: 8px;
+  --fct-radius-lg: 14px;
+  --fct-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --tf-font-display: var(--fct-font);
+  --tf-heading-weight: 650;
+  --tf-heading-tracking: -0.02em;
+  --tf-eyebrow-case: none;
+  --tf-eyebrow-tracking: 0;
+  --tf-section-space: 72px;
+  --tf-page-width: 76rem;
+  --tf-button-radius: 999px;
+  --tf-hero-height: min(78svh, 640px);
+  --tf-announce-bg: var(--fct-surface-2);
+  --tf-announce-fg: var(--fct-text);
+  --tf-tile-overlay: linear-gradient(180deg, transparent 45%, rgb(0 0 0 / 45%));
+}

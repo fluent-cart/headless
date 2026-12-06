@@ -1,0 +1,175 @@
+---
+/**
+ * The store's checkout form, built in the browser from GET checkout/manifest:
+ * the fields from Settings → Checkout Fields, shipping rates, tax, totals and
+ * the payment step. After payment the shopper goes to `receiptUrl`.
+ *
+ *   <CheckoutForm layout="classic" />   the form beside a full-height order summary (the default preset)
+ *   <CheckoutForm layout="split" />     a summary panel beside the form; payment last, just above Pay
+ *   <CheckoutForm />                    one column, as <fct-checkout> renders alone
+ *
+ * labelStyle (grouped by default; docked, floating, placeholder) and paymentView
+ * (logo, radio; the store's setting by default) change the look. Both presets show
+ * the coupon field in the summary. For another layout, put the part elements in
+ * the default slot yourself.
+ *
+ *   <CheckoutForm layout="steps" />     Contact → Delivery → Payment, one step at a time, with a
+ *                                       progress bar (its script loads only for this layout)
+ *
+ * Looks, all CSS (no script added to the checkout):
+ *   summary   card (default) | minimal (no panel) | collapsible (a toggle on every screen)
+ *   payment   cards (default) | list (a plain radio list) | tabs | accordion (the chosen method's form under it)
+ *   pay       full (default) | lock (a padlock in the button) | large
+ *   express   divider (default) | boxed (the express buttons in a titled panel)
+ *   coupon    inline (default) | link ("Have a discount code?" that opens the field)
+ *   trust     a line under Pay: a padlock, the accepted methods and your returns line
+ */
+import { storeInfo } from './store-info.js';
+import CheckoutTrust from './CheckoutTrust.astro';
+
+interface Props {
+  receiptUrl?: string;
+  layout?: 'classic' | 'split' | 'steps';
+  /** @deprecated: layout="classic" */
+  columns?: boolean;
+  /** grouped (the default), docked, floating or placeholder */
+  labelStyle?: 'grouped' | 'docked' | 'floating' | 'placeholder';
+  paymentView?: 'logo' | 'radio';
+  signInUrl?: string;
+  /** split: the "Back to store" link */
+  backUrl?: string;
+  summary?: 'card' | 'minimal' | 'collapsible';
+  payment?: 'cards' | 'list' | 'tabs' | 'accordion';
+  pay?: 'full' | 'lock' | 'large';
+  express?: 'divider' | 'boxed';
+  coupon?: 'inline' | 'link';
+  /** A trust line under the checkout: true for the padlock and the accepted methods, or { returns } to add your returns line */
+  trust?: boolean | { returns?: string };
+}
+
+const { receiptUrl = '/receipt', columns = false, labelStyle, paymentView, signInUrl = '/account/sign-in', backUrl = '/', summary, payment, pay, express, coupon, trust } = Astro.props;
+const layout = Astro.props.layout ?? (columns ? 'classic' : undefined);
+
+// When Stripe is the store's first payment method: connect early; <fct-checkout> fetches Stripe.js beside its API calls
+const info = await storeInfo();
+const first = info && info.checkout_mode !== 'hosted' ? info.gateways[0] : null;
+const stripeFirst = !!first && first.slug === 'stripe' && first.storefront_support !== 'hosted' && (first.client as { checkout_mode?: string } | undefined)?.checkout_mode !== 'hosted';
+const storeName = info?.store.name || 'Store';
+const summaryId = `fct-summary-${layout ?? 'plain'}`;
+// steps keeps the classic columns: the steps on the left, the summary beside them
+const classes = layout ? `fct-checkout-columns fct-checkout-${layout === 'steps' ? 'classic fct-checkout-steps' : layout}` : undefined;
+const couponLink = coupon === 'link';
+// The summary's own coupon field, or none when the link form below the summary takes its place
+const summaryCoupon = couponLink ? undefined : '';
+const returnsLine = trust && typeof trust === 'object' ? trust.returns : undefined;
+---
+{stripeFirst && (
+  <>
+    <link rel="preconnect" href="https://js.stripe.com" />
+    <link rel="preconnect" href="https://api.stripe.com" />
+  </>
+)}
+<fct-checkout
+  receipt-url={receiptUrl}
+  class={classes}
+  layout={layout}
+  label-style={labelStyle}
+  payment-view={paymentView}
+  sign-in-url={layout ? signInUrl : undefined}
+  preload-gateway={stripeFirst ? 'stripe' : undefined}
+  data-summary={summary && summary !== 'card' ? summary : undefined}
+  data-payment={payment && payment !== 'cards' ? payment : undefined}
+  data-pay={pay && pay !== 'full' ? pay : undefined}
+  data-express={express && express !== 'divider' ? express : undefined}
+>
+  {layout === 'classic' ? (
+    <>
+      <fct-order-summary-toggle for={summaryId} data-part="summary-bar"></fct-order-summary-toggle>
+      <div data-part="aside" id={summaryId}>
+        <fct-order-summary coupon={summaryCoupon}></fct-order-summary>
+        {couponLink && <details class="fct-coupon-link" data-part="coupon-link"><summary>Have a discount code?</summary><fct-coupon></fct-coupon></details>}
+      </div>
+      <div data-part="main">
+        <fct-checkout-contact></fct-checkout-contact>
+        <fct-checkout-address></fct-checkout-address>
+        <fct-checkout-shipping></fct-checkout-shipping>
+        <fct-order-bump></fct-order-bump>
+        <fct-checkout-payment></fct-checkout-payment>
+        {trust && <CheckoutTrust returns={returnsLine} />}
+      </div>
+    </>
+  ) : layout === 'steps' ? (
+    <>
+      <fct-order-summary-toggle for={summaryId} data-part="summary-bar"></fct-order-summary-toggle>
+      <div data-part="aside" id={summaryId}>
+        <fct-order-summary coupon={summaryCoupon}></fct-order-summary>
+        {couponLink && <details class="fct-coupon-link" data-part="coupon-link"><summary>Have a discount code?</summary><fct-coupon></fct-coupon></details>}
+      </div>
+      <div data-part="main">
+        <ol class="fct-steps" data-part="steps" aria-label="Checkout steps">
+          <li data-step-label="1" aria-current="step"><span data-part="step-number">1</span> Contact</li>
+          <li data-step-label="2"><span data-part="step-number">2</span> Delivery</li>
+          <li data-step-label="3"><span data-part="step-number">3</span> Payment</li>
+        </ol>
+        <section data-step="1" aria-label="Contact">
+          <fct-checkout-contact></fct-checkout-contact>
+        </section>
+        <section data-step="2" aria-label="Delivery">
+          <fct-checkout-address></fct-checkout-address>
+          <fct-checkout-shipping></fct-checkout-shipping>
+          <fct-order-bump></fct-order-bump>
+        </section>
+        <section data-step="3" aria-label="Payment">
+          <fct-checkout-payment></fct-checkout-payment>
+          <fct-checkout-pay></fct-checkout-pay>
+          {trust && <CheckoutTrust returns={returnsLine} />}
+        </section>
+        <div data-part="step-nav">
+          <button type="button" class="fct-button" data-variant="secondary" data-step-back hidden>Back</button>
+          <button type="button" class="fct-button" data-step-next>Continue</button>
+        </div>
+        <p data-part="step-status" role="alert"></p>
+      </div>
+    </>
+  ) : layout === 'split' ? (
+    <>
+      <div data-part="panel">
+        <div data-part="panel-head">
+          <a data-part="back" href={backUrl}><span aria-hidden="true">←</span> Back to store</a>
+          <p data-part="store">{storeName}</p>
+          <fct-order-summary-toggle for={summaryId} data-part="details-toggle" show-label="Details" hide-label="Hide details"></fct-order-summary-toggle>
+        </div>
+        <div data-part="aside" id={summaryId}>
+          <fct-order-summary heading="Your order" coupon={summaryCoupon}></fct-order-summary>
+          {couponLink && <details class="fct-coupon-link" data-part="coupon-link"><summary>Have a discount code?</summary><fct-coupon></fct-coupon></details>}
+        </div>
+      </div>
+      <div data-part="main">
+        {/* Payment is the last section before Pay: only terms and the captcha sit between them */}
+        <fct-checkout-contact></fct-checkout-contact>
+        <fct-checkout-address></fct-checkout-address>
+        <fct-checkout-shipping></fct-checkout-shipping>
+        <fct-order-bump></fct-order-bump>
+        <fct-checkout-payment></fct-checkout-payment>
+        <fct-checkout-pay></fct-checkout-pay>
+        {trust && <CheckoutTrust returns={returnsLine} />}
+      </div>
+    </>
+  ) : (
+    <>
+      <slot />
+      {trust && <CheckoutTrust returns={returnsLine} />}
+    </>
+  )}
+</fct-checkout>
+{/* No cart cookie means an empty cart: mark it before the first paint, so the page shows the short empty
+    state at once instead of a one-screen skeleton that then collapses (a layout shift) */}
+<script is:inline>(function (c) { if (c && !/(?:^|;\s*)fct_cart_token=/.test(document.cookie)) c.setAttribute('data-empty', ''); })(document.currentScript.previousElementSibling);</script>
+<script>
+  import '@fluent-cart/astro/elements/checkout';
+  import '@fluent-cart/astro/elements';
+  // The steps layout's script: a chunk of its own, fetched only for layout="steps"
+  if (document.querySelector('fct-checkout[layout="steps"]')) {
+    import('@fluent-cart/astro/elements/checkout-steps');
+  }
+</script>

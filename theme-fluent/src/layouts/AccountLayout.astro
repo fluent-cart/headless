@@ -1,0 +1,68 @@
+---
+/**
+ * The account frame: an account card (initials, name, email) and a side menu
+ * with an icon per item on wide screens; a scrolling tab row on a phone. The
+ * kit's element on the page renders the one page header (title, subtitle,
+ * actions), so this frame has no heading of its own. "current" names the menu
+ * item the page belongs to (an order belongs to Orders). Licenses shows only
+ * when the store sells licenses; Sign out only when a customer is signed in.
+ */
+import Theme from './Theme.astro';
+
+interface Props {
+  title: string;
+  current: 'dashboard' | 'orders' | 'subscriptions' | 'downloads' | 'licenses' | 'addresses' | 'profile';
+}
+
+const { title, current } = Astro.props;
+// Simple line icons on a 24 grid, drawn for this theme
+const ICONS: Record<Props['current'] | 'out', string> = {
+  dashboard: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  orders: 'M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0',
+  subscriptions: 'M4 12a7 7 0 0 1 12-5l2 2M18 4v5h-5M20 12a7 7 0 0 1-12 5l-2-2M6 20v-5h5',
+  downloads: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  licenses: 'M11 12l8-8M16 7l2 2M8 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  addresses: 'M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  profile: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
+};
+const links: [Props['current'], string, string][] = [
+  ['dashboard', '/account', 'Dashboard'],
+  ['orders', '/account/orders', 'Orders'],
+  ['subscriptions', '/account/subscriptions', 'Subscriptions'],
+  ['downloads', '/account/downloads', 'Downloads'],
+  ['licenses', '/account/licenses', 'Licenses'],
+  ['addresses', '/account/addresses', 'Addresses'],
+  ['profile', '/account/profile', 'Profile'],
+];
+---
+<Theme title={title} noindex>
+  <section class="tf-section tf-page tf-account">
+    <div class="tf-account-shell">
+      <aside class="tf-account-side">
+        <div class="tf-account-me" data-tf-me data-empty>
+          <span class="tf-avatar" aria-hidden="true" data-tf-initials></span>
+          <span><strong data-tf-name></strong><span data-tf-email></span></span>
+        </div>
+        <!-- Its own name: the footer already has an "Account" navigation -->
+        <nav class="tf-account-nav" aria-label="Account sections">
+          {links.map(([key, href, text]) => (
+            <a href={href} aria-current={key === current ? 'page' : undefined} data-feature={key === 'licenses' ? 'licenses' : undefined} hidden={key === 'licenses' && current !== 'licenses'}>
+              <svg class="tf-account-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[key]} /></svg>{text}
+            </a>
+          ))}
+          <button type="button" class="tf-account-sign-out" data-tf-sign-out hidden>
+            <svg class="tf-account-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS.out} /></svg>Sign out
+          </button>
+        </nav>
+      </aside>
+      <div class="tf-account-main">
+        <slot />
+      </div>
+    </div>
+  </section>
+</Theme>
+<script>
+  import { initAccountShell } from '../scripts/account-shell.js';
+  initAccountShell(document);
+</script>

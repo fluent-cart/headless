@@ -1,0 +1,39 @@
+---
+/**
+ * Collection links as pills, with "All" first. The current one has aria-current.
+ *
+ *   <CollectionNav collections={[{ slug: 'coffee', name: 'Coffee' }]} current="coffee" />
+ *
+ * Each link has data-collection (empty for "All"), so a page can filter in the
+ * browser instead of loading the link.
+ */
+interface Props {
+  collections: { slug: string; name: string }[];
+  current?: string | null;
+  href?: (slug: string) => string;
+  allHref?: string;
+  allLabel?: string;
+  label?: string;
+  [attribute: string]: unknown;
+}
+
+const {
+  collections,
+  current = null,
+  href = (slug: string) => `/products?collection=${encodeURIComponent(slug)}`,
+  allHref = '/products',
+  allLabel = 'All',
+  label = 'Collections',
+  ...attributes
+} = Astro.props;
+---
+<nav class="fct-collection-nav" aria-label={label} {...attributes}>
+  <ul data-part="list">
+    <li><a data-part="link" data-collection="" href={allHref} aria-current={!current ? 'page' : undefined}>{allLabel}</a></li>
+    {collections.map((collection) => (
+      <li>
+        <a data-part="link" data-collection={collection.slug} href={href(collection.slug)} aria-current={current === collection.slug ? 'page' : undefined}>{collection.name}</a>
+      </li>
+    ))}
+  </ul>
+</nav>

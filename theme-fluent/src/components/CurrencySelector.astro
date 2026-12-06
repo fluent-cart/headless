@@ -1,0 +1,17 @@
+---
+/** The store's currencies, when it has more than one. Nothing renders for one */
+interface Props { currencies: string[]; base: string; id?: string }
+const { currencies, base, id = 'tf-currency' } = Astro.props;
+---
+{currencies.length > 1 && (
+  <label class="tf-currency" for={id}>
+    <span class="tf-visually-hidden">Currency</span>
+    <select id={id} data-tf-currency>
+      {currencies.map((code) => <option value={code} selected={code === base}>{code}</option>)}
+    </select>
+  </label>
+)}
+<script>
+  import { startCurrency } from '../scripts/currency.js';
+  document.querySelectorAll<HTMLSelectElement>('[data-tf-currency]').forEach((select) => startCurrency(select));
+</script>

@@ -1,0 +1,30 @@
+---
+import Theme from '../layouts/Theme.astro';
+import Hero from '../sections/Hero.astro';
+import FeaturedCollection from '../sections/FeaturedCollection.astro';
+import CollectionTiles from '../sections/CollectionTiles.astro';
+import ImageWithText from '../sections/ImageWithText.astro';
+import Testimonials from '../sections/Testimonials.astro';
+import LogoStrip from '../sections/LogoStrip.astro';
+import Newsletter from '../sections/Newsletter.astro';
+import Countdown from '../sections/Countdown.astro';
+import { home } from '../config/home';
+import { catalog, collectionsOf } from '../lib/catalog';
+
+const products = await catalog();
+const collections = collectionsOf(products);
+---
+<Theme title="Home">
+  {home.map((section) => {
+    switch (section.type) {
+      case 'hero': return <Hero {...section} products={products} />;
+      case 'featured-collection': return <FeaturedCollection {...section} products={products} />;
+      case 'collection-tiles': return <CollectionTiles {...section} collections={collections} />;
+      case 'image-with-text': return <ImageWithText {...section} products={products} />;
+      case 'testimonials': return <Testimonials {...section} products={products} />;
+      case 'logo-strip': return <LogoStrip {...section} />;
+      case 'newsletter': return <Newsletter {...section} />;
+      case 'countdown': return <Countdown {...section} />;
+    }
+  })}
+</Theme>

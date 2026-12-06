@@ -1,0 +1,72 @@
+---
+/**
+ * A price: sale price with the old price struck out, "From $X" for a range, or
+ * a recurring price with its plan terms.
+ *
+ *   <Price price={variant.price} compareAt={variant.compare_at_price} subscription={variant.subscription} />
+ *   <Price range={product.price_range} />
+ *
+ * Other attributes go on the root <span class="fct-price">.
+ *
+ * variant: inline (default) | stacked (the old price above) | large (for a buy box)
+ * showSavings: a "Save 20%" badge, only for a real sale (compareAt above price)
+ */
+import { formatMoney } from './format.js';
+import { intervalUnit } from '../elements/terms.js';
+
+type Money = { amount: string; currency_code: string };
+interface Props {
+  price?: Money | null;
+  compareAt?: Money | null;
+  range?: { min: Money; max: Money } | null;
+  subscription?: {
+    interval: string;
+    times: number;
+    trial_days: number;
+    signup_fee: Money | null;
+    signup_fee_label: string;
+  } | null;
+  locale?: string;
+  /** "From $39.99": the lowest of several prices */
+  from?: boolean;
+  variant?: 'inline' | 'stacked' | 'large';
+  showSavings?: boolean;
+  [attribute: string]: unknown;
+}
+
+const { price, compareAt, range, subscription, locale, from = false, variant, showSavings = false, ...attributes } = Astro.props;
+const money = (value: Money) => formatMoney(value, locale);
+
+const onSale = !!(price && compareAt && Number(compareAt.amount) > Number(price.amount));
+const sameRange = range && range.min.amount === range.max.amount;
+// Whole percent, rounded down so the badge never promises more than the real saving
+const savings = showSavings && onSale ? Math.floor((1 - Number(price!.amount) / Number(compareAt!.amount)) * 100) : 0;
+
+const terms: string[] = [];
+if (subscription) {
+  if (subscription.times) terms.push(`${subscription.times} payments`);
+  if (subscription.trial_days) terms.push(`${subscription.trial_days}-day free trial`);
+  if (subscription.signup_fee) terms.push(`${subscription.signup_fee_label || 'Setup fee'} ${money(subscription.signup_fee)}`);
+}
+---
+{(price || range) && (
+  <span class="fct-price" data-variant={variant && variant !== 'inline' ? variant : undefined} {...attributes}>
+    {price ? (
+      <>
+        {from && <span data-part="from">From</span>}
+        <span data-part="now" data-sale={onSale ? '' : undefined}>{money(price)}</span>
+        {onSale && <s data-part="was"><span class="fct-visually-hidden">Was </span>{money(compareAt!)}</s>}
+        {savings > 0 && <span data-part="savings">Save {savings}%</span>}
+        {subscription && <span data-part="interval">/{intervalUnit(subscription.interval)}</span>}
+        {terms.length > 0 && <span data-part="terms">{terms.join(' · ')}</span>}
+      </>
+    ) : sameRange ? (
+      <span data-part="now">{money(range!.min)}</span>
+    ) : (
+      <>
+        <span data-part="from">From</span>
+        <span data-part="now">{money(range!.min)}</span>
+      </>
+    )}
+  </span>
+)}

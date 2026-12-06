@@ -1,0 +1,28 @@
+---
+/**
+ * One line of store news above the header: rotates, pauses on hover and focus,
+ * and can be dismissed. The bar's height never changes while it rotates.
+ */
+interface Props {
+  messages: { text: string; href?: string }[];
+  interval?: number;
+  dismissible?: boolean;
+}
+const { messages, interval = 5000, dismissible = true } = Astro.props;
+// A new set of messages shows again after a dismiss
+const key = messages.map((message) => message.text).join('|');
+---
+{messages.length > 0 && (
+  <div class="tf-announce" role="region" aria-label="Announcements" data-tf-announce data-interval={interval} data-key={key}>
+    <div class="tf-announce-messages">
+      {messages.map((message, index) => (
+        <p data-part="message" hidden={index > 0}>{message.href ? <a href={message.href}>{message.text}</a> : message.text}</p>
+      ))}
+    </div>
+    {dismissible && <button type="button" class="tf-announce-close" data-part="close" aria-label="Dismiss announcements">×</button>}
+  </div>
+)}
+<script>
+  import { startAnnouncement } from '../scripts/announce.js';
+  document.querySelectorAll<HTMLElement>('[data-tf-announce]').forEach(startAnnouncement);
+</script>

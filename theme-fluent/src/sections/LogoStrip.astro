@@ -1,0 +1,9 @@
+---
+/** Press or partner logos from config. Placeholders until you add your own. */
+interface Props { title?: string; logos: { name: string; src?: string }[] }
+const { title, logos } = Astro.props;
+---
+<section class="tf-section tf-logos" aria-label={title ?? 'Logos'}>
+  {title && <p class="tf-eyebrow">{title}</p>}
+  <ul>{logos.map((logo) => <li>{logo.src ? <img src={logo.src} alt={logo.name} height="28" /> : <span class="tf-logo-placeholder">{logo.name}</span>}</li>)}</ul>
+</section>

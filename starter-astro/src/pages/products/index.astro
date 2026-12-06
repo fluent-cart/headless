@@ -1,0 +1,129 @@
+---
+import { getCollection } from 'astro:content';
+import CollectionNav from '@fluent-cart/astro/CollectionNav.astro';
+import ProductGrid from '@fluent-cart/astro/ProductGrid.astro';
+import Base from '../../layouts/Base.astro';
+import { collectionsOf } from '../../lib/catalog';
+
+// Built from the loader: a new product shows after the next rebuild, like its own page
+const products = (await getCollection('products')).map((entry) => entry.data);
+---
+<Base title="Products" wide>
+  <p class="crumbs"><a href="/">Home</a> / Shop</p>
+  <h1 class="page-title" id="list-title">All products</h1>
+
+  <div class="toolbar">
+    <CollectionNav collections={collectionsOf(products)} />
+    <label class="sort">
+      Sort
+      <select id="sort" class="fct-input">
+        <option value="featured">Featured</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+        <option value="newest">Newest</option>
+      </select>
+    </label>
+  </div>
+
+  <p id="status" class="muted" aria-live="polite">{products.length} products</p>
+  <ProductGrid products={products} id="grid" headingLevel={2} listName="All products">
+    <p slot="empty">No products in this collection. <a href="/products" data-collection="">Show all</a></p>
+  </ProductGrid>
+  <div class="load-more"><button id="more" type="button" class="fct-button" data-variant="secondary" hidden>Load more</button></div>
+
+  <style>
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin: 1rem 0 0.5rem; }
+    .sort { display: flex; gap: 0.5rem; align-items: center; font-size: 0.875rem; color: var(--fct-text-muted); }
+    .sort select { width: auto; min-height: 40px; }
+    .load-more { display: flex; justify-content: center; margin-top: 2.25rem; }
+  </style>
+
+  <script>
+    import { getClient } from '@fluent-cart/astro/client';
+    import { formatMoney } from '../../lib/money';
+
+    const PAGE = 12;
+    const grid = document.getElementById('grid')!;
+    const items = [...grid.querySelectorAll<HTMLElement>('li[data-part="item"]')];
+    const empty = grid.querySelector<HTMLElement>('[data-part="empty"]')!;
+    const more = document.getElementById('more') as HTMLButtonElement;
+    const status = document.getElementById('status')!;
+    const sort = document.getElementById('sort') as HTMLSelectElement;
+    const title = document.getElementById('list-title')!;
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-collection]')];
+    const card = (item: HTMLElement) => item.querySelector<HTMLElement>('.fct-product-card')!;
+    items.forEach((item, index) => (item.dataset.position = String(index)));
+
+    let collection = new URLSearchParams(location.search).get('collection') ?? '';
+    let shown = PAGE;
+
+    const order: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+      featured: (a, b) => Number(a.dataset.position) - Number(b.dataset.position),
+      'price-asc': (a, b) => Number(card(a).dataset.price ?? Infinity) - Number(card(b).dataset.price ?? Infinity),
+      'price-desc': (a, b) => Number(card(b).dataset.price ?? -1) - Number(card(a).dataset.price ?? -1),
+      newest: (a, b) => (card(b).dataset.created ?? '').localeCompare(card(a).dataset.created ?? ''),
+    };
+
+    const render = () => {
+      const matching = items
+        .filter((item) => !collection || (card(item).dataset.collections ?? '').split(' ').includes(collection))
+        .sort(order[sort.value] ?? order.featured);
+      grid.prepend(...matching);
+      items.forEach((item) => (item.hidden = true));
+      matching.slice(0, shown).forEach((item) => (item.hidden = false));
+
+      empty.hidden = matching.length > 0;
+      more.hidden = matching.length <= shown;
+      status.textContent = `${matching.length} ${matching.length === 1 ? 'product' : 'products'}`;
+      const current = links.find((link) => link.dataset.collection === collection && link.closest('.fct-collection-nav'));
+      title.textContent = collection && current ? current.textContent! : 'All products';
+      links.forEach((link) => {
+        if (link === current) {
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    // Filter in place; the link still works without JavaScript
+    document.addEventListener('click', (event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[data-collection]') : null;
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey) {
+        return;
+      }
+      event.preventDefault();
+      collection = link.dataset.collection ?? '';
+      shown = PAGE;
+      history.pushState(null, '', collection ? `?collection=${encodeURIComponent(collection)}` : location.pathname);
+      render();
+    });
+    window.addEventListener('popstate', () => {
+      collection = new URLSearchParams(location.search).get('collection') ?? '';
+      render();
+    });
+    sort.addEventListener('change', render);
+    more.addEventListener('click', () => {
+      shown += PAGE;
+      render();
+    });
+    render();
+
+    // The page is built in the base currency; ?currency=EUR swaps in live converted prices
+    const currency = new URLSearchParams(location.search).get('currency');
+    if (currency) {
+      (async () => {
+        for await (const product of getClient().store.product.listAll({ currency })) {
+          const range = product.price_range;
+          const now = grid.querySelector(`.fct-product-card[data-product-id="${product.id}"] [data-part="now"]`);
+          if (range && now) {
+            now.textContent = range.min.amount === range.max.amount ? formatMoney(range.min) : `${formatMoney(range.min)} – ${formatMoney(range.max)}`;
+          }
+        }
+        document.querySelectorAll<HTMLAnchorElement>('.fct-product-card a[data-part="link"]').forEach((link) => {
+          link.search = `?currency=${encodeURIComponent(currency)}`;
+        });
+      })().catch(() => {});
+    }
+  </script>
+</Base>
