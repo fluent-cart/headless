@@ -6,7 +6,7 @@ import { product } from './fixtures.mjs';
 
 let renderer;
 before(async () => (renderer = await astroRenderer()));
-after(() => renderer.close());
+after(() => renderer?.close());
 const render = (...args) => renderer.render(...args);
 const withoutScripts = (html) => html.replace(/<script[\s\S]*?<\/script>/g, '');
 

@@ -6,7 +6,7 @@ import { image, product, usd, variant } from './fixtures.mjs';
 
 let renderer;
 before(async () => (renderer = await astroRenderer()));
-after(() => renderer.close());
+after(() => renderer?.close());
 const render = (...args) => renderer.render(...args);
 const count = (html, needle) => html.split(needle).length - 1;
 const sale = () => product({ variants: [variant(1, { compare_at_price: usd('30.00') })] });

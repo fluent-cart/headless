@@ -38,7 +38,7 @@ test('a product with no collection gets the catalog in order; a catalog of one g
 
 let renderer;
 before(async () => (renderer = await astroRenderer()));
-after(() => renderer.close());
+after(() => renderer?.close());
 
 test('RelatedProducts renders a titled grid of the chosen cards, named for analytics; nothing when none qualify', async () => {
   const html = await renderer.render('RelatedProducts', { product: current, products: catalog });

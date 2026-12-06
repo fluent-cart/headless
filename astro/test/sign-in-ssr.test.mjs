@@ -6,7 +6,7 @@ import { astroRenderer } from './render.mjs';
 import { installDom } from './dom.mjs';
 
 const renderer = await astroRenderer();
-after(() => renderer.close());
+after(() => renderer?.close());
 
 const { document } = installDom();
 await import('../src/elements/sign-in.js');

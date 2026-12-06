@@ -6,7 +6,7 @@ import { image, product, usd, variant } from './fixtures.mjs';
 
 let renderer;
 before(async () => (renderer = await astroRenderer()));
-after(() => renderer.close());
+after(() => renderer?.close());
 const render = (...args) => renderer.render(...args);
 const count = (html, needle) => html.split(needle).length - 1;
 const plan = (id, interval, amount, extra = {}) => variant(id, { title: interval, price: usd(amount), payment_type: 'subscription', subscription: { interval, times: 0, trial_days: 0, signup_fee: null, signup_fee_label: '' }, ...extra });

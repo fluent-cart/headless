@@ -18,7 +18,7 @@ before(async () => {
     markup[layout] = (await renderer.render('CheckoutForm', { layout })).replace(/<script[\s\S]*?<\/script>/g, '');
   }
 });
-after(() => renderer.close());
+after(() => renderer?.close());
 
 const US = [{ value: 'US', label: 'United States' }, { value: 'DE', label: 'Germany' }];
 const f = (key, section, extra = {}) => ({ key, type: 'text', label: key, required: false, section, value: null, condition: null, submit_to: 'customer', config: {}, autocomplete: null, ...extra });

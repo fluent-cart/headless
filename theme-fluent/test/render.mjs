@@ -2,6 +2,9 @@
 import { createServer } from 'vite';
 import { getViteConfig } from 'astro/config';
 import { fileURLToPath } from 'node:url';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -21,7 +24,16 @@ export async function astroRenderer() {
       load: (id) => (id === '\0test-config' ? "export default { storeUrl: 'https://shop.example.com', storeKey: 'k', fetch: (...args) => (globalThis.fctTestFetch ? globalThis.fctTestFetch(...args) : Promise.reject(new Error('offline'))) };" : undefined),
     }],
   }, { logLevel: 'silent' })({ mode: 'test', command: 'serve' });
-  const server = await createServer({ ...config, configFile: false });
+  // Its own cache folder: test files run in parallel processes, and on a cold cache their servers raced to
+  // write node_modules/.vite/deps (ENOTEMPTY on rename, failing tests in a fresh clone)
+  const cacheDir = mkdtempSync(join(tmpdir(), 'fct-test-vite-'));
+  let server;
+  try {
+    server = await createServer({ ...config, configFile: false, cacheDir });
+  } catch (error) {
+    rmSync(cacheDir, { recursive: true, force: true });
+    throw error;
+  }
   const { experimental_AstroContainer } = await server.ssrLoadModule('astro/container');
   const container = await experimental_AstroContainer.create();
 
@@ -33,6 +45,10 @@ export async function astroRenderer() {
     },
     /** A module of src/, e.g. 'lib/collections.ts' */
     load: (path) => server.ssrLoadModule(`${root}src/${path}`),
-    close: () => server.close(),
+    cacheDir,
+    close: async () => {
+      await server.close();
+      rmSync(cacheDir, { recursive: true, force: true });
+    },
   };
 }

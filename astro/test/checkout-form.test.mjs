@@ -18,7 +18,7 @@ before(async () => {
   globalThis.fctTestFetch = async () => new Response(JSON.stringify(answer), { status: 200, headers: { 'Content-Type': 'application/json' } });
   renderer = await astroRenderer();
 });
-after(() => renderer.close());
+after(() => renderer?.close());
 
 test('with Stripe first, the form preconnects to Stripe and tells the element to fetch Stripe.js', async () => {
   answer = store([gateway('stripe', { client: { publishable_key: 'pk_test' } }), gateway('paypal')]);

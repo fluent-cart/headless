@@ -14,7 +14,7 @@ before(async () => {
   }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   renderer = await astroRenderer();
 });
-after(() => renderer.close());
+after(() => renderer?.close());
 
 test('with PayPal first, no Stripe link and no preload attribute', async () => {
   const html = await renderer.render('CheckoutForm', {});

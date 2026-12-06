@@ -17,7 +17,7 @@ before(async () => {
   markup = await renderer.render('SearchBox', {});
   markupCollapsible = await renderer.render('SearchBox', { collapsible: true });
 });
-after(() => renderer.close());
+after(() => renderer?.close());
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const strip = (html) => html.replace(/<script[\s\S]*?<\/script>/g, '');

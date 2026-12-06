@@ -10,7 +10,7 @@ before(async () => {
   renderer = await astroRenderer();
   lib = await renderer.load('lib/collections.ts');
 });
-after(() => renderer.close());
+after(() => renderer?.close());
 const render = (...args) => renderer.render(...args);
 const count = (html, needle) => html.split(needle).length - 1;
 

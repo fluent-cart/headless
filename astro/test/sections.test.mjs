@@ -6,7 +6,7 @@ import { image } from './fixtures.mjs';
 
 let renderer;
 before(async () => (renderer = await astroRenderer()));
-after(() => renderer.close());
+after(() => renderer?.close());
 const render = (...args) => renderer.render(...args);
 const count = (html, needle) => html.split(needle).length - 1;
 

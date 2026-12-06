@@ -7,7 +7,7 @@ import { plainText, productJsonLd } from '../src/seo.js';
 
 let renderer;
 before(async () => (renderer = await astroRenderer()));
-after(() => renderer.close());
+after(() => renderer?.close());
 
 const URL_ = 'https://shop.example/products/kettle';
 /** Every JSON-LD block of the rendered HTML, parsed */
