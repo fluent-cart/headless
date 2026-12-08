@@ -1,0 +1,24 @@
+---
+/** A journal post as a card: picture (3:2), topic, title, excerpt, date; the whole card is one link. */
+import { imageSize } from '../../image-size.mjs';
+import { overlayDir, overlayPublicDir } from '../../theme-overlay.mjs';
+import { theme } from '../config';
+import { postDate } from '../lib/content';
+
+interface Props { post: any; feature?: boolean; headingLevel?: 2 | 3; loading?: 'lazy' | 'eager' }
+const { post, feature = false, headingLevel = 2, loading = 'lazy' } = Astro.props;
+const Heading = `h${headingLevel}`;
+const publicDir = overlayPublicDir(overlayDir());
+const size = publicDir && post.data.image.startsWith('/') ? imageSize(publicDir + decodeURI(post.data.image)) : null;
+---
+<article class:list={['tf-journal-card', { 'is-feature': feature }]}>
+  <a href={`/journal/${post.id}/`}>
+    <div class="tf-journal-card-media"><img src={post.data.image} alt="" width={size?.width} height={size?.height} loading={loading} decoding="async" fetchpriority={feature ? 'high' : undefined} /></div>
+    <div class="tf-journal-card-text">
+      {post.data.topic && <p class="tf-journal-topic">{post.data.topic}</p>}
+      <Heading class="tf-journal-title">{post.data.title}</Heading>
+      <p class="tf-journal-excerpt">{post.data.description}</p>
+      <time datetime={post.data.date.toISOString().slice(0, 10)}>{postDate(post.data.date, theme.journal.dateLocale)}</time>
+    </div>
+  </a>
+</article>

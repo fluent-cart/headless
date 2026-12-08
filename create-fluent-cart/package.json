@@ -1,7 +1,7 @@
 {
   "name": "create-fluent-cart",
-  "version": "0.1.0",
-  "description": "npm create fluent-cart: a new Astro store for FluentCart from the official starter.",
+  "version": "0.2.0",
+  "description": "Create a FluentCart headless store on Astro or Next.js: npm create fluent-cart my-store",
   "license": "MIT",
   "author": "FluentCart Inc",
   "homepage": "https://github.com/fluent-cart/headless/tree/main/create-fluent-cart#readme",
@@ -11,12 +11,22 @@
     "directory": "create-fluent-cart"
   },
   "bugs": "https://github.com/fluent-cart/headless/issues",
-  "keywords": ["fluentcart", "astro", "headless", "ecommerce", "create", "starter"],
+  "keywords": [
+    "fluentcart",
+    "astro",
+    "headless",
+    "ecommerce",
+    "create",
+    "starter"
+  ],
   "type": "module",
   "bin": {
     "create-fluent-cart": "bin/create-fluent-cart.mjs"
   },
-  "files": ["bin", "lib"],
+  "files": [
+    "bin",
+    "lib"
+  ],
   "engines": {
     "node": ">=18.19"
   },

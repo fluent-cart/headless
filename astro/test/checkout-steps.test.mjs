@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { installDom } from './dom.mjs';
 
 const { document } = installDom();
-const { initSteps } = await import('../src/elements/checkout-steps.js');
+const { initSteps } = await import('../../elements/src/elements/checkout-steps.js');
 
 function checkout(invalidKeys = []) {
   document.body.innerHTML = `<fct-checkout layout="steps">

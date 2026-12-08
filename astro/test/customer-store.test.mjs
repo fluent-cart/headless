@@ -1,9 +1,9 @@
 // `npm test -w astro`; the SDK must be built first (`npm run build -w storefront`)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getClient } from '../src/client.js';
-import { $cart } from '../src/stores/cart.js';
-import { $customer, loadCustomer, signIn, signOut } from '../src/stores/customer.js';
+import { getClient } from '../../elements/src/client.js';
+import { $cart } from '../../elements/src/stores/cart.js';
+import { $customer, loadCustomer, signIn, signOut } from '../../elements/src/stores/customer.js';
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const customer = { email: 'ann@example.test', first_name: 'Ann', last_name: '' };

@@ -37,7 +37,7 @@ const rating = product.rating || { average: 0, count: 0 };
 )}
 
 <script>
-  import { getClient } from '../client.js';
+  import { getClient } from '@fluent-cart/elements/client';
   import { stars } from './format.js';
 
   const el = (tag: string, attrs: Record<string, string>, ...children: (Node | string | null)[]) => {

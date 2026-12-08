@@ -6,21 +6,30 @@ import { astroRenderer } from './render.mjs';
 import { image, product, usd } from './fixtures.mjs';
 
 const { document } = installDom();
-await import('../src/elements/search.js');
+await import('../../elements/src/elements/search.js');
 
 let renderer;
 let markup;
 let markupCollapsible;
+let markupDialog;
 before(async () => {
   renderer = await astroRenderer();
   // The element runs on the markup SearchBox.astro builds
   markup = await renderer.render('SearchBox', {});
   markupCollapsible = await renderer.render('SearchBox', { collapsible: true });
+  markupDialog = await renderer.render('SearchBox', {
+    dialog: true,
+    popular: ['linen', 'mug'],
+    links: [{ label: 'Kitchen', href: '/collections/kitchen' }],
+    featured: [mug],
+    suggestions: [{ label: 'Mugs and cups', href: '/collections/mugs', group: 'Collections' }, { label: 'A mug a day', href: '/journal/a-mug-a-day/', group: 'Journal' }, { label: 'Linen', href: '/collections/linen', group: 'Collections' }],
+  });
 });
 after(() => renderer?.close());
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const strip = (html) => html.replace(/<script[\s\S]*?<\/script>/g, '');
+// The page scripts go; the JSON data (suggestions) stays
+const strip = (html) => html.replace(/<script(?! type="application\/json")[\s\S]*?<\/script>/g, '');
 
 /** Answers GET products?search=… from a table; records each call with its signal */
 let calls;
@@ -209,4 +218,99 @@ test('the header search: the icon opens the panel and focuses the field; Escape 
   element.querySelector('[data-part="close"]').click();
   assert.equal(panel.hidden, true);
   assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+});
+
+test('dialog: without JavaScript the icon links to the search page; the panel holds popular searches, links, sized featured products and the suggestions', async () => {
+  assert.match(markupDialog, /<a href="\/search" class="fct-search-toggle" data-part="toggle" aria-haspopup="dialog" aria-label="Search">/);
+  assert.match(markupDialog, /<dialog data-part="dialog" aria-label="Search">/);
+  assert.match(markupDialog, /<a href="\/search\?q=linen" data-part="chip" data-query="linen">linen<\/a>/);
+  assert.match(markupDialog, /<a href="\/collections\/kitchen">Kitchen<\/a>/);
+  assert.match(markupDialog, /<img src="[^"]+" alt="" width="64" height="64" loading="lazy"/);
+  assert.match(markupDialog, /<script type="application\/json" data-part="suggestions">/);
+});
+
+test('dialog: the icon opens it and focuses the field; results are grouped, the match marked, then "See all results"; Escape clears, then closes and returns focus', async () => {
+  globalThis.localStorage?.clear?.();
+  const { element, input, list } = await mount(markupDialog);
+  const toggle = element.querySelector('[data-part="toggle"]');
+  const dialog = element.querySelector('dialog');
+  const start = element.querySelector('[data-part="start"]');
+  let focused = null;
+  input.focus = () => (focused = 'input');
+  toggle.focus = () => (focused = 'toggle');
+
+  toggle.click();
+  assert.equal(dialog.hasAttribute('open'), true);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(focused, 'input');
+  assert.equal(start.hidden, false, 'Before typing: popular searches and links.');
+
+  type(input, 'mug');
+  assert.equal(element.querySelector('[data-part="clear"]').hidden, false, 'Text in the field: the clear button.');
+  await wait(300);
+  await settle();
+  const groups = [...list.querySelectorAll('[role="group"]')].map((group) => group.getAttribute('aria-label'));
+  assert.deepEqual(groups, ['Products', 'Collections', 'Journal']);
+  const options = [...list.querySelectorAll('[role="option"]')];
+  assert.equal(options.length, 5, '2 products, 2 suggestions, See all.');
+  assert.equal(options[0].querySelector('mark').textContent, 'mug');
+  assert.equal(options[0].querySelector('[data-part="title"]').textContent, 'Blue mug');
+  assert.equal(options[2].getAttribute('data-href'), '/collections/mugs');
+  assert.equal(options[4].getAttribute('data-part'), 'all');
+  // Price and old price share one cell, so every row's price ends on the same edge
+  assert.equal(options[0].lastElementChild.getAttribute('data-part'), 'prices');
+  assert.equal(options[1].lastElementChild.getAttribute('data-part'), 'prices');
+  assert.equal(start.hidden, true);
+  assert.equal(element.querySelector('[data-part="status"]').textContent, '4 results found.');
+
+  key(input, 'ArrowDown');
+  assert.equal(input.getAttribute('aria-activedescendant'), options[0].id);
+
+  const first = key(input, 'Escape');
+  assert.equal(first.defaultPrevented, true, 'The first Escape clears and keeps the dialog open.');
+  assert.equal(input.value, '');
+  assert.equal(list.hidden, true);
+  assert.equal(start.hidden, false);
+
+  element.querySelector('[data-part="close"]').click();
+  assert.equal(dialog.hasAttribute('open'), false);
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(focused, 'toggle');
+});
+
+test('dialog: a popular search runs at once; opening an option remembers the query; nothing found shows the popular searches again', async () => {
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), clear: () => store.clear() };
+  const { element, input, list } = await mount(markupDialog);
+  element.querySelector('[data-part="toggle"]').click();
+  element.querySelector('[data-part="chip"][data-query="linen"]').click();
+  assert.equal(input.value, 'linen');
+  await settle();
+  assert.deepEqual(calls.map((call) => call.query), ['linen'], 'No wait after a chip.');
+  assert.equal(element.querySelector('[data-part="status"]').textContent, '1 result found.', 'The Linen collection.');
+
+  type(input, 'mug');
+  await wait(300);
+  await settle();
+  key(input, 'ArrowDown');
+  key(input, 'Enter');
+  assert.equal(element.went, '/products/blue-mug');
+  assert.deepEqual(JSON.parse(store.get('fct-search-recent')), ['mug']);
+
+  type(input, 'zzz');
+  await wait(300);
+  await settle();
+  assert.equal(list.hidden, true);
+  assert.equal(element.querySelector('[data-part="start"]').hidden, false);
+  assert.equal(element.querySelector('[data-part="status"]').textContent, 'No products match “zzz”.');
+
+  element.querySelector('[data-part="close"]').click();
+  element.querySelector('[data-part="toggle"]').click();
+  const recent = element.querySelector('[data-part="recent"]');
+  assert.equal(recent.hidden, false);
+  assert.equal(recent.querySelector('[data-part="chip"]').textContent, 'mug');
+  element.querySelector('[data-part="clear-recent"]').click();
+  assert.equal(recent.hidden, true);
+  assert.equal(store.has('fct-search-recent'), false);
+  delete globalThis.localStorage;
 });

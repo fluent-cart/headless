@@ -1,0 +1,36 @@
+---
+/**
+ * The journal's index at /journal/: the newest post as a feature, then the others in a grid.
+ * Built only when the brand overlay has posts (<FCT_THEME_DIR>/content/journal/*.md).
+ * theme.journal: { title, intro }.
+ */
+import { getCollection } from 'astro:content';
+import Theme from '../../layouts/Theme.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import { theme } from '../../config';
+import { contentFolder } from '../../lib/content';
+
+export async function getStaticPaths() {
+  // @ts-ignore: the collection exists only with overlay content
+  const posts: any[] = (contentFolder('journal') ? await getCollection('journal') : []).sort((a: any, b: any) => b.data.date.getTime() - a.data.date.getTime());
+  return posts.length ? [{ params: { index: undefined }, props: { posts } }] : [];
+}
+
+const { posts } = Astro.props;
+const [newest, ...rest] = posts;
+const { title, intro } = theme.journal;
+---
+<Theme title={title} description={intro ?? `${title}: stories and guides.`}>
+  <section class="tf-article tf-journal">
+    <header class="tf-article-head">
+      <h1>{title}</h1>
+      {intro && <p class="tf-article-lede">{intro}</p>}
+    </header>
+    <JournalCard post={newest} feature loading="eager" />
+    {rest.length > 0 && (
+      <ul class="tf-journal-grid">
+        {rest.map((post) => <li><JournalCard post={post} /></li>)}
+      </ul>
+    )}
+  </section>
+</Theme>

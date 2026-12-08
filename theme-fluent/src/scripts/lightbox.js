@@ -1,4 +1,5 @@
 import { galleryImages } from './gallery.js';
+import { renderBuyBar } from './lightbox-buy.js';
 
 /**
  * A full-screen lightbox over the product gallery: a modal dialog (focus kept
@@ -8,7 +9,7 @@ import { galleryImages } from './gallery.js';
  * once, and each opening sets the pictures it shows.
  */
 let box = null;
-const state = { images: [], index: 0, opener: null, startX: null };
+const state = { images: [], index: 0, opener: null, startX: null, stopBuy: () => {} };
 
 function show(next) {
   const { images } = state;
@@ -34,7 +35,8 @@ function create() {
     <button type="button" class="tf-lightbox-close" data-part="close" aria-label="Close">×</button>
     <button type="button" class="tf-lightbox-nav" data-part="prev" aria-label="Previous image">‹</button>
     <figure class="tf-lightbox-stage" data-part="stage"><img alt="" data-part="image" /></figure>
-    <button type="button" class="tf-lightbox-nav" data-part="next" aria-label="Next image">›</button>`;
+    <button type="button" class="tf-lightbox-nav" data-part="next" aria-label="Next image">›</button>
+    <div class="tf-lightbox-buy" data-part="buy" hidden></div>`;
   const stage = box.querySelector('[data-part="stage"]');
   const image = box.querySelector('[data-part="image"]');
   box.querySelector('[data-part="prev"]').addEventListener('click', () => show(state.index - 1));
@@ -59,7 +61,12 @@ function create() {
     }
     state.startX = null;
   });
-  box.addEventListener('close', () => state.opener?.focus?.());
+  box.addEventListener('close', () => {
+    state.stopBuy();
+    state.stopBuy = () => {};
+    box.removeAttribute('data-buy');
+    state.opener?.focus?.();
+  });
   document.body.append(box);
 }
 
@@ -74,6 +81,15 @@ export function openLightbox(root, opener) {
   state.images = images;
   state.opener = opener;
   show(Math.max(0, images.findIndex((image) => image.current)));
+  // The buy bar, from the page's buy box as it is now (theme.product.lightboxBuy)
+  const bar = box.querySelector('[data-part="buy"]');
+  if (root.closest('[data-tf-lightbox-buy]')) {
+    const checkoutUrl = document.querySelector('fct-cart')?.getAttribute('checkout-url') || '/checkout';
+    state.stopBuy = renderBuyBar(bar, document, { close: () => box.close(), checkoutUrl });
+    box.toggleAttribute('data-buy', !bar.hidden);
+  } else {
+    bar.hidden = true;
+  }
   if (typeof box.showModal === 'function') box.showModal();
   else box.setAttribute('open', '');
   box.querySelector('[data-part="close"]').focus();

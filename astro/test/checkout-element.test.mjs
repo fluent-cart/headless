@@ -10,9 +10,9 @@ globalThis.HTMLElement = class {
 // The module defines its part elements too; keep the checkout
 globalThis.customElements = { get: () => undefined, define: (name, element) => name === 'fct-checkout' && (FctCheckout = element) };
 
-const { getClient } = await import('../src/client.js');
-const { $cart } = await import('../src/stores/cart.js');
-await import('../src/elements/checkout.js');
+const { getClient } = await import('../../elements/src/client.js');
+const { $cart } = await import('../../elements/src/stores/cart.js');
+await import('../../elements/src/elements/checkout.js');
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const tick = () => new Promise((resolve) => setTimeout(resolve, 5));

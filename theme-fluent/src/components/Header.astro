@@ -9,18 +9,25 @@ import SearchBox from '@fluent-cart/astro/SearchBox.astro';
 import CurrencySelector from './CurrencySelector.astro';
 import type { CollectionSummary } from '../lib/catalog';
 import { distinctCovers } from '../lib/collections';
+import type { SearchPanel } from '../lib/search';
 
 interface Props {
   storeName: string;
+  /** A logo image with its size (so the header does not move as it loads); without it, the store's name */
+  logo?: { src: string; width: number; height: number; alt?: string } | null;
   collections: CollectionSummary[];
   currencies?: string[];
   baseCurrency?: string;
   columns?: number;
   productsPerColumn?: number;
   links?: number;
+  /** More links after the collections (theme.menu.extraLinks) */
+  extraLinks?: { label: string; href: string }[];
   allCount: number;
+  /** The search panel's content (lib/search.ts) */
+  search?: SearchPanel;
 }
-const { storeName, collections, currencies = [], baseCurrency = 'USD', columns = 4, productsPerColumn = 3, links = 3, allCount } = Astro.props;
+const { storeName, logo, collections, currencies = [], baseCurrency = 'USD', columns = 4, productsPerColumn = 3, links = 3, extraLinks = [], allCount, search } = Astro.props;
 // Columns with a different picture each; the nav links and the drawer list every collection
 const columnsWithCovers = distinctCovers(collections.filter((collection) => collection.products.length > 0), columns);
 const menu = collections.filter((collection) => collection.products.length > 0).slice(0, columns);
@@ -31,7 +38,7 @@ const here = Astro.url.pathname;
     <button type="button" class="tf-menu-button" data-part="menu-button" aria-controls="tf-drawer" aria-expanded="false" aria-label="Menu">
       <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
     </button>
-    <a class="tf-brand" href="/">{storeName}</a>
+    <a class="tf-brand" href="/">{logo ? <img class="tf-brand-logo" src={logo.src} width={logo.width} height={logo.height} alt={logo.alt ?? storeName} /> : storeName}</a>
     <nav class="tf-nav" aria-label="Main">
       <ul>
         <li>
@@ -56,10 +63,13 @@ const here = Astro.url.pathname;
         {menu.slice(0, links).map((collection) => (
           <li><a class="tf-nav-link" href={`/collections/${collection.slug}`} aria-current={here.startsWith(`/collections/${collection.slug}`) ? 'page' : undefined}>{collection.name}</a></li>
         ))}
+        {extraLinks.map((link) => (
+          <li><a class="tf-nav-link" href={link.href} aria-current={link.href !== '/' && here.startsWith(link.href) ? 'page' : undefined}>{link.label}</a></li>
+        ))}
       </ul>
     </nav>
     <div class="tf-actions">
-      <SearchBox collapsible />
+      <SearchBox dialog {...search} />
       <CurrencySelector currencies={currencies} base={baseCurrency} />
       <a class="tf-action-link" href="/account">Account</a>
       <fct-cart-badge><button type="button" class="fct-cart-badge-button" data-part="button" data-fct-cart-open>Cart <span data-part="count" data-count="0">0</span></button></fct-cart-badge>
@@ -79,6 +89,7 @@ const here = Astro.url.pathname;
         ))}
       </ul>
       <ul class="tf-drawer-secondary">
+        {extraLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
         <li><a href="/account">Account</a></li>
         <li><a href="/search">Search</a></li>
       </ul>

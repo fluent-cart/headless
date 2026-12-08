@@ -1,6 +1,6 @@
 {
   "name": "@fluent-cart/storefront",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "No-dependency fetch client for the FluentCart Storefront API.",
   "license": "MIT",
   "author": "FluentCart Inc",

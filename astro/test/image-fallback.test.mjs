@@ -1,7 +1,7 @@
 // A product image that fails to load is marked, so theme.css shows the placeholder
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { markFailed, onImageError } from '../src/image-fallback.js';
+import { markFailed, onImageError } from '../../elements/src/image-fallback.js';
 
 const img = ({ inFrame = true, fallback = false, complete = true, naturalWidth = 0, src = 'x.jpg' } = {}) => ({
   tagName: 'IMG',

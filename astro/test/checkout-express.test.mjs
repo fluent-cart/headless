@@ -9,8 +9,8 @@ const { document } = installDom();
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' });
 const store = new Map();
 globalThis.localStorage = { getItem: (key) => (store.has(key) ? store.get(key) : null), setItem: (key, value) => store.set(key, String(value)), removeItem: (key) => store.delete(key) };
-const { getClient } = await import('../src/client.js');
-await import('../src/elements/checkout.js');
+const { getClient } = await import('../../elements/src/client.js');
+await import('../../elements/src/elements/checkout.js');
 
 const usd = (amount) => ({ amount, currency_code: 'USD' });
 const PARTS = '<fct-checkout-contact></fct-checkout-contact><fct-checkout-address></fct-checkout-address><fct-checkout-shipping></fct-checkout-shipping><fct-checkout-payment></fct-checkout-payment><fct-order-summary></fct-order-summary>';

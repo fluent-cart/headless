@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { termsText } from '../src/elements/terms.js';
+import { termsText } from '../../elements/src/elements/terms.js';
 
 const money = (value) => '$' + value.amount;
 const usd = (amount) => ({ amount, currency_code: 'USD' });

@@ -8,11 +8,17 @@ export type HomeSection =
   | { type: 'hero'; layout?: 'split' | 'full'; interval?: number; slides: { heading: string; text?: string; cta?: { label: string; href: string }; productSlug?: string; image?: string }[] }
   | { type: 'featured-collection'; title: string; collection?: string; limit?: number }
   | { type: 'collection-tiles'; title: string; limit?: number; only?: string[] }
-  | { type: 'image-with-text'; eyebrow?: string; heading: string; text: string; cta?: { label: string; href: string }; productSlug?: string; imageSide?: 'left' | 'right' }
+  | { type: 'image-with-text'; eyebrow?: string; heading: string; text: string; cta?: { label: string; href: string }; productSlug?: string; image?: string; imageSide?: 'left' | 'right' }
   | { type: 'testimonials'; title: string; limit?: number }
   | { type: 'logo-strip'; title?: string; logos: { name: string; src?: string }[] }
   | { type: 'newsletter'; heading: string; text: string; action?: string }
-  | { type: 'countdown'; heading: string; text?: string; endsAt: string; cta?: { label: string; href: string } };
+  | { type: 'countdown'; heading: string; text?: string; endsAt: string; cta?: { label: string; href: string } }
+  /** One large sentence in the display font */
+  | { type: 'statement'; text: string }
+  /** A numbered sequence: 4 columns on desktop, 2 on tablets, 1 on phones */
+  | { type: 'steps'; title: string; steps: { heading: string; text: string }[] }
+  /** Grouped questions and answers; answers are plain text with Markdown links */
+  | { type: 'faq'; title: string; intro?: string; groups: { title: string; items: { q: string; a: string }[] }[] };
 
 export const home: HomeSection[] = [
   {
@@ -36,7 +42,7 @@ export const home: HomeSection[] = [
     imageSide: 'left',
   },
   // Demo content: shown only while endsAt is in the future. Name no discount the store is not running
-  { type: 'countdown', heading: 'The winter edit is here', text: 'New layers for colder days.', endsAt: '2026-12-31T23:59:59Z', cta: { label: 'Shop the edit', href: '/collections/menswear' } },
+  { type: 'countdown', heading: 'The winter edit is here', text: 'New layers for colder days.', endsAt: '2026-12-31T23:59:59Z', cta: { label: 'Shop the edit', href: '/collections/all/' } },
   // Quotes the store's own approved reviews; renders nothing without them
   { type: 'testimonials', title: 'What customers say', limit: 3 },
   { type: 'newsletter', heading: 'Get the first look', text: 'New arrivals, once a month.' },

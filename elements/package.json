@@ -1,0 +1,62 @@
+{
+  "name": "@fluent-cart/elements",
+  "version": "0.1.0",
+  "description": "Framework-free web components for a FluentCart headless store: cart, checkout, receipt, account, search. Use them in Astro, Next.js or any site.",
+  "license": "MIT",
+  "author": "FluentCart Inc",
+  "homepage": "https://github.com/fluent-cart/headless/tree/main/elements#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fluent-cart/headless.git",
+    "directory": "elements"
+  },
+  "bugs": "https://github.com/fluent-cart/headless/issues",
+  "keywords": [
+    "fluentcart",
+    "web-components",
+    "custom-elements",
+    "headless",
+    "ecommerce",
+    "checkout"
+  ],
+  "type": "module",
+  "imports": {
+    "#fluent-cart/config": {
+      "astro": "./src/config-astro.js",
+      "default": "./src/config-env.js"
+    }
+  },
+  "exports": {
+    ".": "./src/elements/index.js",
+    "./checkout": "./src/elements/checkout.js",
+    "./checkout-steps": "./src/elements/checkout-steps.js",
+    "./receipt": "./src/elements/receipt.js",
+    "./sign-in": "./src/elements/sign-in.js",
+    "./customer-menu": "./src/elements/customer-menu.js",
+    "./account": "./src/elements/account.js",
+    "./search": "./src/elements/search.js",
+    "./status": "./src/elements/status.js",
+    "./terms": "./src/elements/terms.js",
+    "./client": "./src/client.js",
+    "./stores/cart": "./src/stores/cart.js",
+    "./stores/customer": "./src/stores/customer.js",
+    "./analytics": "./src/analytics.js",
+    "./analytics-dom": "./src/analytics-dom.js",
+    "./image-fallback": "./src/image-fallback.js",
+    "./theme.css": "./src/theme.css"
+  },
+  "sideEffects": true,
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "@fluent-cart/storefront": "0.2.0",
+    "nanostores": "1.5.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

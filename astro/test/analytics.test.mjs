@@ -17,14 +17,14 @@ globalThis.IntersectionObserver = class {
   unobserve() {}
 };
 
-const { getClient } = await import('../src/client.js');
-const { $cart, $cartOpen } = await import('../src/stores/cart.js');
-const analytics = await import('../src/analytics.js');
-const { startAnalytics } = await import('../src/analytics-dom.js');
-await import('../src/elements/index.js');
-await import('../src/elements/checkout.js');
-const { trackPurchase } = await import('../src/elements/receipt.js');
-await import('../src/elements/sign-in.js');
+const { getClient } = await import('../../elements/src/client.js');
+const { $cart, $cartOpen } = await import('../../elements/src/stores/cart.js');
+const analytics = await import('../../elements/src/analytics.js');
+const { startAnalytics } = await import('../../elements/src/analytics-dom.js');
+await import('../../elements/src/elements/index.js');
+await import('../../elements/src/elements/checkout.js');
+const { trackPurchase } = await import('../../elements/src/elements/receipt.js');
+await import('../../elements/src/elements/sign-in.js');
 
 const usd = (amount) => ({ amount, currency_code: 'USD' });
 const line = (extra = {}) => ({
@@ -77,7 +77,7 @@ test('the off switch: data-fct-analytics="off" or FCT_ANALYTICS = false sends no
 });
 
 test('the analytics code makes no network call', () => {
-  for (const file of ['../src/analytics.js', '../src/analytics-dom.js']) {
+  for (const file of ['../../elements/src/analytics.js', '../../elements/src/analytics-dom.js']) {
     const source = readFileSync(new URL(file, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /\bfetch\(|sendBeacon|XMLHttpRequest|new Image\(/, file);
   }
@@ -254,7 +254,7 @@ test('no payload holds personal data: no "@" in any event of a full run', async 
 });
 
 test('a list marked data-fct-list-pending sends nothing on view; trackListView sends what it shows', async () => {
-  const { trackListView } = await import('../src/analytics-dom.js');
+  const { trackListView } = await import('../../elements/src/analytics-dom.js');
   const item = (id) => JSON.stringify({ item_id: id, item_name: id, price: 1, quantity: 1 });
   document.body.innerHTML = `<div id="pending-root"><ul data-fct-list-id="search_results" data-fct-list-name="Search results" data-fct-list-pending>
     <li><article data-fct-item='${item('A')}'><a href="/a">A</a></article></li>

@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 import { installDom } from './dom.mjs';
 
 installDom();
-const { $customer } = await import('../src/stores/customer.js');
-await import('../src/elements/customer-menu.js');
+const { $customer } = await import('../../elements/src/stores/customer.js');
+await import('../../elements/src/elements/customer-menu.js');
 
 test('the customer menu defines itself without the sign-in form', () => {
   assert.ok(customElements.get('fct-customer-menu'));
@@ -15,13 +15,13 @@ test('the customer menu defines itself without the sign-in form', () => {
 });
 
 test('the customer menu module imports no sign-in or analytics code', () => {
-  const source = readFileSync(new URL('../src/elements/customer-menu.js', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../../elements/src/elements/customer-menu.js', import.meta.url), 'utf8');
   const imports = [...source.matchAll(/from\s+['"]([^'"]+)['"]|import\s+['"]([^'"]+)['"]/g)].map((match) => match[1] || match[2]);
   assert.deepEqual(imports, ['../stores/customer.js']);
 });
 
 test('sign-in.js still defines the customer menu (pages that import only sign-in keep it)', () => {
-  const source = readFileSync(new URL('../src/elements/sign-in.js', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../../elements/src/elements/sign-in.js', import.meta.url), 'utf8');
   assert.match(source, /import ['"]\.\/customer-menu\.js['"]/);
 });
 

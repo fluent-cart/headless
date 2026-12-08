@@ -20,7 +20,7 @@ export async function astroRenderer() {
       // Before the fluentCart() integration's own: the store is never called from a test
       name: 'test-fluent-cart-config',
       enforce: 'pre',
-      resolveId: (id) => (id === 'virtual:fluent-cart/config' ? '\0test-config' : undefined),
+      resolveId: (id) => ((id === 'virtual:fluent-cart/config' || id === '#fluent-cart/config') ? '\0test-config' : undefined),
       load: (id) => (id === '\0test-config' ? "export default { storeUrl: 'https://shop.example.com', storeKey: 'k', fetch: (...args) => (globalThis.fctTestFetch ? globalThis.fctTestFetch(...args) : Promise.reject(new Error('offline'))) };" : undefined),
     }],
   }, { logLevel: 'silent' })({ mode: 'test', command: 'serve' });

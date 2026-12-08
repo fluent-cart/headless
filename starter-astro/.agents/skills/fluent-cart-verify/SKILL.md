@@ -1,8 +1,8 @@
 ---
 name: fluent-cart-verify
-description: Verify a FluentCart Astro store before reporting work as done - build it, run `npx @fluent-cart/astro check`, read and fix its findings, and test the pages in a browser. Use at the end of any change to the store, before a deploy, or when asked whether the store is ready.
+description: Verify a FluentCart Astro store before reporting work as done - build it, run `npx fluent-cart check`, read and fix its findings, and test the pages in a browser. Use at the end of any change to the store, before a deploy, or when asked whether the store is ready.
 ---
-<!-- Written by @fluent-cart/astro 0.1.0 (npx @fluent-cart/astro init). The next init replaces this file. Put your own rules in AGENTS.md outside the FluentCart section, or in a skill folder of your own; or remove this line to keep your edits here. -->
+<!-- Written by fluent-cart 0.2.0 (npx fluent-cart init). The next init replaces this file. Put your own rules in AGENTS.md outside the FluentCart section, or in a skill folder of your own; or remove this line to keep your edits here. -->
 
 # Verify before you say done
 
@@ -10,7 +10,7 @@ description: Verify a FluentCart Astro store before reporting work as done - bui
 
 ```sh
 npx astro build
-npx @fluent-cart/astro check
+npx fluent-cart check
 ```
 
 | Check | Needs | Fails when | Typical fix |
@@ -21,11 +21,11 @@ npx @fluent-cart/astro check
 | `css` | `src/` | Warnings only: a raw colour, `!important`, a global element rule | See `fluent-cart-design` |
 | `cls` (only with `--only cls`) | A running site (`--url`) and Playwright | Layout shift above 0.1 at phone or desktop width; warns above 0.02. Add `--pages` for URL-dependent pages such as `/search?q=shirt` | See `fluent-cart-performance` |
 
-After the build checks, serve the site and run `npx @fluent-cart/astro check --only cls --url http://localhost:4321 --pages "<pages your change touched that read the URL>"`. If you cannot (no Playwright, no browser), say so and report layout shift as not measured.
+After the build checks, serve the site and run `npx fluent-cart check --only cls --url http://localhost:4321 --pages "<pages your change touched that read the URL>"`. If you cannot (no Playwright, no browser), say so and report layout shift as not measured.
 
 Each finding gives the file (and line for CSS) and a fix. `--json` gives the same as data; `--only api,bundle` runs some checks; `--strict` makes warnings fail. Fix all errors. Fix warnings, or say why one stays.
 
-**When the store cannot be reached** (no `.env`, offline, a sandbox), `astro build` cannot load the catalog. Run what you can (`--only css` needs no store). Report each check as passed, failed or not run, with the reason; say if `dist/` is from an older build. Do not report the work as verified. If `node_modules` is missing and you may not install, say so: `npx @fluent-cart/astro` then cannot run offline.
+**When the store cannot be reached** (no `.env`, offline, a sandbox), `astro build` cannot load the catalog. Run what you can (`--only css` needs no store). Report each check as passed, failed or not run, with the reason; say if `dist/` is from an older build. Do not report the work as verified. If `node_modules` is missing and you may not install, say so: `npx fluent-cart` then cannot run offline.
 
 Do not weaken a check, a test or the owner's limits to make your change pass. If your change alters behaviour on purpose, update the test that describes it and say so. If a check looks wrong, say so.
 

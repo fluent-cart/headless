@@ -11,7 +11,7 @@ import FrequentlyBought from '../../components/FrequentlyBought.astro';
 import RecentlyViewed from '../../components/RecentlyViewed.astro';
 import { catalog } from '../../lib/catalog';
 import { swatchVariants, swatchesWorthShowing } from '../../lib/cards';
-import { theme } from '../../config/theme';
+import { theme } from '../../config';
 
 export async function getStaticPaths() {
   const products = await catalog();
@@ -40,7 +40,7 @@ const recentItem = { slug: product.slug, title: product.title, image: product.im
         <li aria-current="page">{product.title}</li>
       </ol>
     </nav>
-    <div class="tf-product-layout" data-tf-recent-item={JSON.stringify(recentItem)}>
+    <div class="tf-product-layout" data-tf-recent-item={JSON.stringify(recentItem)} data-tf-lightbox-buy={theme.product.lightboxBuy ? '' : undefined}>
       <div class="tf-gallery" data-tf-gallery>
         <ProductGallery product={product} sizes="(min-width: 64rem) 44rem, 100vw" variant={theme.product.gallery} />
         {product.images.length > 0 && (
@@ -50,7 +50,7 @@ const recentItem = { slug: product.slug, title: product.title, image: product.im
         )}
       </div>
       <div class="tf-product-info">
-        <ProductInfo product={product} swatches={swatches} variant={theme.product.buyBox} picker={theme.product.picker} priceVariant={theme.product.price} showSavings={theme.product.showSavings} />
+        <ProductInfo product={product} swatches={swatches} variant={theme.product.buyBox} picker={theme.product.picker} priceVariant={theme.product.price} showSavings={theme.product.showSavings} pickerLabel={theme.product.optionLabels[product.slug] ?? theme.product.optionLabel} />
         <TrustBadges items={theme.product.trust} />
         <div class="tf-accordions">
           {theme.product.panels.map((panel) => (

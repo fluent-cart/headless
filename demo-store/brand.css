@@ -1,0 +1,53 @@
+/*
+ * Tidewell: harbour signage. Cool salt-air surfaces that let the warm studio photos glow,
+ * harbour navy for text and actions, and buoy yellow used sparingly as the signal colour.
+ * One type family, Archivo, in two widths: expanded for headings (hull and ferry lettering),
+ * normal for reading. Both are self-hosted; font-display: optional keeps layout shift at zero.
+ */
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo-latin.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: optional;
+}
+@font-face {
+  font-family: 'Archivo Expanded';
+  src: url('/fonts/archivo-expanded-latin.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: optional;
+}
+
+:root {
+  /* Salt, shallows, harbour, mist, buoy */
+  --fct-surface: #f3f4f0;
+  --fct-surface-2: #dce6e5;
+  --fct-text: #16283a;
+  --fct-text-muted: #56636c;
+  --fct-border: #c6d1d1;
+  --fct-divider: #dfe5e3;
+  --fct-accent: #16283a;
+  --fct-accent-contrast: #ffffff;
+  /* A sale is signalled by a navy tag with buoy-yellow text, and a navy price beside the struck-through one */
+  --fct-sale: #16283a;
+  --fct-sale-contrast: #f2c230;
+  --fct-star: #16283a;
+  --fct-radius: 3px;
+  --fct-radius-lg: 4px;
+  --fct-font: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+
+  --tf-font-display: 'Archivo Expanded', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --tf-heading-weight: 600;
+  --tf-heading-tracking: -0.015em;
+  --tf-eyebrow-case: none;
+  --tf-eyebrow-tracking: 0;
+  --tf-button-radius: 3px;
+  --tf-announce-bg: #f2c230;
+  --tf-announce-fg: #16283a;
+
+  /* The product photos are 4:5 studio shots on a sand backdrop */
+  --tf-media-ratio: 4 / 5;
+  --tf-media-fit: cover;
+  --tf-media-blend: normal;
+}

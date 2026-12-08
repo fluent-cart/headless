@@ -6,11 +6,14 @@ import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const CATALOG_DIR = join(ROOT, 'agents', 'skills', 'fluent-cart-build-store');
+// The sibling package in this repo's workspace (the catalog is generated here, not on a user's machine)
+const ELEMENTS = join(ROOT, '..', 'elements');
+// Generated here from the kit's source, shipped with the guide in the fluent-cart package (npx fluent-cart init copies it)
+export const CATALOG_DIR = join(ROOT, '..', 'fluent-cart', 'agents', 'skills', 'fluent-cart-build-store');
 
 const unique = (items) => [...new Set(items)];
 /** Marks a generated file; init replaces a file that carries it. */
-export const GENERATED = 'Generated from the kit source by npx @fluent-cart/astro init. Do not edit: the next init replaces it.';
+export const GENERATED = 'Generated from the kit source by npx fluent-cart init. Do not edit: the next init replaces it.';
 
 /** The props block of a component as [{ name, optional, type, doc }]. */
 function parseProps(source) {
@@ -102,17 +105,18 @@ export function buildCatalog() {
     };
   });
 
-  const elementsDir = join(ROOT, 'src', 'elements');
+  // The elements and the tokens live in @fluent-cart/elements (the kit re-exports its paths)
+  const elementsDir = join(ELEMENTS, 'src', 'elements');
   const elements = [];
   for (const file of readdirSync(elementsDir).filter((name) => name.endsWith('.js')).sort()) {
     const source = readFileSync(join(elementsDir, file), 'utf8');
-    const subpath = file === 'index.js' ? '@fluent-cart/astro/elements' : `@fluent-cart/astro/elements/${basename(file, '.js')}`;
+    const subpath = file === 'index.js' ? '@fluent-cart/elements' : `@fluent-cart/elements/${basename(file, '.js')}`;
     // customElements.define('fct-x', …), or a { 'fct-x': Class } table defined in a loop
     const tags = unique([...source.matchAll(/customElements\.define\(\s*'(fct-[\w-]+)'|^\s*'(fct-[\w-]+)':\s*Fct\w+,?$/gm)].map((match) => match[1] || match[2]));
     if (!tags.length) continue;
     elements.push({
       import: pkg.exports['./' + subpath.replace('@fluent-cart/astro/', '')] || file === 'index.js' ? subpath : null,
-      file: `src/elements/${file}`,
+      file: `elements/src/elements/${file}`,
       tags,
       // Attributes the elements read; aria-*, for, value and data-focus are read from inner nodes
       attributes: unique([...source.matchAll(/getAttribute\('([\w-]+)'\)/g)].map((match) => match[1]))
@@ -121,7 +125,7 @@ export function buildCatalog() {
     });
   }
 
-  const css = readFileSync(join(ROOT, 'src', 'theme.css'), 'utf8');
+  const css = readFileSync(join(ELEMENTS, 'src', 'theme.css'), 'utf8');
   const tokens = unique([...css.matchAll(/(--fct-[\w-]+)\s*:/g)].map((match) => match[1])).sort();
   return { $comment: GENERATED, version: pkg.version, components, elements, tokens };
 }

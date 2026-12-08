@@ -1,0 +1,79 @@
+---
+/**
+ * A journal post: <FCT_THEME_DIR>/content/journal/<slug>.md at /journal/<slug>/.
+ * Frontmatter: title, description (the standfirst), date, image, topic, products (a row of cards).
+ * The picture at page width, then a reading column; images in the text break out wider. BlogPosting JSON-LD.
+ */
+import { getCollection } from 'astro:content';
+import { sizeImages, imageSize } from '../../../image-size.mjs';
+import { overlayDir, overlayPublicDir } from '../../../theme-overlay.mjs';
+import Theme from '../../layouts/Theme.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import { catalog } from '../../lib/catalog';
+import { theme } from '../../config';
+import { contentFolder, postDate, readingMinutes } from '../../lib/content';
+
+export async function getStaticPaths() {
+  // @ts-ignore: the collection exists only with overlay content
+  const posts: any[] = (contentFolder('journal') ? await getCollection('journal') : []).sort((a: any, b: any) => b.data.date.getTime() - a.data.date.getTime());
+  const products = await catalog();
+  return posts.map((post) => {
+    const missing = post.data.products.filter((slug: string) => !products.some((product) => product.slug === slug));
+    if (missing.length) {
+      console.warn(`content/journal/${post.id}.md: no published product ${missing.join(', ')}; left out of the row.`);
+    }
+    const row = post.data.products.map((slug: string) => products.find((product) => product.slug === slug)).filter(Boolean);
+    const more = posts.filter((other) => other.id !== post.id).slice(0, 2);
+    return { params: { slug: post.id }, props: { post, row, more } };
+  });
+}
+
+const { post, row, more } = Astro.props;
+const publicDir = overlayPublicDir(overlayDir());
+const html = sizeImages(post.rendered?.html, publicDir);
+const size = publicDir && post.data.image.startsWith('/') ? imageSize(publicDir + decodeURI(post.data.image)) : null;
+const iso = post.data.date.toISOString().slice(0, 10);
+const site = Astro.site ?? Astro.url;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  image: new URL(post.data.image, site).href,
+  datePublished: iso,
+  mainEntityOfPage: new URL(Astro.url.pathname, site).href,
+};
+---
+<Theme title={post.data.title} description={post.data.description} image={post.data.image}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+  <article class="tf-post">
+    <figure class="tf-post-hero"><img src={post.data.image} alt="" width={size?.width} height={size?.height} loading="eager" fetchpriority="high" decoding="async" /></figure>
+    <header class="tf-post-head">
+      <p class="tf-post-meta">
+        {post.data.topic && <span>{post.data.topic}</span>}
+        <time datetime={iso}>{postDate(post.data.date, theme.journal.dateLocale)}</time>
+        <span>{readingMinutes(html)} min read</span>
+      </p>
+      <h1>{post.data.title}</h1>
+      <p class="tf-post-standfirst">{post.data.description}</p>
+    </header>
+    <div class="tf-prose tf-post-body" set:html={html} />
+  </article>
+  {row.length > 0 && (
+    <section class="tf-section tf-post-products" aria-labelledby="tf-post-products">
+      <h2 id="tf-post-products">In this story</h2>
+      <ul class="tf-grid">
+        {row.map((product: any) => <li><ProductCard product={product} /></li>)}
+      </ul>
+    </section>
+  )}
+  {more.length > 0 && (
+    <section class="tf-section tf-post-more" aria-labelledby="tf-post-more">
+      <div class="tf-section-head"><h2 id="tf-post-more">More from the journal</h2><a href="/journal/">All stories</a></div>
+      <ul class="tf-journal-grid">
+        {more.map((other: any) => <li><JournalCard post={other} headingLevel={3} /></li>)}
+      </ul>
+    </section>
+  )}
+</Theme>

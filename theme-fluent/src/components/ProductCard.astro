@@ -9,7 +9,7 @@ import Image from '@fluent-cart/astro/Image.astro';
 import Price from '@fluent-cart/astro/Price.astro';
 import { defaultVariant, productItem } from '@fluent-cart/astro/analytics';
 import type { Product } from '@fluent-cart/storefront';
-import { badge, quickAction, swatchVariants, swatchesWorthShowing } from '../lib/cards';
+import { badge, quickAction, swatchLabel, swatchVariants, swatchesWorthShowing } from '../lib/cards';
 
 interface Props { product: Product; headingLevel?: 2 | 3; loading?: 'lazy' | 'eager'; position?: number; now?: number }
 const { product, headingLevel = 3, loading = 'lazy', position = 0, now = Date.now() } = Astro.props;
@@ -69,7 +69,7 @@ const LABELS = { 'sold-out': 'Sold out', sale: 'Sale', new: 'New' };
     {shownSwatches.length > 1 && (
       <div class="tf-swatches" role="group" aria-label={`Options of ${product.title}`}>
         {shownSwatches.map((variant, index) => (
-          <button type="button" class="tf-swatch" aria-label={variant.title} aria-pressed={index === 0 ? 'true' : 'false'} data-variant-id={variant.id} data-src={variant.image!.url} data-srcset={srcsetOf(variant.image)}>
+          <button type="button" class="tf-swatch" aria-label={swatchLabel(product, variant, pictured)} aria-pressed={index === 0 ? 'true' : 'false'} data-variant-id={variant.id} data-src={variant.image!.url} data-srcset={srcsetOf(variant.image)}>
             <img src={(variant.image!.sizes[0] ?? variant.image!).url} alt="" width="28" height="28" loading="lazy" />
           </button>
         ))}

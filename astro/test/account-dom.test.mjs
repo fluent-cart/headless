@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { installDom, json, routeFetch, settle } from './dom.mjs';
 
 const { document } = installDom();
-const { getClient } = await import('../src/client.js');
-await import('../src/elements/receipt.js');
-await import('../src/elements/sign-in.js');
+const { getClient } = await import('../../elements/src/client.js');
+await import('../../elements/src/elements/receipt.js');
+await import('../../elements/src/elements/sign-in.js');
 
 const usd = (amount) => ({ amount, currency_code: 'USD' });
 const order = (extra = {}) => ({
@@ -68,7 +68,7 @@ test('a wrong sign-in code shows its error under the code, marked as an error', 
 });
 
 test('an account list with one page shows no pager and no stray text', async () => {
-  await import('../src/elements/account.js');
+  await import('../../elements/src/elements/account.js');
   const client = getClient();
   client.tokenStore.set('customer_token', 'demo');
   client.tokenStore.set('customer_token_expires', '2099-01-01T00:00:00Z');
@@ -151,7 +151,7 @@ const accountOrder = (extra = {}) => ({
 const sub = (extra = {}) => ({ uuid: 'o1', title: 'Beans', status: 'active', interval: 'monthly', recurring_amount: usd('9.00'), next_billing_date: null, bill_times: 0, bill_count: 1, payment_method: 'offline_payment', payment_method_title: 'Cash', card: null, can_cancel: true, can_update_payment_method: false, canceled_at: null, transactions: [], ...extra });
 
 test('fileSize: bytes in B, KB, MB with one decimal; a formatted size passes through', async () => {
-  const { fileSize } = await import('../src/elements/account.js');
+  const { fileSize } = await import('../../elements/src/elements/account.js');
   assert.deepEqual([fileSize(51, 'en'), fileSize('51', 'en'), fileSize(1536, 'en'), fileSize(1288490, 'en'), fileSize('51 Bytes', 'en'), fileSize('', 'en')], ['51 B', '51 B', '1.5 KB', '1.2 MB', '51 Bytes', '']);
   assert.equal(fileSize(1536, 'de'), '1,5 KB', 'In the page locale.');
 });
@@ -284,7 +284,7 @@ test('the dashboard greets the customer and shows counts, recent orders and acti
 });
 
 test('transactionInfo: payment lines in words, raw values as the fallback', async () => {
-  const { transactionInfo } = await import('../src/elements/status.js');
+  const { transactionInfo } = await import('../../elements/src/elements/status.js');
   assert.deepEqual(
     [transactionInfo('charge', 'succeeded'), transactionInfo('refund', 'refunded'), transactionInfo('charge', 'pending'), transactionInfo('mystery', 'odd_state')],
     [{ type: 'Payment', status: 'Succeeded' }, { type: 'Refund', status: 'Completed' }, { type: 'Payment', status: 'Pending' }, { type: 'mystery', status: 'odd_state' }],
@@ -336,7 +336,7 @@ test('a receipt without subscriptions or downloads shows no stray "null" text', 
 });
 
 test('thumb: the picture with srcset at thumbnail size, or a first-letter tile', async () => {
-  const { thumb } = await import('../src/elements/account.js');
+  const { thumb } = await import('../../elements/src/elements/account.js');
   const image = { id: 1, url: 'https://x.test/full.jpg', alt: 'Hoodie', width: 1200, height: 1200, sizes: [{ name: 'thumbnail', url: 'https://x.test/150.jpg', width: 150, height: 150 }, { name: 'medium', url: 'https://x.test/300.jpg', width: 300, height: 300 }] };
   const img = thumb(image, 'Hoodie', 64);
   assert.equal(img.tagName, 'IMG');
@@ -349,7 +349,7 @@ test('thumb: the picture with srcset at thumbnail size, or a first-letter tile',
 });
 
 test('timeline: only steps the order data supports', async () => {
-  const { timeline } = await import('../src/elements/account.js');
+  const { timeline } = await import('../../elements/src/elements/account.js');
   const steps = (order) => timeline({ created_at: null, payment_title: 'Card', ...order }).map(([text, done]) => `${text}${done ? '' : '?'}`);
   assert.deepEqual(steps({ status: 'completed', payment_status: 'paid', fulfillment_type: 'digital' }), ['Placed', 'Paid', 'Delivered'], 'Paid digital: access granted.');
   assert.deepEqual(steps({ status: 'on-hold', payment_status: 'pending', fulfillment_type: 'digital' }), ['Placed', 'Awaiting payment?'], 'Unpaid digital: no third step, never "Fulfilled · Not yet".');
@@ -362,7 +362,7 @@ test('timeline: only steps the order data supports', async () => {
 
 test('Buy again puts the available items in the cart, names the ones it skipped, and opens the cart', async () => {
   globalThis.location = { ...globalThis.location, search: '?uuid=o1' };
-  const { $cartOpen } = await import('../src/stores/cart.js');
+  const { $cartOpen } = await import('../../elements/src/stores/cart.js');
   $cartOpen.set(false);
   // A visitor with a cart already: each add goes straight to cart/items
   getClient().tokenStore.set('cart_token', 't');
@@ -428,7 +428,7 @@ test('a license card: picture tile, status pill, the key in a read-only field, a
 });
 
 test('addressLines: one locality line "City, State Postcode", the country on its own line', async () => {
-  const { addressLines } = await import('../src/elements/account.js');
+  const { addressLines } = await import('../../elements/src/elements/account.js');
   assert.deepEqual(addressLines({ name: 'Portal Work', address_1: '3 Office Road', address_2: '', city: 'Worktown', state: 'CA', postcode: '90003' }, 'United States'), ['Portal Work', '3 Office Road', 'Worktown, CA 90003', 'United States']);
   assert.deepEqual(addressLines({ name: 'Ann', address_1: '1 Rue', city: 'Lyon', state: '', postcode: '69001' }, 'France'), ['Ann', '1 Rue', 'Lyon, 69001', 'France'], 'No state: no stray comma or space.');
   assert.deepEqual(addressLines({ name: 'Bo', address_1: '2 St', city: '', state: '', postcode: '' }), ['Bo', '2 St'], 'Nothing to show: no empty lines.');

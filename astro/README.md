@@ -69,7 +69,7 @@ const { product } = Astro.props;
 The kit ships a guide for coding agents (Claude Code, Cursor, Codex and others). Agents do not read `node_modules`, so copy it into your project:
 
 ```sh
-npx @fluent-cart/astro init
+npx fluent-cart init
 ```
 
 | It writes | For |
@@ -85,7 +85,7 @@ Then let the agent, or yourself, check the store before calling it done:
 
 ```sh
 npx astro build
-npx @fluent-cart/astro check
+npx fluent-cart check
 ```
 
 | Check | What it checks |
@@ -155,7 +155,7 @@ Astro components render at build time: no JavaScript, and search engines see the
 | `@fluent-cart/astro/Reviews.astro` | Rating summary and the review list, loaded live; nothing for a product with no reviews |
 | `@fluent-cart/astro/StoreHeader.astro` | Logo or store name (from `GET /storefront/store`), links, a search icon (`searchUrl`, default `/search`; `false` for none), customer menu, cart badge |
 | `@fluent-cart/astro/RelatedProducts.astro` | "You may also like": `limit` (4) products from the same collections first, then the rest of the catalog you pass; never the product itself or a sold-out one. Chosen at build time, no API call. `@fluent-cart/astro/related` exports the rule |
-| `@fluent-cart/astro/SearchBox.astro` | Product search: a form to the search page that, with `<fct-search>`, shows live results as the shopper types (image, title, price, "See all results"). The ARIA combobox: arrow keys, Enter, Escape. 250 ms after the last key, from 2 characters; a newer search cancels the older call. `collapsible`: an icon that opens it (a full-width sheet on phones) |
+| `@fluent-cart/astro/SearchBox.astro` | Product search: a form to the search page that, with `<fct-search>`, shows live results as the shopper types (image, title, price, "See all results"). The ARIA combobox: arrow keys, Enter, Escape. 250 ms after the last key, from 2 characters; a newer search cancels the older call. `collapsible`: an icon that opens a small panel (a full-width sheet on phones). `dialog`: an icon that opens a modal search panel (full screen on phones): before typing, recent searches and `popular`, `links` and `featured` products; while typing, products (the match marked, the collection, a sale price) and the `suggestions` whose name matches, grouped. Escape clears, then closes. The script loads on the first hover, focus or click, so it adds nothing to the page's up-front JS; without JavaScript the icon links to the search page |
 | `@fluent-cart/astro/StoreFooter.astro` | Store name, link columns, small print |
 | `@fluent-cart/astro/Hero.astro` | Heading, text, buttons and an image |
 | `@fluent-cart/astro/FeaturedProducts.astro` | A titled row of products with a "View all" link |
@@ -217,6 +217,7 @@ Status: ✓ built, ○ planned (slice in brackets).
 | | `swatches` | Round pictures only (or a letter); the name stays for assistive tech and the tooltip | same | ✓ |
 | | `image-chips` | A larger picture above the name | same | ✓ |
 | | `select` | A native select | same | ✓ |
+| | (options) | A product with options (advanced variations, `product.options`): one group per option (Colour, Size) instead of one list of variants, the default variant's values chosen at build time; a value no in-stock variant has with the other choices is disabled; the option that decides the picture shows pictures with `swatches` / `image-chips`; `select` gives a select per option | same | ✓ |
 | `PlanPicker` (new) | | Subscription plans as cards: price per interval, trial, sign-up fee, instalments; "Save N%" against the monthly price only for a clean set of plans (ongoing plans, one per interval), never across tiers or instalments | `label`, `name` | ✓ |
 | `VariantCompare` (new) | | A table of every option: price (with Save N%), billing, availability | `caption` | ✓ |
 | `TierTable` | | Quantity / tier pricing | | ✗ API gap: the Storefront API exposes no tier or quantity prices |

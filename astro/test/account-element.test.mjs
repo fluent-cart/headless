@@ -43,12 +43,12 @@ class FakeNode {
 globalThis.HTMLElement = FakeNode;
 globalThis.customElements = { get: () => undefined, define: (name, element) => (elements[name] = element) };
 
-const { getClient } = await import('../src/client.js');
-const { $customer } = await import('../src/stores/customer.js');
+const { getClient } = await import('../../elements/src/client.js');
+const { $customer } = await import('../../elements/src/stores/customer.js');
 getClient();
 globalThis.document = { createElement: (tag) => new FakeNode(tag) };
 globalThis.location = { search: '?uuid=sub-1' };
-await import('../src/elements/account.js');
+await import('../../elements/src/elements/account.js');
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const tick = () => new Promise((resolve) => setTimeout(resolve, 5));

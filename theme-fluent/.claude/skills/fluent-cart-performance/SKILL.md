@@ -2,7 +2,7 @@
 name: fluent-cart-performance
 description: Keep a FluentCart Astro store fast, performance first - lean JavaScript per page, lazy loading, images, fonts, and no layout shift (CLS). Use when adding scripts, interactive features, third-party tags, fonts or large images, when `fluent-cart check` warns about a page's JavaScript, or when a page is slow or jumps while loading.
 ---
-<!-- Written by @fluent-cart/astro 0.1.0 (npx @fluent-cart/astro init). The next init replaces this file. Put your own rules in AGENTS.md outside the FluentCart section, or in a skill folder of your own; or remove this line to keep your edits here. -->
+<!-- Written by fluent-cart 0.2.0 (npx fluent-cart init). The next init replaces this file. Put your own rules in AGENTS.md outside the FluentCart section, or in a skill folder of your own; or remove this line to keep your edits here. -->
 
 # Performance
 
@@ -10,7 +10,7 @@ description: Keep a FluentCart Astro store fast, performance first - lean JavaSc
 
 Fast pages sell more, and speed is the reason to run a headless store. Treat every KB of JavaScript as a cost the shopper pays on a mid-range phone.
 
-`npx @fluent-cart/astro check --only bundle` measures each built page's **up-front** JavaScript (gzip) and always prints the heaviest page of each type. Use the numbers to see what your work costs:
+`npx fluent-cart check --only bundle` measures each built page's **up-front** JavaScript (gzip) and always prints the heaviest page of each type. Use the numbers to see what your work costs:
 
 | Page | The kit alone loads about |
 |---|---|
@@ -19,7 +19,7 @@ Fast pages sell more, and speed is the reason to run a headless store. Treat eve
 | Account | 20–21 KB |
 | Other pages | 15–18 KB |
 
-Aim to stay close to those. **Measure before you change anything** (`npx astro build && npx @fluent-cart/astro check --only bundle`), again after, and report both.
+Aim to stay close to those. **Measure before you change anything** (`npx astro build && npx fluent-cart check --only bundle`), again after, and report both.
 
 - **Above 50 KB** on any page, the check warns: something there is clearly heavy. It is an alarm, not a target; a page at 45 KB is not "fine" if 25 KB would do.
 - **The store owner decides.** They can set their own limits, any size, in `package.json`: `"fluentCart": { "budgets": { "product": 40 } }`. A page above one of **those** fails the check. Set them only when the owner asks; never set or raise one yourself to silence a warning.
@@ -68,12 +68,12 @@ Aim to stay close to those. **Measure before you change anything** (`npx astro b
   Then let the module script fill the reserved area. The kit does this for you in `SignIn` (drawn on the server) and the empty checkout.
 - Animate with `transform` and `opacity` only.
 - Fonts: see the `fluent-cart-design` skill (`font-display: swap`, close fallback metrics).
-- **Measure it.** `npx @fluent-cart/astro check --only cls --url <your running site> --pages "/search?q=shirt"` loads one page of each kind (and the pages you name) at a phone and a desktop width in a real browser and reports the CLS and the element that moved. It needs Playwright in the project (`npm install -D @playwright/test && npx playwright install chromium`). Name the pages whose content depends on the URL: the check cannot guess them.
+- **Measure it.** `npx fluent-cart check --only cls --url <your running site> --pages "/search?q=shirt"` loads one page of each kind (and the pages you name) at a phone and a desktop width in a real browser and reports the CLS and the element that moved. It needs Playwright in the project (`npm install -D @playwright/test && npx playwright install chromium`). Name the pages whose content depends on the URL: the check cannot guess them.
 - Respect `prefers-reduced-motion`: no autoplay or large motion when it is set.
 
 ## When a page got heavier
 
-1. Measure before and after, building each time: `npx astro build && npx @fluent-cart/astro check --only bundle --json` before you change anything, then again after, and compare.
+1. Measure before and after, building each time: `npx astro build && npx fluent-cart check --only bundle --json` before you change anything, then again after, and compare.
 2. Find what you added to that page's scripts or its layout's scripts.
 3. Optimize: make it lazy, make it smaller, or load it only on the pages that need it. Import only the kit elements a page uses (`@fluent-cart/astro/elements/customer-menu` for a header menu, not the whole sign-in form).
 4. Report the page, its size and the feature that costs it, and let the owner decide.

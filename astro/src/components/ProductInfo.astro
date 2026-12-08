@@ -19,7 +19,7 @@
 import Price from './Price.astro';
 import VariantPicker from './VariantPicker.astro';
 import { stars, startVariant } from './format.js';
-import { productItem } from '../analytics.js';
+import { productItem } from '@fluent-cart/elements/analytics';
 
 interface Props {
   product: any;
@@ -36,12 +36,14 @@ interface Props {
   headingLevel?: 1 | 2 | 3;
   /** The variant radio group's name, when a page has two pickers of the same product */
   pickerName?: string;
+  /** The variant list's legend ("Colour", "Size"…); default "Option" ("Plan" for plans). Options products name each option themselves */
+  pickerLabel?: string;
   /** The phone's sticky buy bar (default true); off where a page shows several buy boxes */
   stickyBar?: boolean;
   [attribute: string]: unknown;
 }
 
-const { product, selectedId, reviewsHref = '#reviews', locale, swatches = false, variant, picker, priceVariant, showSavings = false, headingLevel = 1, pickerName, stickyBar = true, ...attributes } = Astro.props;
+const { product, selectedId, reviewsHref = '#reviews', locale, swatches = false, variant, picker, priceVariant, showSavings = false, headingLevel = 1, pickerName, pickerLabel, stickyBar = true, ...attributes } = Astro.props;
 const look = variant && variant !== 'stacked' ? variant : undefined;
 const Heading = `h${headingLevel}`;
 const variants: any[] = product.variants;
@@ -82,7 +84,7 @@ const analyticsProduct = JSON.stringify(Object.fromEntries(Object.entries({ item
 
   {product.excerpt && <p data-part="excerpt">{product.excerpt}</p>}
 
-  <VariantPicker product={product} selectedId={selected ? selected.id : null} locale={locale} swatches={swatches} variant={picker} name={pickerName} label={picker === 'plans' ? 'Plan' : undefined} />
+  <VariantPicker product={product} selectedId={selected ? selected.id : null} locale={locale} swatches={swatches} variant={picker} name={pickerName} label={pickerLabel || (picker === 'plans' ? 'Plan' : undefined)} />
 
   {selected ? (
     <>
@@ -119,7 +121,7 @@ const analyticsProduct = JSON.stringify(Object.fromEntries(Object.entries({ item
 </div>
 
 <script>
-  import '../analytics-dom.js';
+  import '@fluent-cart/elements/analytics-dom';
   // The sticky buy bar: shown on phones while the buy row is above the screen and no footer is on it
   document.querySelectorAll<HTMLElement>('.fct-product-info').forEach((info) => {
     const bar = info.querySelector<HTMLElement>('[data-part="sticky-buy"]');

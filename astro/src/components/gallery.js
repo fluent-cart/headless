@@ -74,6 +74,20 @@ export function showImage(gallery, { index = -1, variantId = null }) {
 }
 
 /** Apply a variant change to a gallery element, from its data-variant-targets map */
+/**
+ * Starts loading the picture a variant would show, before it is chosen: its figure's lazy image
+ * becomes eager. The picker calls this on pointer over, focus and touch.
+ */
+export function previewVariant(gallery, variantId) {
+  const targets = JSON.parse(gallery.getAttribute('data-variant-targets') || '{}');
+  const target = targets[variantId];
+  if (!target) {
+    return;
+  }
+  const selector = target.own ? `[data-part="main"][data-variant-id="${variantId}"]` : `[data-part="main"][data-index="${target.index}"]`;
+  gallery.querySelectorAll(`${selector} img[loading="lazy"]`).forEach((img) => img.setAttribute('loading', 'eager'));
+}
+
 export function showVariant(gallery, variantId) {
   const targets = JSON.parse(gallery.getAttribute('data-variant-targets') || '{}');
   const target = targets[variantId];

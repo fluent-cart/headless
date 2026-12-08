@@ -1,7 +1,7 @@
 // Readable status labels and pill tones
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { statusInfo } from '../src/elements/status.js';
+import { statusInfo } from '../../elements/src/elements/status.js';
 
 test('known statuses get a readable label and a tone', () => {
   assert.deepEqual(statusInfo('completed'), { label: 'Completed', tone: 'success' });

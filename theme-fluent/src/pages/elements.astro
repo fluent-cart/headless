@@ -73,7 +73,9 @@ const composition = `<CheckoutForm
   labelStyle="floating"   // grouped | docked | floating | placeholder
   trust={{ returns: "Free returns within 30 days." }}
 />`;
-const demoLinks = [{ href: '/collections/all', label: 'Shop' }, { href: '/collections/menswear', label: 'Menswear' }, { href: '/elements', label: 'Elements' }];
+// The store's own first collection, so the demo never links to one it does not have
+const firstCollection = collectionsOf(all)[0];
+const demoLinks = [{ href: '/collections/all', label: 'Shop' }, ...(firstCollection ? [{ href: `/collections/${firstCollection.slug}`, label: firstCollection.name }] : []), { href: '/elements', label: 'Elements' }];
 const demoColumns = [
   { title: 'Shop', links: [{ href: '/collections/all', label: 'All products' }, { href: '/elements', label: 'Element gallery' }] },
   { title: 'Help', links: [{ href: '/account', label: 'Your account' }, { href: '/account/orders', label: 'Orders' }] },

@@ -19,7 +19,9 @@ export async function astroRenderer() {
     plugins: [{
       // The fluentCart() integration's config. A test may answer with globalThis.fctTestFetch; else the store cannot be reached
       name: 'test-fluent-cart-config',
-      resolveId: (id) => (id === 'virtual:fluent-cart/config' ? '\0test-config' : undefined),
+      // Before Vite's resolver, which would otherwise answer the kit's #fluent-cart/config from package.json
+      enforce: 'pre',
+      resolveId: (id) => ((id === 'virtual:fluent-cart/config' || id === '#fluent-cart/config') ? '\0test-config' : undefined),
       load: (id) => (id === '\0test-config' ? "export default { storeUrl: 'https://shop.example.com', storeKey: 'k', fetch: (...args) => (globalThis.fctTestFetch ? globalThis.fctTestFetch(...args) : Promise.reject(new Error('offline'))) };" : undefined),
     }],
   }, { logLevel: 'silent' })({ mode: 'test', command: 'serve' });

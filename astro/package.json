@@ -1,6 +1,6 @@
 {
   "name": "@fluent-cart/astro",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Astro integration for a FluentCart headless storefront.",
   "license": "MIT",
   "author": "FluentCart Inc",
@@ -80,19 +80,14 @@
     "catalog": "node cli/catalog.mjs"
   },
   "files": [
-    "src",
-    "bin",
-    "cli",
-    "agents"
+    "src"
   ],
-  "bin": {
-    "fluent-cart": "bin/fluent-cart.mjs"
-  },
   "peerDependencies": {
     "astro": ">=5"
   },
   "dependencies": {
-    "@fluent-cart/storefront": "0.1.0",
+    "@fluent-cart/elements": "0.1.0",
+    "@fluent-cart/storefront": "0.2.0",
     "nanostores": "1.5.5"
   },
   "publishConfig": {

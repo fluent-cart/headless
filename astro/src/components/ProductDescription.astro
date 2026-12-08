@@ -15,7 +15,8 @@ interface Props {
 }
 
 const { product, title = 'Description', ...attributes } = Astro.props;
-const html = String(product.description || '');
+// Pictures in a description sit below the fold: load them lazily unless the HTML says otherwise
+const html = String(product.description || '').replace(/<img\b(?![^>]*\bloading=)/gi, '<img loading="lazy" decoding="async"');
 // Empty markup such as <p></p> from the editor counts as empty
 const hasText = html.replace(/<(?!img|video|iframe|table)[^>]*>/gi, '').replace(/&nbsp;/g, ' ').trim() !== '' || /<(img|video|iframe|table)\b/i.test(html);
 const id = `fct-description-${product.id}`;

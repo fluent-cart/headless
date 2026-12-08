@@ -1,6 +1,6 @@
 {
-  "$comment": "Generated from the kit source by npx @fluent-cart/astro init. Do not edit: the next init replaces it.",
-  "version": "0.1.0",
+  "$comment": "Generated from the kit source by npx fluent-cart init. Do not edit: the next init replaces it.",
+  "version": "0.2.0",
   "components": [
     {
       "name": "Account",
@@ -1132,6 +1132,13 @@
           "default": null
         },
         {
+          "name": "pickerLabel",
+          "optional": true,
+          "type": "string",
+          "doc": "The variant list's legend (\"Colour\", \"Size\"…); default \"Option\" (\"Plan\" for plans). Options products name each option themselves",
+          "default": null
+        },
+        {
           "name": "stickyBar",
           "optional": true,
           "type": "boolean",
@@ -1333,21 +1340,89 @@
           "default": "false"
         },
         {
+          "name": "dialog",
+          "optional": true,
+          "type": "boolean",
+          "doc": "A modal search panel opened by an icon (see above)",
+          "default": "false"
+        },
+        {
           "name": "value",
           "optional": true,
           "type": "string",
           "doc": "The current query, e.g. on the search page",
           "default": "''"
+        },
+        {
+          "name": "popular",
+          "optional": true,
+          "type": "string[]",
+          "doc": "dialog: searches offered before typing, and when nothing matches",
+          "default": "[]"
+        },
+        {
+          "name": "links",
+          "optional": true,
+          "type": "Link[]",
+          "doc": "dialog: links shown before typing, e.g. the top collections",
+          "default": "[]"
+        },
+        {
+          "name": "linksTitle",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'Collections'"
+        },
+        {
+          "name": "featured",
+          "optional": true,
+          "type": "Product[]",
+          "doc": "dialog: products shown before typing (up to 4)",
+          "default": "[]"
+        },
+        {
+          "name": "featuredTitle",
+          "optional": true,
+          "type": "string",
+          "doc": "",
+          "default": "'Featured'"
+        },
+        {
+          "name": "suggestions",
+          "optional": true,
+          "type": "(Link & { group: string })[]",
+          "doc": "dialog: pages matched by name as the shopper types, grouped by group (e.g. Collections, Journal)",
+          "default": "[]"
         }
       ],
       "slots": [],
       "parts": [
+        "body",
+        "chip",
+        "chips",
+        "clear",
+        "clear-recent",
         "close",
+        "dialog",
+        "featured",
         "form",
+        "icon",
         "input",
+        "links",
         "panel",
+        "popular",
+        "price",
+        "product",
+        "recent",
         "results",
+        "sheet",
+        "skeleton",
+        "start",
         "status",
+        "suggestions",
+        "thumb",
+        "title",
         "toggle"
       ]
     },
@@ -1382,6 +1457,13 @@
           "type": "string",
           "doc": "",
           "default": "info?.store.name || 'Store'"
+        },
+        {
+          "name": "logo",
+          "optional": true,
+          "type": "{ src: string; width: number; height: number; alt?: string } | null",
+          "doc": "A logo with its size, shown instead of the name (no layout shift; CSS height 28px, --fct-footer-logo-height)",
+          "default": null
         },
         {
           "name": "tagline",
@@ -1427,6 +1509,7 @@
         "column",
         "inner",
         "links",
+        "logo",
         "signup",
         "small-print"
       ]
@@ -1679,6 +1762,7 @@
       "parts": [
         "label",
         "option",
+        "option-group",
         "option-note",
         "option-price",
         "option-savings",
@@ -1686,14 +1770,15 @@
         "option-terms",
         "option-title",
         "options",
-        "select"
+        "select",
+        "variants"
       ]
     }
   ],
   "elements": [
     {
-      "import": "@fluent-cart/astro/elements/account",
-      "file": "src/elements/account.js",
+      "import": null,
+      "file": "elements/src/elements/account.js",
       "tags": [
         "fct-account-dashboard",
         "fct-account-profile",
@@ -1712,8 +1797,8 @@
       "events": []
     },
     {
-      "import": "@fluent-cart/astro/elements/checkout",
-      "file": "src/elements/checkout.js",
+      "import": null,
+      "file": "elements/src/elements/checkout.js",
       "tags": [
         "fct-checkout",
         "fct-order-summary",
@@ -1735,8 +1820,8 @@
       "events": []
     },
     {
-      "import": "@fluent-cart/astro/elements/customer-menu",
-      "file": "src/elements/customer-menu.js",
+      "import": null,
+      "file": "elements/src/elements/customer-menu.js",
       "tags": [
         "fct-customer-menu"
       ],
@@ -1746,8 +1831,8 @@
       "events": []
     },
     {
-      "import": "@fluent-cart/astro/elements",
-      "file": "src/elements/index.js",
+      "import": "@fluent-cart/elements",
+      "file": "elements/src/elements/index.js",
       "tags": [
         "fct-add-to-cart",
         "fct-cart",
@@ -1764,8 +1849,8 @@
       "events": []
     },
     {
-      "import": "@fluent-cart/astro/elements/receipt",
-      "file": "src/elements/receipt.js",
+      "import": null,
+      "file": "elements/src/elements/receipt.js",
       "tags": [
         "fct-receipt"
       ],
@@ -1776,13 +1861,14 @@
       "events": []
     },
     {
-      "import": "@fluent-cart/astro/elements/search",
-      "file": "src/elements/search.js",
+      "import": null,
+      "file": "elements/src/elements/search.js",
       "tags": [
         "fct-search"
       ],
       "attributes": [
         "data-href",
+        "data-query",
         "limit",
         "min-chars",
         "product-url",
@@ -1791,8 +1877,8 @@
       "events": []
     },
     {
-      "import": "@fluent-cart/astro/elements/sign-in",
-      "file": "src/elements/sign-in.js",
+      "import": null,
+      "file": "elements/src/elements/sign-in.js",
       "tags": [
         "fct-sign-in"
       ],

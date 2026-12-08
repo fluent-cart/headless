@@ -1,0 +1,27 @@
+{
+  "name": "starter-next",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A small FluentCart store on Next.js (App Router), built from @fluent-cart/storefront and @fluent-cart/elements.",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@fluent-cart/elements": "0.1.0",
+    "@fluent-cart/storefront": "0.2.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3",
+    "fluent-cart": "0.2.0"
+  },
+  "license": "MIT"
+}

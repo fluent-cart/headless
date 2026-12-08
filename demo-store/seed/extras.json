@@ -1,0 +1,72 @@
+{
+ "weekend-by-the-sea-bundle": {
+  "bundle": [
+   "tide-mug",
+   "salt-turkish-towel",
+   "morning-tide-coffee",
+   "low-tide-candle"
+  ]
+ },
+ "tidewell-kitchen-recipe-book": {
+  "digital": true
+ },
+ "coastal-light-presets": {
+  "digital": true
+ },
+ "_reviews": [
+  {
+   "slug": "harbour-linen-shirt",
+   "rating": 5,
+   "title": "Softer every wash",
+   "review": "Arrived already soft and gets better each time. The sea glass colour is lovely in real light."
+  },
+  {
+   "slug": "harbour-linen-shirt",
+   "rating": 4,
+   "title": "Relaxed fit",
+   "review": "Roomy in a good way. I took my usual size and it is perfect for summer evenings."
+  },
+  {
+   "slug": "tide-mug",
+   "rating": 5,
+   "title": "My morning mug now",
+   "review": "Heavy in the hand, keeps coffee warm, and the glaze is beautiful."
+  },
+  {
+   "slug": "salt-turkish-towel",
+   "rating": 5,
+   "title": "Beach bag essential",
+   "review": "Dries in no time and folds small. Much better than a bulky terry towel."
+  },
+  {
+   "slug": "shoreline-linen-dress",
+   "rating": 5,
+   "title": "Pockets!",
+   "review": "Easy to wear all day, and the pockets are deep enough for a phone."
+  },
+  {
+   "slug": "morning-tide-coffee-club",
+   "rating": 5,
+   "title": "Great house blend",
+   "review": "Chocolatey and smooth. The rotating single origin keeps it interesting."
+  },
+  {
+   "slug": "pebble-bowl-set",
+   "rating": 4,
+   "title": "Pretty and useful",
+   "review": "The four glazes look great together. Slightly smaller than I expected, still use them daily."
+  },
+  {
+   "slug": "low-tide-candle",
+   "rating": 5,
+   "title": "Smells like the sea",
+   "review": "Fresh, not sweet. Burns evenly and the vessel is nice to keep."
+  }
+ ],
+ "_coupon": {
+  "code": "WELCOME10",
+  "title": "Welcome 10% off",
+  "type": "percentage",
+  "amount": 10
+ }
+}

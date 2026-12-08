@@ -1,14 +1,23 @@
 ---
 import Image from '@fluent-cart/astro/Image.astro';
 import type { Product } from '@fluent-cart/storefront';
+import { imageSize } from '../../image-size.mjs';
+import { overlayDir, overlayPublicDir } from '../../theme-overlay.mjs';
 
-interface Props { eyebrow?: string; heading: string; text: string; cta?: { label: string; href: string }; productSlug?: string; imageSide?: 'left' | 'right'; products: Product[] }
-const { eyebrow, heading, text, cta, productSlug, imageSide = 'left', products } = Astro.props;
+interface Props { eyebrow?: string; heading: string; text: string; cta?: { label: string; href: string }; productSlug?: string; image?: string; imageSide?: 'left' | 'right'; products: Product[] }
+const { eyebrow, heading, text, cta, productSlug, image, imageSide = 'left', products } = Astro.props;
+// A picture from the public folder: its size from the file, so nothing shifts
+const publicDir = overlayPublicDir(overlayDir());
+const size = image && publicDir && image.startsWith('/') ? imageSize(publicDir + decodeURI(image)) : null;
 const withImage = products.filter((product) => product.images.length);
 const product = (productSlug && withImage.find((item) => item.slug === productSlug)) || withImage[Math.min(2, withImage.length - 1)];
 ---
 <section class:list={['tf-section', 'tf-split', { 'is-reversed': imageSide === 'right' }]}>
-  <div class="tf-split-media tf-media">{product && <Image image={product.images[product.images.length > 1 ? 1 : 0]} sizes="(min-width: 64rem) 50vw, 100vw" />}</div>
+  <div class="tf-split-media tf-media" data-photo={image ? '' : undefined}>
+    {image
+      ? <img src={image} alt="" width={size?.width} height={size?.height} loading="lazy" decoding="async" />
+      : product && <Image image={product.images[product.images.length > 1 ? 1 : 0]} sizes="(min-width: 64rem) 50vw, 100vw" />}
+  </div>
   <div class="tf-split-copy">
     {eyebrow && <p class="tf-eyebrow">{eyebrow}</p>}
     <h2>{heading}</h2>

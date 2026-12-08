@@ -1,8 +1,8 @@
 ---
 /**
  * The theme's page frame: announcement bar, header, footer, cart drawer and the
- * preset tokens. Presets are token files; ?preset=plain|bold|luxe switches them
- * on the demo.
+ * preset tokens. Presets are token files; theme.preset picks one, ?preset=plain|bold|luxe switches
+ * them on the demo, and a brand overlay's brand.css (FCT_THEME_DIR) adds tokens on top.
  */
 import StoreFooter from '@fluent-cart/astro/StoreFooter.astro';
 import '@fluent-cart/astro/theme.css';
@@ -10,11 +10,16 @@ import '../styles/presets/plain.css';
 import '../styles/presets/bold.css';
 import '../styles/presets/luxe.css';
 import '../styles/theme.css';
+// A brand overlay's tokens (FCT_THEME_DIR/brand.css), after the presets; empty without an overlay
+import 'virtual:theme-overlay/brand.css';
 import AnnouncementBar from '../components/AnnouncementBar.astro';
 import Header from '../components/Header.astro';
-import { theme } from '../config/theme';
+import { theme } from '../config';
 import { catalog, collectionsOf } from '../lib/catalog';
 import { storeInfo } from '../lib/store';
+import { searchPanel } from '../lib/search';
+import { contentFolder } from '../lib/content';
+import { getCollection } from 'astro:content';
 import { DISMISSED } from '../scripts/announce.js';
 
 interface Props { title: string; description?: string; noindex?: boolean; image?: string; type?: 'website' | 'product'; price?: { amount: string; currency_code: string } }
@@ -22,10 +27,16 @@ const { title, description, noindex = false, image, type = 'website', price } = 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const [info, products] = await Promise.all([storeInfo(), catalog()]);
 const collections = collectionsOf(products);
+// @ts-ignore: the journal collection exists only with overlay content
+const posts: any[] = contentFolder('journal') ? await getCollection('journal') : [];
+const search = searchPanel(products, collections, theme.search, posts.map((post) => ({ title: post.data.title, href: `/journal/${post.id}/` })));
+// theme.logo: its size, and its image (the store's logo from WordPress unless theme.logo.src names another)
+const logoSrc = theme.logo ? theme.logo.src ?? info.logo : null;
+const logo = theme.logo && logoSrc ? { ...theme.logo, src: logoSrc } : null;
 const announcementKey = theme.announcement.messages.map((message) => message.text).join('|');
 ---
 <!doctype html>
-<html lang="en" data-preset="plain" data-theme="light">
+<html lang="en" data-preset={theme.preset} data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -47,24 +58,31 @@ const announcementKey = theme.announcement.messages.map((message) => message.tex
       if (/^(plain|bold|luxe)$/.test(preset || '')) root.setAttribute('data-preset', preset);
       try { if (localStorage.getItem(dismissedKey) === announcementKey) root.setAttribute('data-announce-dismissed', ''); } catch (e) {}
     </script>
+    {theme.preload.map((item) => <link rel="preload" href={item.href} as={item.as} type={item.type} crossorigin={item.as === 'font' ? 'anonymous' : undefined} />)}
     <slot name="head" />
   </head>
   <body>
     <a class="tf-skip" href="#main">Skip to content</a>
+    {theme.demoBar && (
+      <p class="tf-demo-bar">{theme.demoBar.href ? <a href={theme.demoBar.href}>{theme.demoBar.text}</a> : theme.demoBar.text}</p>
+    )}
     <AnnouncementBar {...theme.announcement} />
     <Header
       storeName={info.name}
+      logo={logo}
       collections={collections}
       currencies={info.currencies}
       baseCurrency={info.currency}
       allCount={products.length}
+      search={search}
       {...theme.menu}
     />
     <main id="main"><slot /></main>
     <StoreFooter
+      logo={logo}
       variant={theme.footer.variant}
       newsletter={theme.footer.newsletter}
-      columns={[
+      columns={theme.footer.columns ?? [
         { title: 'Shop', links: [{ href: '/collections/all', label: 'All products' }, { href: '/elements', label: 'Element gallery' }] },
         { title: 'Account', links: [{ href: '/account/sign-in', label: 'Sign in' }, { href: '/account/orders', label: 'Orders' }] },
       ]}

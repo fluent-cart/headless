@@ -5,9 +5,9 @@ import { installDom, json, routeFetch, settle } from './dom.mjs';
 import { checkoutCart } from './checkout-fixtures.mjs';
 
 const { document } = installDom();
-const { getClient } = await import('../src/client.js');
-const { $cart, $cartOpen } = await import('../src/stores/cart.js');
-await import('../src/elements/index.js');
+const { getClient } = await import('../../elements/src/client.js');
+const { $cart, $cartOpen } = await import('../../elements/src/stores/cart.js');
+await import('../../elements/src/elements/index.js');
 
 const usd = (amount) => ({ amount, currency_code: 'USD' });
 const withCoupon = () => ({ ...checkoutCart(), coupons: [{ code: 'TEN', title: 'Ten off', discount: usd('6.00') }] });

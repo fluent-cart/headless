@@ -9,7 +9,7 @@ const renderer = await astroRenderer();
 after(() => renderer?.close());
 
 const { document } = installDom();
-await import('../src/elements/sign-in.js');
+await import('../../elements/src/elements/sign-in.js');
 
 /** The element's tree as [tag, sorted attributes, own text, children]. Attribute order and the
  * reflected value attribute (linkedom writes .value back) are not layout. */

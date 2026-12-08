@@ -1948,7 +1948,7 @@ components:
     Variant:
       type: object
       additionalProperties: false
-      required: [id, title, sku, price, compare_at_price, in_stock, payment_type, subscription, image]
+      required: [id, title, sku, price, compare_at_price, in_stock, payment_type, subscription, image, options]
       properties:
         id:
           type: integer
@@ -1978,6 +1978,37 @@ components:
           oneOf:
             - $ref: '#/components/schemas/Image'
             - type: 'null'
+        options:
+          type: object
+          additionalProperties:
+            type: string
+          description: |
+            This variant's choice for each of the product's options, as option slug → value slug,
+            e.g. {"colour": "sand", "size": "s"}. An empty object when the product has no options.
+    ProductOption:
+      type: object
+      additionalProperties: false
+      required: [name, slug, values]
+      description: |
+        An option of an advanced-variations product (e.g. Colour), with the values its variants use,
+        in the product's own order. Slugs are stable: group-<id> / term-<id> when the store's own are
+        empty or repeated.
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        values:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, slug]
+            properties:
+              name:
+                type: string
+              slug:
+                type: string
     CollectionRef:
       type: object
       additionalProperties: false
@@ -2027,7 +2058,7 @@ components:
     Product:
       type: object
       additionalProperties: false
-      required: [id, slug, title, url, description, excerpt, type, fulfillment_type, in_stock, price_range, default_variant_id, images, variants, collections, rating, seo, created_at, updated_at]
+      required: [id, slug, title, url, description, excerpt, type, fulfillment_type, in_stock, price_range, default_variant_id, options, images, variants, collections, rating, seo, created_at, updated_at]
       properties:
         id:
           type: integer
@@ -2066,6 +2097,14 @@ components:
             - type: 'null'
         default_variant_id:
           type: [integer, 'null']
+        options:
+          type: array
+          description: |
+            The product's options (advanced variations), in its own order. Each variant's `options`
+            names its value of each. Empty for other products, and when the variants do not each have
+            one value of every option (then list the variants as they are).
+          items:
+            $ref: '#/components/schemas/ProductOption'
         images:
           type: array
           items:

@@ -126,7 +126,8 @@ test('testimonials: only the store\'s own review text; "Verified buyer" only whe
     const html = await render('sections/Testimonials', { title: 'Said', products: reviewed });
     assert.match(html, /<blockquote>Lovely fit\.<\/blockquote>/);
     assert.match(html, /Ann · Verified buyer/);
-    assert.match(html, /A customer · <span>/);
+    // The product sits on its own line after "on" (changed on purpose: "Name · Product" read as one run)
+    assert.match(html, /A customer<span data-part="product">on /);
     assert.equal(count(html, 'class="tf-stars"'), 1, 'No stars for the review without a rating.');
   } finally {
     delete globalThis.fctTestFetch;
@@ -205,4 +206,67 @@ test('trust badges and recently viewed: config lines with hidden icons; the rece
   assert.match(trust, /<svg aria-hidden="true"[^>]*>.*<\/svg>Secure checkout/);
   const recent = await render('components/RecentlyViewed', { current: 'p1' });
   assert.match(recent, /data-tf-recent data-current="p1" data-limit="4" aria-labelledby="tf-recent-title" hidden/);
+});
+
+test('Header: a logo with its size replaces the name in the bar (no shift as it loads); the drawer keeps the name', async () => {
+  const collections = [collection('apparel', products.slice(1, 3))];
+  const withLogo = await render('components/Header', { storeName: 'Tidewell', logo: { src: 'https://store.example.test/logo.png', width: 954, height: 168 }, collections, allCount: 1 });
+  assert.match(withLogo, /<a class="tf-brand" href="\/"><img class="tf-brand-logo" src="https:\/\/store\.example\.test\/logo\.png" width="954" height="168" alt="Tidewell"/);
+  assert.match(withLogo, /<span class="tf-brand">Tidewell<\/span>/);
+  const named = await render('components/Header', { storeName: 'Tidewell', collections, allCount: 1 });
+  assert.match(named, /<a class="tf-brand" href="\/">Tidewell<\/a>/);
+});
+
+test('card swatches of a product with options are named by the picture option\'s value', async () => {
+  const cards = await renderer.load('lib/cards.ts');
+  const image = (file) => ({ url: `https://store.example.test/${file}`, alt: '', width: 800, height: 1000, sizes: [] });
+  const variant = (id, colour, size) => ({ id, title: `${colour} / ${size}`, image: image(`${colour}.jpg`), options: { colour, size } });
+  const shirt = {
+    options: [{ name: 'Colour', slug: 'colour', values: [{ name: 'Sand', slug: 'sand' }, { name: 'Sea Glass', slug: 'sea-glass' }] }, { name: 'Size', slug: 'size', values: [{ name: 'S', slug: 's' }, { name: 'M', slug: 'm' }] }],
+    variants: [variant(1, 'sand', 's'), variant(2, 'sand', 'm'), variant(3, 'sea-glass', 's'), variant(4, 'sea-glass', 'm')],
+  };
+  const pictured = cards.swatchVariants(shirt);
+  assert.deepEqual(pictured.map((item) => item.id), [1, 3], 'one swatch per colour');
+  assert.deepEqual(pictured.map((item) => cards.swatchLabel(shirt, item, pictured)), ['Sand', 'Sea Glass']);
+  const plain = { variants: [{ id: 7, title: 'Blue', image: image('b.jpg') }] };
+  assert.equal(cards.swatchLabel(plain, plain.variants[0]), 'Blue');
+});
+
+test('faq: the title is the page h1 when first; groups and closed <details>; a topic list; links only in answers; FAQPage JSON-LD', async () => {
+  const groups = [
+    { title: 'Orders', items: [{ q: 'Can I change my order?', a: 'Write to us <soon>, see [contact](/contact/).' }] },
+    { title: 'Shipping & returns', items: [{ q: 'How long?', a: 'Two days. Not [this](javascript:alert(1)).' }, { q: 'Where?', a: 'Everywhere.' }] },
+  ];
+  const html = await render('sections/Faq', { title: 'Questions', intro: 'Short answers.', groups, first: true });
+  assert.match(html, /<h1>Questions<\/h1>/);
+  assert.match(html, /<nav class="tf-faq-topics" aria-label="FAQ topics">.*href="#faq-orders".*href="#faq-shipping-returns"/s);
+  assert.match(html, /<section class="tf-faq-group" id="faq-orders" aria-labelledby="faq-orders-title"><h2 id="faq-orders-title">Orders<\/h2>/);
+  assert.equal((html.match(/<details class="tf-faq-item">/g) || []).length, 3, 'all closed');
+  assert.match(html, /Write to us &lt;soon&gt;, see <a href="\/contact\/">contact<\/a>\./);
+  assert.doesNotMatch(html, /href="javascript/);
+  const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+  assert.equal(ld['@type'], 'FAQPage');
+  assert.equal(ld.mainEntity.length, 3);
+  assert.deepEqual(ld.mainEntity[0], { '@type': 'Question', name: 'Can I change my order?', acceptedAnswer: { '@type': 'Answer', text: 'Write to us <soon>, see contact.' } });
+  assert.match(await render('sections/Faq', { title: 'Questions', groups }), /<h2>Questions<\/h2>/);
+});
+
+test('journal card: one link; topic, title, excerpt, date; the feature loads eagerly, the others lazily', async () => {
+  const post = { id: 'linen-care', data: { title: 'Caring for linen', description: 'Wash cool.', date: new Date('2026-11-20T00:00:00Z'), image: '/hero/linen.jpg', topic: 'Care' } };
+  const html = await render('components/JournalCard', { post, feature: true, loading: 'eager' });
+  assert.equal((html.match(/<a /g) || []).length, 1);
+  assert.match(html, /<article class="tf-journal-card is-feature"><a href="\/journal\/linen-care\/">/);
+  assert.match(html, /<p class="tf-journal-topic">Care<\/p><h2 class="tf-journal-title">Caring for linen<\/h2>/);
+  assert.match(html, /<time datetime="2026-11-20">/);
+  assert.match(html, /loading="eager"[^>]*fetchpriority="high"/);
+  const small = await render('components/JournalCard', { post: { ...post, data: { ...post.data, topic: undefined } }, headingLevel: 3 });
+  assert.match(small, /loading="lazy"/);
+  assert.match(small, /<h3 class="tf-journal-title">/);
+  assert.doesNotMatch(small, /tf-journal-topic|fetchpriority/);
+});
+
+test('reading time: words at 220 a minute, tags ignored, at least 1', async () => {
+  const { readingMinutes } = await import('../src/lib/content.ts');
+  assert.equal(readingMinutes(''), 1);
+  assert.equal(readingMinutes(`<p>${'word '.repeat(880)}</p><img src="/a.jpg">`), 4);
 });

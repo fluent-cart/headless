@@ -11,11 +11,12 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@fluent-cart/astro": "0.1.0",
-    "@fluent-cart/storefront": "0.1.0",
+    "@fluent-cart/astro": "0.2.0",
+    "@fluent-cart/storefront": "0.2.0",
     "astro": "7.4.13"
   },
   "devDependencies": {
-    "linkedom": "0.18.15"
+    "linkedom": "0.18.15",
+    "fluent-cart": "0.2.0"
   }
 }

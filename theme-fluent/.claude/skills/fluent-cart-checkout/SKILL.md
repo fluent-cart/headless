@@ -2,7 +2,7 @@
 name: fluent-cart-checkout
 description: Set up, arrange and style the FluentCart checkout, receipt and customer account pages in Astro. Use when adding a checkout page, changing its layout (classic, split, steps), restyling payment methods, the order summary, the Pay button or the coupon field, adding express wallets (Apple Pay, Google Pay), or building the receipt, sign-in and account pages.
 ---
-<!-- Written by @fluent-cart/astro 0.1.0 (npx @fluent-cart/astro init). The next init replaces this file. Put your own rules in AGENTS.md outside the FluentCart section, or in a skill folder of your own; or remove this line to keep your edits here. -->
+<!-- Written by fluent-cart 0.2.0 (npx fluent-cart init). The next init replaces this file. Put your own rules in AGENTS.md outside the FluentCart section, or in a skill folder of your own; or remove this line to keep your edits here. -->
 
 # Checkout, receipt and account
 
@@ -75,4 +75,4 @@ Mark checkout, receipt and account pages `noindex` and keep them out of the site
 
 ## Check
 
-Measure the checkout page before and after your change (`npx astro build && npx @fluent-cart/astro check --only bundle`), keep gateway scripts out of its up-front JS, then run the `fluent-cart-verify` skill before you report done.
+Measure the checkout page before and after your change (`npx astro build && npx fluent-cart check --only bundle`), keep gateway scripts out of its up-front JS, then run the `fluent-cart-verify` skill before you report done.

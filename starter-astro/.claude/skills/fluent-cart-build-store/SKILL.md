@@ -2,7 +2,7 @@
 name: fluent-cart-build-store
 description: Build or extend a FluentCart storefront in Astro with the @fluent-cart/astro kit. Use when creating a store from scratch, adding or changing a page (home, collection, product, search, cart, checkout, receipt, account), adding a section such as a hero, product grid, testimonials or newsletter, or deciding which kit component fits a need.
 ---
-<!-- Written by @fluent-cart/astro 0.1.0 (npx @fluent-cart/astro init). The next init replaces this file. Put your own rules in AGENTS.md outside the FluentCart section, or in a skill folder of your own; or remove this line to keep your edits here. -->
+<!-- Written by fluent-cart 0.2.0 (npx fluent-cart init). The next init replaces this file. Put your own rules in AGENTS.md outside the FluentCart section, or in a skill folder of your own; or remove this line to keep your edits here. -->
 
 # Build the store from the kit
 

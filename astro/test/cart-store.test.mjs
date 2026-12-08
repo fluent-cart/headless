@@ -1,7 +1,7 @@
 // `npm test -w astro`; the SDK must be built first (`npm run build -w storefront`)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getClient } from '../src/client.js';
+import { getClient } from '../../elements/src/client.js';
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const cartOf = (quantity) => ({ cart: { item_count: quantity, lines: quantity ? [{ key: '7', variation_id: 7, quantity }] : [] } });
@@ -18,7 +18,7 @@ async function freshStore(token = 'tok') {
   if (token) {
     getClient().tokenStore.set('cart_token', token);
   }
-  return import('../src/stores/cart.js?run=' + ++run);
+  return import('../../elements/src/stores/cart.js?run=' + ++run);
 }
 
 test('a slow first read does not overwrite a newer write', async () => {

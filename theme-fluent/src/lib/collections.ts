@@ -1,6 +1,6 @@
 import type { Product } from '@fluent-cart/storefront';
 import type { CollectionSummary } from './catalog';
-import { theme } from '../config/theme';
+import { theme } from '../config';
 
 /**
  * The product whose image stands for a collection: the configured one, else the

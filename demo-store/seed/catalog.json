@@ -1,0 +1,1221 @@
+[
+ {
+  "_slug": "harbour-linen-shirt",
+  "categories": [
+   "Linen Wear"
+  ],
+  "post_title": "Harbour Linen Shirt",
+  "post_excerpt": "A relaxed, garment-washed linen shirt that softens with every wear.",
+  "post_content": "<p class=\"tf-lead\">The shirt we reach for from May to September. Heavyweight European flax, garment-washed until it drapes like an old favourite, and cut with room to breathe.</p><div class=\"tf-feature\"><img src=\"{assets}/harbour-linen-shirt-detail-1.jpg\" width=\"1289\" height=\"1600\" alt=\"Collar and mother-of-pearl buttons of the sand linen shirt\" loading=\"lazy\" decoding=\"async\"><div><h3>Small details, done properly</h3><p>Real mother-of-pearl buttons, a single chest pocket and a soft collar that sits right, open or buttoned. Every seam is flat-felled, so the shirt survives years of washing.</p></div></div><div class=\"tf-feature tf-feature-reverse\"><img src=\"{assets}/sheets-by-the-ocean.jpg\" width=\"1600\" height=\"1200\" alt=\"White linen drying on a line by the sea\" loading=\"lazy\" decoding=\"async\"><div><h3>Washed before it reaches you</h3><p>We wash each shirt with stones before it ships, so the linen is soft from the first wear and will not shrink further. It creases, and that is the point.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Fabric</strong> 100% European flax linen, 185 gsm</li><li><strong>Fit</strong> Relaxed; take your usual size</li><li><strong>Buttons</strong> Mother-of-pearl</li><li><strong>Colours</strong> Sand, Sea Glass, Ink, Clay</li></ul><h3>Care</h3><p>Machine wash cool with similar colours. Line dry and wear it creased, or iron while damp for a sharper look.</p><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/harbour-linen-shirt-sand.jpg",
+   "{assets}/harbour-linen-shirt-sea-glass.jpg",
+   "{assets}/harbour-linen-shirt-ink.jpg",
+   "{assets}/harbour-linen-shirt-clay.jpg",
+   "{assets}/harbour-linen-shirt-detail-1.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "advanced_variations",
+   "stock_availability": "in-stock",
+   "min_price": "6800",
+   "max_price": "6800"
+  },
+  "default_variant_data": {
+   "item_price": 6800,
+   "compare_price": 8500,
+   "total_stock": 0,
+   "available": 0,
+   "stock_status": "in-stock"
+  },
+  "attribute_options": [
+   {
+    "group": {
+     "slug": "colour",
+     "title": "Colour",
+     "type": "options"
+    },
+    "terms": [
+     {
+      "slug": "sand",
+      "title": "Sand"
+     },
+     {
+      "slug": "sea-glass",
+      "title": "Sea Glass"
+     },
+     {
+      "slug": "ink",
+      "title": "Ink"
+     },
+     {
+      "slug": "clay",
+      "title": "Clay"
+     }
+    ]
+   },
+   {
+    "group": {
+     "slug": "size",
+     "title": "Size",
+     "type": "options"
+    },
+    "terms": [
+     {
+      "slug": "s",
+      "title": "S"
+     },
+     {
+      "slug": "m",
+      "title": "M"
+     },
+     {
+      "slug": "l",
+      "title": "L"
+     },
+     {
+      "slug": "xl",
+      "title": "XL"
+     }
+    ]
+   }
+  ],
+  "image_key_groups": [
+   "colour"
+  ],
+  "variant_images": {
+   "sand": [
+    "{assets}/harbour-linen-shirt-sand.jpg"
+   ],
+   "sea-glass": [
+    "{assets}/harbour-linen-shirt-sea-glass.jpg"
+   ],
+   "ink": [
+    "{assets}/harbour-linen-shirt-ink.jpg"
+   ],
+   "clay": [
+    "{assets}/harbour-linen-shirt-clay.jpg"
+   ]
+  }
+ },
+ {
+  "_slug": "shoreline-linen-dress",
+  "categories": [
+   "Linen Wear"
+  ],
+  "post_title": "Shoreline Linen Dress",
+  "post_excerpt": "An easy midi dress with tie straps and deep pockets, made for long summer days.",
+  "post_content": "<p class=\"tf-lead\">An easy midi dress for long, hot days: light enough for the beach, smart enough for dinner by the water.</p><div class=\"tf-feature\"><img src=\"{assets}/shoreline-linen-dress-detail-1.jpg\" width=\"1289\" height=\"1600\" alt=\"Tie straps and smocked back of the linen dress\" loading=\"lazy\" decoding=\"async\"><div><h3>Made to adjust</h3><p>Tie straps let you set the neckline, and a smocked back panel moves with you. Two deep side pockets hold a phone and keys.</p></div></div><div class=\"tf-feature tf-feature-reverse\"><img src=\"{assets}/shoreline-linen-dress-sea.jpg\" width=\"1289\" height=\"1600\" alt=\"The linen dress in sea blue on a wooden hanger\" loading=\"lazy\" decoding=\"async\"><div><h3>Three shore colours</h3><p>Natural sand, a muted sea blue and a warm clay, dyed in small batches so each colour stays soft rather than flat.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Fabric</strong> 100% washed linen</li><li><strong>Length</strong> Midi, about 118 cm from the shoulder (size S)</li><li><strong>Fit</strong> Relaxed through the body</li><li><strong>Pockets</strong> Two deep side pockets</li></ul><h3>Care</h3><p>Machine wash cool, line dry. Steam out the creases if you like, or leave them.</p><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/shoreline-linen-dress-sand.jpg",
+   "{assets}/shoreline-linen-dress-sea.jpg",
+   "{assets}/shoreline-linen-dress-clay.jpg",
+   "{assets}/shoreline-linen-dress-detail-1.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "advanced_variations",
+   "stock_availability": "in-stock",
+   "min_price": "9800",
+   "max_price": "9800"
+  },
+  "default_variant_data": {
+   "item_price": 9800,
+   "compare_price": 0,
+   "total_stock": 0,
+   "available": 0,
+   "stock_status": "in-stock"
+  },
+  "attribute_options": [
+   {
+    "group": {
+     "slug": "colour",
+     "title": "Colour",
+     "type": "options"
+    },
+    "terms": [
+     {
+      "slug": "sand",
+      "title": "Sand"
+     },
+     {
+      "slug": "sea",
+      "title": "Sea"
+     },
+     {
+      "slug": "clay",
+      "title": "Clay"
+     }
+    ]
+   },
+   {
+    "group": {
+     "slug": "size",
+     "title": "Size",
+     "type": "options"
+    },
+    "terms": [
+     {
+      "slug": "xs",
+      "title": "XS"
+     },
+     {
+      "slug": "s",
+      "title": "S"
+     },
+     {
+      "slug": "m",
+      "title": "M"
+     },
+     {
+      "slug": "l",
+      "title": "L"
+     }
+    ]
+   }
+  ],
+  "image_key_groups": [
+   "colour"
+  ],
+  "variant_images": {
+   "sand": [
+    "{assets}/shoreline-linen-dress-sand.jpg"
+   ],
+   "sea": [
+    "{assets}/shoreline-linen-dress-sea.jpg"
+   ],
+   "clay": [
+    "{assets}/shoreline-linen-dress-clay.jpg"
+   ]
+  }
+ },
+ {
+  "_slug": "driftwood-linen-trousers",
+  "categories": [
+   "Linen Wear"
+  ],
+  "post_title": "Driftwood Linen Trousers",
+  "post_excerpt": "Drawstring linen trousers with a straight, easy leg.",
+  "post_content": "<p class=\"tf-lead\">The trousers you will pack for every trip: a drawstring waist, a straight easy leg and linen that keeps you cool.</p><div class=\"tf-feature\"><img src=\"{assets}/driftwood-linen-trousers-ink.jpg\" width=\"1289\" height=\"1600\" alt=\"Folded linen trousers in ink navy\" loading=\"lazy\" decoding=\"async\"><div><h3>Dressed up or down</h3><p>Wear them with the Harbour shirt for a full linen look, or with a tee and sandals. The ink colour reads smart in the evening.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Fabric</strong> 100% washed linen</li><li><strong>Waist</strong> Elasticated with a cotton drawcord</li><li><strong>Pockets</strong> Two side, one back</li><li><strong>Inseam</strong> 76 cm (size M)</li></ul><h3>Care</h3><p>Machine wash cool, line dry.</p><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/driftwood-linen-trousers-sand.jpg",
+   "{assets}/driftwood-linen-trousers-ink.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "advanced_variations",
+   "stock_availability": "in-stock",
+   "min_price": "7800",
+   "max_price": "7800"
+  },
+  "default_variant_data": {
+   "item_price": 7800,
+   "compare_price": 0,
+   "total_stock": 0,
+   "available": 0,
+   "stock_status": "in-stock"
+  },
+  "attribute_options": [
+   {
+    "group": {
+     "slug": "colour",
+     "title": "Colour",
+     "type": "options"
+    },
+    "terms": [
+     {
+      "slug": "sand",
+      "title": "Sand"
+     },
+     {
+      "slug": "ink",
+      "title": "Ink"
+     }
+    ]
+   },
+   {
+    "group": {
+     "slug": "size",
+     "title": "Size",
+     "type": "options"
+    },
+    "terms": [
+     {
+      "slug": "s",
+      "title": "S"
+     },
+     {
+      "slug": "m",
+      "title": "M"
+     },
+     {
+      "slug": "l",
+      "title": "L"
+     },
+     {
+      "slug": "xl",
+      "title": "XL"
+     }
+    ]
+   }
+  ],
+  "image_key_groups": [
+   "colour"
+  ],
+  "variant_images": {
+   "sand": [
+    "{assets}/driftwood-linen-trousers-sand.jpg"
+   ],
+   "ink": [
+    "{assets}/driftwood-linen-trousers-ink.jpg"
+   ]
+  }
+ },
+ {
+  "_slug": "breeze-linen-overshirt",
+  "categories": [
+   "Linen Wear"
+  ],
+  "post_title": "Breeze Linen Overshirt",
+  "post_excerpt": "A boxy overshirt in heavier linen for cool evenings by the water.",
+  "post_content": "<p class=\"tf-lead\">A boxy overshirt in heavier linen-cotton twill, for the hour when the sun drops and the wind picks up.</p><div class=\"tf-feature\"><img src=\"{assets}/breeze-linen-overshirt-sea.jpg\" width=\"1289\" height=\"1600\" alt=\"The overshirt in sea green, laid flat\" loading=\"lazy\" decoding=\"async\"><div><h3>One layer, many ways</h3><p>Wear it open over a tee, buttoned up as a light jacket, or tied around your shoulders. Two flap pockets keep small things safe.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Fabric</strong> 55% linen, 45% cotton twill, 260 gsm</li><li><strong>Fit</strong> Boxy; size down for a closer fit</li><li><strong>Buttons</strong> Corozo nut</li></ul><h3>Care</h3><p>Machine wash cool. Tumble dry low or line dry.</p><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/breeze-linen-overshirt-stone.jpg",
+   "{assets}/breeze-linen-overshirt-sea.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "advanced_variations",
+   "stock_availability": "in-stock",
+   "min_price": "8800",
+   "max_price": "8800"
+  },
+  "default_variant_data": {
+   "item_price": 8800,
+   "compare_price": 0,
+   "total_stock": 0,
+   "available": 0,
+   "stock_status": "in-stock"
+  },
+  "attribute_options": [
+   {
+    "group": {
+     "slug": "colour",
+     "title": "Colour",
+     "type": "options"
+    },
+    "terms": [
+     {
+      "slug": "stone",
+      "title": "Stone"
+     },
+     {
+      "slug": "sea",
+      "title": "Sea"
+     }
+    ]
+   },
+   {
+    "group": {
+     "slug": "size",
+     "title": "Size",
+     "type": "options"
+    },
+    "terms": [
+     {
+      "slug": "s",
+      "title": "S"
+     },
+     {
+      "slug": "m",
+      "title": "M"
+     },
+     {
+      "slug": "l",
+      "title": "L"
+     },
+     {
+      "slug": "xl",
+      "title": "XL"
+     }
+    ]
+   }
+  ],
+  "image_key_groups": [
+   "colour"
+  ],
+  "variant_images": {
+   "stone": [
+    "{assets}/breeze-linen-overshirt-stone.jpg"
+   ],
+   "sea": [
+    "{assets}/breeze-linen-overshirt-sea.jpg"
+   ]
+  }
+ },
+ {
+  "_slug": "linen-bucket-hat",
+  "categories": [
+   "Accessories"
+  ],
+  "post_title": "Linen Bucket Hat",
+  "post_excerpt": "A soft, packable bucket hat that folds into any bag.",
+  "post_content": "<p class=\"tf-lead\">A soft bucket hat that folds flat into a tote and pops back into shape when you need shade.</p><div class=\"tf-feature\"><img src=\"{assets}/linen-bucket-hat-ink.jpg\" width=\"1289\" height=\"1600\" alt=\"The linen bucket hat in ink\" loading=\"lazy\" decoding=\"async\"><div><h3>Built to be packed</h3><p>Washed linen outside, cotton inside, and a stitched brim that holds its shape. One size fits most.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Outer</strong> 100% washed linen</li><li><strong>Lining</strong> Cotton</li><li><strong>Size</strong> One size, 58 cm</li></ul><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/linen-bucket-hat-sand.jpg",
+   "{assets}/linen-bucket-hat-ink.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple_variations",
+   "stock_availability": "in-stock",
+   "min_price": "3400",
+   "max_price": "3400"
+  },
+  "variants": [
+   {
+    "variation_title": "Sand",
+    "item_price": "3400",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/linen-bucket-hat-sand.jpg"
+    ]
+   },
+   {
+    "variation_title": "Ink",
+    "item_price": "3400",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/linen-bucket-hat-ink.jpg"
+    ]
+   }
+  ]
+ },
+ {
+  "_slug": "canvas-market-tote",
+  "categories": [
+   "Accessories"
+  ],
+  "post_title": "Canvas Market Tote",
+  "post_excerpt": "A sturdy canvas tote for the market, the beach and everything between.",
+  "post_content": "<p class=\"tf-lead\">Our everyday bag: heavy cotton canvas, long leather-trimmed handles and room for the market run or a day at the beach.</p><div class=\"tf-feature\"><img src=\"{assets}/beach-picnic.jpg\" width=\"1600\" height=\"1067\" alt=\"A striped beach towel with watermelon slices on the sand\" loading=\"lazy\" decoding=\"async\"><div><h3>Carries a whole day</h3><p>It fits a Salt Turkish Towel, a book, lunch and a bottle of water, with an inside pocket for keys. The canvas softens and fades beautifully over time.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Canvas</strong> 16 oz organic cotton</li><li><strong>Trims</strong> Vegetable-tanned leather</li><li><strong>Size</strong> 45 x 38 x 15 cm</li><li><strong>Handles</strong> Long enough to carry on the shoulder</li></ul><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/canvas-market-tote-oat.jpg",
+   "{assets}/canvas-market-tote-ink.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple_variations",
+   "stock_availability": "in-stock",
+   "min_price": "3600",
+   "max_price": "3600"
+  },
+  "variants": [
+   {
+    "variation_title": "Oat",
+    "item_price": "3600",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/canvas-market-tote-oat.jpg"
+    ]
+   },
+   {
+    "variation_title": "Ink",
+    "item_price": "3600",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/canvas-market-tote-ink.jpg"
+    ]
+   }
+  ]
+ },
+ {
+  "_slug": "salt-turkish-towel",
+  "categories": [
+   "Homeware"
+  ],
+  "post_title": "Salt Turkish Towel",
+  "post_excerpt": "A light, fast-drying cotton towel for the beach and the bath.",
+  "post_content": "<p class=\"tf-lead\">Light to carry, quick to dry and softer with every wash. The towel that replaced every bulky terry towel in our house.</p><div class=\"tf-feature\"><img src=\"{assets}/salt-turkish-towel-detail-1.jpg\" width=\"1289\" height=\"1600\" alt=\"Hand-knotted tassels of the Turkish towel\" loading=\"lazy\" decoding=\"async\"><div><h3>Woven the old way</h3><p>Long-staple cotton woven on traditional looms, finished with hand-knotted tassels. It dries in the time it takes to finish a swim.</p></div></div><div class=\"tf-feature tf-feature-reverse\"><img src=\"{assets}/towels-by-the-sea.jpg\" width=\"1600\" height=\"1085\" alt=\"Towels drying on a line by the sea\" loading=\"lazy\" decoding=\"async\"><div><h3>Beach, bath or blanket</h3><p>Use it as a beach towel, a bath sheet, a picnic blanket or a light throw on a cool evening. It folds small enough for any bag.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Fabric</strong> 100% Turkish cotton</li><li><strong>Size</strong> 100 x 180 cm</li><li><strong>Colours</strong> Sand, Sea, Clay</li></ul><h3>Care</h3><p>Machine wash warm. The more you wash it, the softer it gets.</p><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/salt-turkish-towel-sand.jpg",
+   "{assets}/salt-turkish-towel-sea.jpg",
+   "{assets}/salt-turkish-towel-clay.jpg",
+   "{assets}/salt-turkish-towel-detail-1.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple_variations",
+   "stock_availability": "in-stock",
+   "min_price": "3800",
+   "max_price": "3800"
+  },
+  "variants": [
+   {
+    "variation_title": "Sand",
+    "item_price": "3800",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/salt-turkish-towel-sand.jpg"
+    ]
+   },
+   {
+    "variation_title": "Sea",
+    "item_price": "3800",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/salt-turkish-towel-sea.jpg"
+    ]
+   },
+   {
+    "variation_title": "Clay",
+    "item_price": "3800",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/salt-turkish-towel-clay.jpg"
+    ]
+   }
+  ]
+ },
+ {
+  "_slug": "dune-waffle-towel-set",
+  "categories": [
+   "Homeware"
+  ],
+  "post_title": "Dune Waffle Towel Set",
+  "post_excerpt": "Two bath towels and two hand towels in a deep cotton waffle.",
+  "post_content": "<p class=\"tf-lead\">A deep waffle weave that dries fast and feels like a good hotel, every day.</p><div class=\"tf-feature\"><img src=\"{assets}/dune-waffle-towel-set-detail-1.jpg\" width=\"1289\" height=\"1600\" alt=\"Close-up of the cream waffle weave\" loading=\"lazy\" decoding=\"async\"><div><h3>Why waffle</h3><p>The honeycomb weave has more surface than flat terry, so it absorbs well and dries quickly, without the weight.</p></div></div><h3>In the set</h3><ul class=\"tf-specs\"><li><strong>Bath towels</strong> 2 x 70 x 140 cm</li><li><strong>Hand towels</strong> 2 x 50 x 90 cm</li><li><strong>Fabric</strong> 100% long-staple cotton</li></ul><h3>Care</h3><p>Machine wash warm, tumble dry low.</p><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/dune-waffle-towel-set.jpg",
+   "{assets}/dune-waffle-towel-set-detail-1.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple",
+   "stock_availability": "in-stock",
+   "min_price": "5400",
+   "max_price": "5400"
+  },
+  "variants": [
+   {
+    "variation_title": "Dune Waffle Towel Set",
+    "item_price": "5400",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    }
+   }
+  ]
+ },
+ {
+  "_slug": "harbour-throw",
+  "categories": [
+   "Homeware"
+  ],
+  "post_title": "Harbour Throw",
+  "post_excerpt": "A chunky woven throw for the sofa, the bed or the deck.",
+  "post_content": "<p class=\"tf-lead\">A generous, chunky throw for the sofa, the end of the bed or the deck after sunset.</p><div class=\"tf-feature\"><img src=\"{assets}/harbour-throw-sea.jpg\" width=\"1289\" height=\"1600\" alt=\"The throw in sea green, draped\" loading=\"lazy\" decoding=\"async\"><div><h3>Heavy in the best way</h3><p>Cotton for softness, a little wool for warmth, and a fringed edge. It is big enough to share.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Fabric</strong> 70% cotton, 30% wool</li><li><strong>Size</strong> 130 x 170 cm</li><li><strong>Colours</strong> Oat, Sea</li></ul><h3>Care</h3><p>Hand wash cool or dry clean. Dry flat.</p><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/harbour-throw-oat.jpg",
+   "{assets}/harbour-throw-sea.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple_variations",
+   "stock_availability": "in-stock",
+   "min_price": "12000",
+   "max_price": "12000"
+  },
+  "variants": [
+   {
+    "variation_title": "Oat",
+    "item_price": "12000",
+    "compare_price": "14000",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/harbour-throw-oat.jpg"
+    ]
+   },
+   {
+    "variation_title": "Sea",
+    "item_price": "12000",
+    "compare_price": "14000",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/harbour-throw-sea.jpg"
+    ]
+   }
+  ]
+ },
+ {
+  "_slug": "linen-cushion-cover",
+  "categories": [
+   "Homeware"
+  ],
+  "post_title": "Linen Cushion Cover",
+  "post_excerpt": "A stonewashed linen cover with a hidden zip.",
+  "post_content": "<p class=\"tf-lead\">Stonewashed linen in our shore colours, to soften a sofa or a window seat.</p><div class=\"tf-feature\"><img src=\"{assets}/linen-cushion-cover-sea-glass.jpg\" width=\"1289\" height=\"1600\" alt=\"The linen cushion in sea glass green\" loading=\"lazy\" decoding=\"async\"><div><h3>Mix the colours</h3><p>Sand, sea glass and clay sit well together. A hidden zip keeps the front clean.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Fabric</strong> 100% stonewashed linen</li><li><strong>Fits</strong> 50 x 50 cm insert (not included)</li><li><strong>Closure</strong> Hidden zip</li></ul><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/linen-cushion-cover-sand.jpg",
+   "{assets}/linen-cushion-cover-sea-glass.jpg",
+   "{assets}/linen-cushion-cover-clay.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple_variations",
+   "stock_availability": "in-stock",
+   "min_price": "4200",
+   "max_price": "4200"
+  },
+  "variants": [
+   {
+    "variation_title": "Sand",
+    "item_price": "4200",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/linen-cushion-cover-sand.jpg"
+    ]
+   },
+   {
+    "variation_title": "Sea Glass",
+    "item_price": "4200",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/linen-cushion-cover-sea-glass.jpg"
+    ]
+   },
+   {
+    "variation_title": "Clay",
+    "item_price": "4200",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/linen-cushion-cover-clay.jpg"
+    ]
+   }
+  ]
+ },
+ {
+  "_slug": "low-tide-candle",
+  "categories": [
+   "Homeware",
+   "Gifts"
+  ],
+  "post_title": "Low Tide Candle",
+  "post_excerpt": "A hand-poured soy candle in a stoneware vessel.",
+  "post_content": "<p class=\"tf-lead\">Hand-poured soy wax in a stoneware vessel you will want to keep long after the last burn.</p><div class=\"tf-feature\"><img src=\"{assets}/low-tide-candle-fig-leaf.jpg\" width=\"1289\" height=\"1600\" alt=\"The Fig Leaf candle in a sage green vessel\" loading=\"lazy\" decoding=\"async\"><div><h3>Three scents</h3><p><strong>Low Tide</strong>: sea salt, driftwood and a little sage. <strong>Fig Leaf</strong>: green fig and cedar. <strong>Driftwood</strong>: smoke, amber and warm wood.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Wax</strong> 100% soy, cotton wick</li><li><strong>Burn time</strong> About 45 hours</li><li><strong>Vessel</strong> Reusable stoneware</li></ul><h3>Care</h3><p>Trim the wick to 5 mm before each burn and let the wax melt to the edge on the first light.</p><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/low-tide-candle-low-tide.jpg",
+   "{assets}/low-tide-candle-fig-leaf.jpg",
+   "{assets}/low-tide-candle-driftwood.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple_variations",
+   "stock_availability": "in-stock",
+   "min_price": "3200",
+   "max_price": "3200"
+  },
+  "variants": [
+   {
+    "variation_title": "Low Tide",
+    "item_price": "3200",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/low-tide-candle-low-tide.jpg"
+    ]
+   },
+   {
+    "variation_title": "Fig Leaf",
+    "item_price": "3200",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/low-tide-candle-fig-leaf.jpg"
+    ]
+   },
+   {
+    "variation_title": "Driftwood",
+    "item_price": "3200",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/low-tide-candle-driftwood.jpg"
+    ]
+   }
+  ]
+ },
+ {
+  "_slug": "sea-salt-soap-trio",
+  "categories": [
+   "Homeware",
+   "Gifts"
+  ],
+  "post_title": "Sea Salt Soap Trio",
+  "post_excerpt": "Three cold-process soaps with sea salt and olive oil.",
+  "post_content": "<p class=\"tf-lead\">Three cold-process bars made with olive oil and sea salt, cured for six weeks.</p><h3>In the trio</h3><ul class=\"tf-specs\"><li><strong>Seaweed</strong> Green, fresh and gently exfoliating</li><li><strong>Oat &amp; Honey</strong> Soft and calming</li><li><strong>Rosemary</strong> Herbal and bright</li></ul><h3>Care</h3><p>Keep the bars on a draining dish between uses, and they will last for weeks.</p><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/sea-salt-soap-trio.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple",
+   "stock_availability": "in-stock",
+   "min_price": "2400",
+   "max_price": "2400"
+  },
+  "variants": [
+   {
+    "variation_title": "Sea Salt Soap Trio",
+    "item_price": "2400",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    }
+   }
+  ]
+ },
+ {
+  "_slug": "tide-mug",
+  "categories": [
+   "Ceramics"
+  ],
+  "post_title": "Tide Mug",
+  "post_excerpt": "A hand-thrown stoneware mug with a reactive glaze. No two are alike.",
+  "post_content": "<p class=\"tf-lead\">Thrown by hand in a small studio, glazed in colours taken from the shoreline. No two are exactly alike.</p><div class=\"tf-feature\"><img src=\"{assets}/potter-at-the-wheel.jpg\" width=\"1600\" height=\"900\" alt=\"A potter shaping clay on a wheel\" loading=\"lazy\" decoding=\"async\"><div><h3>Made by hand</h3><p>Each mug is thrown, trimmed and handled by one potter, then fired twice. The reactive glaze pools and breaks over the rim, so yours will be one of a kind.</p></div></div><div class=\"tf-feature tf-feature-reverse\"><img src=\"{assets}/tide-mug-detail-1.jpg\" width=\"1289\" height=\"1600\" alt=\"A reactive glaze breaking over the rim of the mug\" loading=\"lazy\" decoding=\"async\"><div><h3>The glaze</h3><p>Sea, sand and ink glazes, each with a raw clay foot that you can feel in the hand.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Capacity</strong> 350 ml</li><li><strong>Material</strong> Stoneware</li><li><strong>Glazes</strong> Sea, Sand, Ink</li></ul><h3>Care</h3><p>Dishwasher and microwave safe.</p><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/tide-mug-sea.jpg",
+   "{assets}/tide-mug-sand.jpg",
+   "{assets}/tide-mug-ink.jpg",
+   "{assets}/tide-mug-detail-1.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple_variations",
+   "stock_availability": "in-stock",
+   "min_price": "2800",
+   "max_price": "2800"
+  },
+  "variants": [
+   {
+    "variation_title": "Sea",
+    "item_price": "2800",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/tide-mug-sea.jpg"
+    ]
+   },
+   {
+    "variation_title": "Sand",
+    "item_price": "2800",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/tide-mug-sand.jpg"
+    ]
+   },
+   {
+    "variation_title": "Ink",
+    "item_price": "2800",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/tide-mug-ink.jpg"
+    ]
+   }
+  ]
+ },
+ {
+  "_slug": "pebble-bowl-set",
+  "categories": [
+   "Ceramics"
+  ],
+  "post_title": "Pebble Bowl Set",
+  "post_excerpt": "Four nesting stoneware bowls in soft, mismatched glazes.",
+  "post_content": "<p class=\"tf-lead\">Four nesting bowls in soft, mismatched glazes, for breakfast, salads and everything between.</p><div class=\"tf-feature\"><img src=\"{assets}/pebble-bowl-set-detail-1.jpg\" width=\"1289\" height=\"1600\" alt=\"The four bowls side by side, one holding lemons\" loading=\"lazy\" decoding=\"async\"><div><h3>Made to be mixed</h3><p>Cream, sea glass, sand and blue-grey: each bowl is a different glaze, so the table looks collected rather than matched.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Material</strong> Stoneware</li><li><strong>Sizes</strong> 12, 14, 16 and 18 cm</li><li><strong>Care</strong> Dishwasher safe</li></ul><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/pebble-bowl-set.jpg",
+   "{assets}/pebble-bowl-set-detail-1.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple",
+   "stock_availability": "in-stock",
+   "min_price": "6400",
+   "max_price": "6400"
+  },
+  "variants": [
+   {
+    "variation_title": "Pebble Bowl Set",
+    "item_price": "6400",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    }
+   }
+  ]
+ },
+ {
+  "_slug": "shell-vase",
+  "categories": [
+   "Ceramics",
+   "Gifts"
+  ],
+  "post_title": "Shell Vase",
+  "post_excerpt": "A ribbed stoneware vase inspired by scallop shells.",
+  "post_content": "<p class=\"tf-lead\">A ribbed stoneware vase inspired by scallop shells, in a matte chalk glaze.</p><div class=\"tf-feature\"><img src=\"{assets}/shell-vase-large.jpg\" width=\"1289\" height=\"1600\" alt=\"The large shell vase with dried pampas\" loading=\"lazy\" decoding=\"async\"><div><h3>Two sizes</h3><p>The small vase holds a single stem; the large one takes a loose armful of dried grasses. Both are watertight for fresh flowers.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Material</strong> Stoneware, matte chalk glaze</li><li><strong>Small</strong> 14 cm tall</li><li><strong>Large</strong> 24 cm tall</li></ul><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/shell-vase-small.jpg",
+   "{assets}/shell-vase-large.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple_variations",
+   "stock_availability": "in-stock",
+   "min_price": "4600",
+   "max_price": "6800"
+  },
+  "variants": [
+   {
+    "variation_title": "Small",
+    "item_price": "4600",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/shell-vase-small.jpg"
+    ]
+   },
+   {
+    "variation_title": "Large",
+    "item_price": "6800",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/shell-vase-large.jpg"
+    ]
+   }
+  ]
+ },
+ {
+  "_slug": "saltglaze-pour-over",
+  "categories": [
+   "Ceramics",
+   "Coffee"
+  ],
+  "post_title": "Saltglaze Pour-Over",
+  "post_excerpt": "A stoneware pour-over dripper for slow mornings.",
+  "post_content": "<p class=\"tf-lead\">A single-cup stoneware dripper for slow mornings and better coffee.</p><div class=\"tf-feature\"><img src=\"{assets}/morning-coffee.jpg\" width=\"1600\" height=\"2844\" alt=\"A cup of coffee on a wooden table by a window\" loading=\"lazy\" decoding=\"async\"><div><h3>Slow down</h3><p>Stoneware holds heat, so the water stays at the right temperature as it passes through the grounds. It fits standard #2 paper filters.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Material</strong> Salt-glazed stoneware</li><li><strong>Filters</strong> Standard #2</li><li><strong>Makes</strong> One or two cups</li></ul><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/saltglaze-pour-over.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple",
+   "stock_availability": "in-stock",
+   "min_price": "3600",
+   "max_price": "3600"
+  },
+  "variants": [
+   {
+    "variation_title": "Saltglaze Pour-Over",
+    "item_price": "3600",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    }
+   }
+  ]
+ },
+ {
+  "_slug": "morning-tide-coffee",
+  "categories": [
+   "Coffee"
+  ],
+  "post_title": "Morning Tide Coffee",
+  "post_excerpt": "Our house blend: chocolate, toasted almond and a bright citrus finish.",
+  "post_content": "<p class=\"tf-lead\">Our house blend: medium-roasted Brazilian and Ethiopian beans with notes of milk chocolate, toasted almond and orange zest.</p><div class=\"tf-feature\"><img src=\"{assets}/morning-tide-coffee-ground.jpg\" width=\"1289\" height=\"1600\" alt=\"A scoop of ground coffee in front of the bag\" loading=\"lazy\" decoding=\"async\"><div><h3>Choose your grind</h3><p>Whole bean for the freshest cup, or ground for filter or espresso. We roast weekly and ship within days.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Origin</strong> Brazil and Ethiopia</li><li><strong>Roast</strong> Medium</li><li><strong>Weight</strong> 250 g</li><li><strong>Notes</strong> Milk chocolate, toasted almond, orange zest</li></ul><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/morning-tide-coffee.jpg",
+   "{assets}/morning-tide-coffee-ground.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple_variations",
+   "stock_availability": "in-stock",
+   "min_price": "1800",
+   "max_price": "1800"
+  },
+  "variants": [
+   {
+    "variation_title": "Whole bean",
+    "item_price": "1800",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/morning-tide-coffee.jpg"
+    ]
+   },
+   {
+    "variation_title": "Ground for filter",
+    "item_price": "1800",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    },
+    "images": [
+     "{assets}/morning-tide-coffee-ground.jpg"
+    ]
+   },
+   {
+    "variation_title": "Ground for espresso",
+    "item_price": "1800",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    }
+   }
+  ]
+ },
+ {
+  "_slug": "morning-tide-coffee-club",
+  "categories": [
+   "Coffee",
+   "Subscriptions"
+  ],
+  "post_title": "Morning Tide Coffee Club",
+  "post_excerpt": "Fresh-roasted coffee at your door every month. Cancel any time.",
+  "post_content": "<p class=\"tf-lead\">Fresh coffee at your door every month: our house blend and a rotating single origin, roasted the week it ships.</p><div class=\"tf-feature\"><img src=\"{assets}/morning-tide-coffee-club-detail-1.jpg\" width=\"1289\" height=\"1600\" alt=\"Pouring water over a pour-over dripper by a window\" loading=\"lazy\" decoding=\"async\"><div><h3>How it works</h3><p>Choose monthly or every three months. Each box holds two 250 g bags, ships free, and you can cancel any time from your account.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>In each box</strong> Two 250 g bags</li><li><strong>Plans</strong> Monthly, or every 3 months</li><li><strong>Shipping</strong> Free on every box</li><li><strong>Cancel</strong> Any time, from your account</li></ul>",
+  "gallery": [
+   "{assets}/morning-tide-coffee-club.jpg",
+   "{assets}/morning-tide-coffee-club-detail-1.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple_variations",
+   "stock_availability": "in-stock",
+   "min_price": "3200",
+   "max_price": "8600"
+  },
+  "variants": [
+   {
+    "variation_title": "Monthly",
+    "item_price": "3200",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "subscription",
+    "other_info": {
+     "payment_type": "subscription",
+     "times": 0,
+     "signup_fee": 0,
+     "free_shipping": "yes",
+     "repeat_interval": "monthly"
+    },
+    "images": [
+     "{assets}/morning-tide-coffee-club.jpg"
+    ]
+   },
+   {
+    "variation_title": "Every 3 months",
+    "item_price": "8600",
+    "compare_price": "9600",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "subscription",
+    "other_info": {
+     "payment_type": "subscription",
+     "times": 0,
+     "signup_fee": 0,
+     "free_shipping": "yes",
+     "repeat_interval": "quarterly"
+    },
+    "images": [
+     "{assets}/morning-tide-coffee-club.jpg"
+    ]
+   }
+  ]
+ },
+ {
+  "_slug": "weekend-by-the-sea-bundle",
+  "categories": [
+   "Gifts"
+  ],
+  "post_title": "Weekend by the Sea Bundle",
+  "post_excerpt": "A Tide Mug, a Salt Turkish Towel, a bag of coffee and a Low Tide candle, gift-wrapped.",
+  "post_content": "<p class=\"tf-lead\">Everything for a slow weekend, gift-wrapped with a handwritten note.</p><div class=\"tf-feature\"><img src=\"{assets}/tide-mug-sea.jpg\" width=\"1289\" height=\"1600\" alt=\"The sea glaze Tide Mug\" loading=\"lazy\" decoding=\"async\"><div><h3>What is inside</h3><p>A Tide Mug in the sea glaze, a Salt Turkish Towel in sand, a bag of Morning Tide Coffee and a Low Tide Candle. Together they cost less than apart.</p></div></div><h3>In the bundle</h3><ul class=\"tf-specs\"><li><strong>Tide Mug</strong> Sea glaze</li><li><strong>Salt Turkish Towel</strong> Sand</li><li><strong>Morning Tide Coffee</strong> Whole bean, 250 g</li><li><strong>Low Tide Candle</strong> Low Tide scent</li></ul><h3>Shipping</h3><p>Flat $6 shipping on every order, packed in recycled paper.</p>",
+  "gallery": [
+   "{assets}/weekend-by-the-sea-bundle.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "physical",
+   "manage_stock": "0",
+   "variation_type": "simple",
+   "stock_availability": "in-stock",
+   "min_price": "11900",
+   "max_price": "11900"
+  },
+  "variants": [
+   {
+    "variation_title": "Weekend by the Sea Bundle",
+    "item_price": "11900",
+    "compare_price": "13800",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "physical",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    }
+   }
+  ]
+ },
+ {
+  "_slug": "tidewell-kitchen-recipe-book",
+  "categories": [
+   "Digital"
+  ],
+  "post_title": "Tidewell Kitchen: Recipe Book",
+  "post_excerpt": "32 simple coastal recipes as a beautifully laid-out PDF.",
+  "post_content": "<p class=\"tf-lead\">Thirty-two simple coastal recipes for long lunches and slow evenings, laid out beautifully as a PDF.</p><div class=\"tf-feature\"><img src=\"{assets}/beach-picnic.jpg\" width=\"1600\" height=\"1067\" alt=\"A striped beach towel with watermelon slices\" loading=\"lazy\" decoding=\"async\"><div><h3>Inside the book</h3><p>Grilled fish, bright salads, breads and a handful of good desserts, each with a full-page photo. Read it on any screen or print it at home.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Format</strong> PDF, A4 and US Letter</li><li><strong>Pages</strong> 64</li><li><strong>Delivery</strong> Instant download after checkout</li></ul>",
+  "gallery": [
+   "{assets}/tidewell-kitchen-recipe-book.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "digital",
+   "manage_stock": "0",
+   "variation_type": "simple",
+   "stock_availability": "in-stock",
+   "min_price": "1500",
+   "max_price": "1500"
+  },
+  "variants": [
+   {
+    "variation_title": "Tidewell Kitchen: Recipe Book",
+    "item_price": "1500",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "digital",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    }
+   }
+  ]
+ },
+ {
+  "_slug": "coastal-light-presets",
+  "categories": [
+   "Digital"
+  ],
+  "post_title": "Coastal Light Presets",
+  "post_excerpt": "Twelve photo presets for soft, sunlit seaside photos.",
+  "post_content": "<p class=\"tf-lead\">Twelve photo presets that give your pictures the soft, sunlit look of our catalogue.</p><div class=\"tf-feature\"><img src=\"{assets}/sheets-by-the-ocean.jpg\" width=\"1600\" height=\"1200\" alt=\"Linen drying by the sea on a bright day\" loading=\"lazy\" decoding=\"async\"><div><h3>Made for sea light</h3><p>Tuned for bright coastal light, overcast mornings and golden evenings. Each preset is a starting point: lower the strength to taste.</p></div></div><h3>Details</h3><ul class=\"tf-specs\"><li><strong>Works with</strong> Lightroom desktop and mobile</li><li><strong>Files</strong> .xmp and .dng</li><li><strong>Delivery</strong> Instant download after checkout</li></ul>",
+  "gallery": [
+   "{assets}/coastal-light-presets.jpg"
+  ],
+  "detail": {
+   "fulfillment_type": "digital",
+   "manage_stock": "0",
+   "variation_type": "simple",
+   "stock_availability": "in-stock",
+   "min_price": "1900",
+   "max_price": "1900"
+  },
+  "variants": [
+   {
+    "variation_title": "Coastal Light Presets",
+    "item_price": "1900",
+    "compare_price": "0",
+    "stock_status": "in-stock",
+    "manage_stock": "0",
+    "fulfillment_type": "digital",
+    "payment_type": "onetime",
+    "other_info": {
+     "payment_type": "onetime"
+    }
+   }
+  ]
+ }
+]

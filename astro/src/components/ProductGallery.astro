@@ -79,8 +79,8 @@ const ownStart = first && first.own ? start.id : null;
 </div>
 
 <script>
-  import '../image-fallback.js';
-  import { showImage, showVariant } from './gallery.js';
+  import '@fluent-cart/elements/image-fallback';
+  import { previewVariant, showImage, showVariant } from './gallery.js';
 
   // A thumbnail shows its image; it does not change the variant
   document.addEventListener('click', (event) => {
@@ -109,5 +109,12 @@ const ownStart = first && first.own ? start.id : null;
   document.addEventListener('fct:variant-change', (event) => {
     const { productId, variantId } = (event as CustomEvent).detail;
     document.querySelectorAll(`.fct-product-gallery[data-product-id="${productId}"]`).forEach((gallery) => showVariant(gallery, variantId));
+  });
+
+  // The picker is about to choose a variant: start loading its picture now (a hidden figure's lazy image
+  // would otherwise load only once shown, leaving an empty frame for a moment)
+  document.addEventListener('fct:variant-preview', (event) => {
+    const { productId, variantId } = (event as CustomEvent).detail;
+    document.querySelectorAll(`.fct-product-gallery[data-product-id="${productId}"]`).forEach((gallery) => previewVariant(gallery, variantId));
   });
 </script>

@@ -6,8 +6,8 @@ import { installDom, json, routeFetch, settle } from './dom.mjs';
 import { checkoutCart, checkoutRoutes } from './checkout-fixtures.mjs';
 
 const { document } = installDom();
-const { getClient } = await import('../src/client.js');
-await import('../src/elements/checkout.js');
+const { getClient } = await import('../../elements/src/client.js');
+await import('../../elements/src/elements/checkout.js');
 
 const SNAPSHOT = new URL('./snapshots/checkout-plain.html', import.meta.url);
 
@@ -135,7 +135,7 @@ test('with parts, a refused order moves focus to the first invalid field in page
 
 test('<fct-order-summary> alone shows the cart lines and totals', async () => {
   // loadCart() runs once per page; this test file already ran it, so set the cart directly
-  const { $cart } = await import('../src/stores/cart.js');
+  const { $cart } = await import('../../elements/src/stores/cart.js');
   $cart.set(checkoutCart());
   document.body.innerHTML = '<fct-order-summary heading="Your order"></fct-order-summary>';
   await settle(10);
@@ -151,7 +151,7 @@ test('<fct-order-summary> alone shows the cart lines and totals', async () => {
 
 test('Pay shows the amount due and follows a changed total', async () => {
   const { element } = await mount();
-  const { $cart } = await import('../src/stores/cart.js');
+  const { $cart } = await import('../../elements/src/stores/cart.js');
   assert.equal(element.querySelector('.fct-pay').textContent, 'Pay $65.00');
 
   const cart = checkoutCart();
@@ -163,7 +163,7 @@ test('Pay shows the amount due and follows a changed total', async () => {
 });
 
 test('cart, manifest and rates start together, and a manifest with checkout_mode needs no GET store', async () => {
-  const { getClient: client } = await import('../src/client.js');
+  const { getClient: client } = await import('../../elements/src/client.js');
   client().tokenStore.set('cart_token', 'tok');
   const routes = checkoutRoutes();
   const manifest = { ...routes['GET checkout/manifest'], checkout_mode: 'headless' };
@@ -175,7 +175,7 @@ test('cart, manifest and rates start together, and a manifest with checkout_mode
     return json(200, body);
   };
   // loadCart() runs once per page, and an earlier test changed the cart: start from the fixture
-  const { $cart } = await import('../src/stores/cart.js');
+  const { $cart } = await import('../../elements/src/stores/cart.js');
   $cart.set(checkoutCart());
   const calls = routeFetch({
     ...routes,
@@ -199,7 +199,7 @@ test('cart, manifest and rates start together, and a manifest with checkout_mode
 });
 
 test('with no cart token the checkout says the cart is empty and asks the store nothing more', async () => {
-  const { getClient: client } = await import('../src/client.js');
+  const { getClient: client } = await import('../../elements/src/client.js');
   client().tokenStore.remove('cart_token');
   const calls = routeFetch(checkoutRoutes());
   document.body.innerHTML = '<fct-checkout></fct-checkout>';
@@ -213,7 +213,7 @@ test('with no cart token the checkout says the cart is empty and asks the store 
 });
 
 test('preload-gateway="stripe" preloads Stripe.js before the API answers, without running it', async () => {
-  const { getClient: client } = await import('../src/client.js');
+  const { getClient: client } = await import('../../elements/src/client.js');
   client().tokenStore.set('cart_token', 'tok');
   let release;
   const gate = new Promise((resolve) => (release = resolve));
@@ -316,8 +316,8 @@ test('payment-view: the store setting by default, the attribute wins, and logos 
 });
 
 test('<fct-order-summary coupon> holds one open coupon field, kept across cart changes; coupon="collapsed" hides it behind a link', async () => {
-  await import('../src/elements/index.js');
-  const { $cart } = await import('../src/stores/cart.js');
+  await import('../../elements/src/elements/index.js');
+  const { $cart } = await import('../../elements/src/stores/cart.js');
   $cart.set(checkoutCart());
   document.body.innerHTML = '<fct-order-summary coupon="collapsed"></fct-order-summary>';
   await settle(5);
@@ -380,7 +380,7 @@ test('a cart that ships nothing shows the required billing fields and keeps the 
 });
 
 test('the summary bar shows the total and opens the summary in place', async () => {
-  const { $cart } = await import('../src/stores/cart.js');
+  const { $cart } = await import('../../elements/src/stores/cart.js');
   $cart.set(checkoutCart());
   document.body.innerHTML = '<fct-order-summary-toggle for="sum"></fct-order-summary-toggle><div id="sum"></div>';
   await settle(3);
@@ -394,7 +394,7 @@ test('the summary bar shows the total and opens the summary in place', async () 
 });
 
 test('the order summary says what a subscription charges after today', async () => {
-  const { $cart } = await import('../src/stores/cart.js');
+  const { $cart } = await import('../../elements/src/stores/cart.js');
   $cart.set(checkoutCart());
   document.body.innerHTML = '<fct-order-summary></fct-order-summary>';
   await settle(3);
@@ -402,7 +402,7 @@ test('the order summary says what a subscription charges after today', async () 
 });
 
 test('the order summary never prints "null" for a piece it leaves out', async () => {
-  const { $cart } = await import('../src/stores/cart.js');
+  const { $cart } = await import('../../elements/src/stores/cart.js');
   const cart = checkoutCart();
   $cart.set({ ...cart, lines: cart.lines.slice(0, 1) });
   document.body.innerHTML = '<fct-order-summary></fct-order-summary>';
@@ -565,7 +565,7 @@ test('the store country comes before the browser region', async () => {
 });
 
 test('a settled card box has no fixed height and no clip, only a minimum of its settled height', async () => {
-  const { releaseCardBox } = await import('../src/elements/checkout.js');
+  const { releaseCardBox } = await import('../../elements/src/elements/checkout.js');
   document.body.innerHTML = '<div class="fct-payment-element" data-gateway="stripe" data-loading></div>';
   const box = document.querySelector('.fct-payment-element');
   box.getBoundingClientRect = () => ({ height: 147 });

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installDom } from './dom.mjs';
-import { sameImage, showImage, showVariant, variantTargets } from '../src/components/gallery.js';
+import { previewVariant, sameImage, showImage, showVariant, variantTargets } from '../src/components/gallery.js';
 
 const { document } = installDom();
 const img = (id, file) => ({ id, url: `https://store.example.test/wp-content/uploads/2026/12/${file}`, sizes: [] });
@@ -69,4 +69,19 @@ test('a thumbnail shows its image after a variant image of its own', () => {
   showImage(root, { index: 0 });
   assert.deepEqual(shown(), ['0']);
   assert.deepEqual(current(), ['0']);
+});
+
+test('previewVariant starts loading the picture a variant would show: a gallery image or its own figure', () => {
+  document.body.innerHTML = `<div class="fct-product-gallery" data-variant-targets='{"1":{"index":1},"2":{"own":true}}'>
+    <figure data-part="main" data-index="0"><img loading="eager"></figure>
+    <figure data-part="main" data-index="1" hidden><img loading="lazy"></figure>
+    <figure data-part="main" data-variant-id="2" hidden><img loading="lazy"></figure>
+  </div>`;
+  const gallery = document.querySelector('.fct-product-gallery');
+  previewVariant(gallery, 1);
+  assert.equal(gallery.querySelector('[data-index="1"] img').getAttribute('loading'), 'eager');
+  assert.equal(gallery.querySelector('[data-variant-id="2"] img').getAttribute('loading'), 'lazy', 'only the previewed one');
+  previewVariant(gallery, 2);
+  assert.equal(gallery.querySelector('[data-variant-id="2"] img').getAttribute('loading'), 'eager');
+  previewVariant(gallery, 99);
 });

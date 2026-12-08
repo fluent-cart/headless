@@ -1,0 +1,51 @@
+---
+/**
+ * Questions and answers, grouped: each group an h2 (h3 under another heading) and its items as
+ * <details> (no script; several can be open). On wide screens a sticky list of the groups links to
+ * them. FAQPage JSON-LD with every question and answer as plain text. Answers are plain text with
+ * Markdown links: [text](https://… or /path).
+ */
+interface Item { q: string; a: string }
+interface Props { title: string; intro?: string; groups: { title: string; items: Item[] }[]; first?: boolean }
+const { title, intro, groups, first = false } = Astro.props;
+
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** Plain text with [text](url) links; nothing else is HTML */
+const answerHtml = (text: string) => escape(text).replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]*)\)/g, (_, label, href) => `<a href="${href}">${label}</a>`);
+const plain = (text: string) => text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+const Heading = first ? 'h1' : 'h2';
+const GroupHeading = first ? 'h2' : 'h3';
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: groups.flatMap((group) => group.items.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: plain(item.a) } }))),
+};
+---
+<section class="tf-section tf-faq">
+  <div class="tf-faq-head">
+    <Heading>{title}</Heading>
+    {intro && <p>{intro}</p>}
+  </div>
+  <div class="tf-faq-body" data-topics={groups.length > 1 ? '' : undefined}>
+    {groups.length > 1 && (
+      <nav class="tf-faq-topics" aria-label="FAQ topics">
+        <ul>{groups.map((group) => <li><a href={`#faq-${slug(group.title)}`}>{group.title}</a></li>)}</ul>
+      </nav>
+    )}
+    <div class="tf-faq-groups">
+      {groups.map((group) => (
+        <section class="tf-faq-group" id={`faq-${slug(group.title)}`} aria-labelledby={`faq-${slug(group.title)}-title`}>
+          <GroupHeading id={`faq-${slug(group.title)}-title`}>{group.title}</GroupHeading>
+          {group.items.map((item) => (
+            <details class="tf-faq-item">
+              <summary>{item.q}</summary>
+              <div class="tf-faq-answer" set:html={answerHtml(item.a)} />
+            </details>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+</section>

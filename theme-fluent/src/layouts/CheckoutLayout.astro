@@ -1,35 +1,43 @@
 ---
 /**
- * A focused checkout frame: the store name, "Secure checkout" and a way back to
- * the cart; no shop navigation or footer. Same preset tokens as the theme; the
- * demo's ?preset= switch is left out here, so the checkout carries no theme
- * script at all. `bare` drops the header (the split layout has its own panel).
+ * A focused checkout frame: the store's logo or name, "Secure checkout" and a way
+ * back to the cart; no shop navigation or footer. The same brand as the store:
+ * theme.preset, a brand overlay's brand.css (FCT_THEME_DIR), theme.logo and
+ * theme.preload. The demo's ?preset= switch is left out here, so the checkout
+ * carries no theme script at all. `bare` drops the header (the split layout has
+ * its own panel).
  */
 import '@fluent-cart/astro/theme.css';
 import '../styles/presets/plain.css';
 import '../styles/presets/bold.css';
 import '../styles/presets/luxe.css';
 import '../styles/theme.css';
+// A brand overlay's tokens and fonts, as on every other page; empty without an overlay
+import 'virtual:theme-overlay/brand.css';
+import { theme } from '../config';
 import { storeInfo } from '../lib/store';
 
 interface Props { title: string; bare?: boolean }
 const { title, bare = false } = Astro.props;
 const info = await storeInfo();
+const logoSrc = theme.logo ? theme.logo.src ?? info.logo : null;
+const logo = theme.logo && logoSrc ? { ...theme.logo, src: logoSrc } : null;
 ---
 <!doctype html>
-<html lang="en" data-preset="plain" data-theme="light">
+<html lang="en" data-preset={theme.preset} data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <!-- A per-visitor page: out of search results -->
     <meta name="robots" content="noindex" />
+    {theme.preload.map((item) => <link rel="preload" href={item.href} as={item.as} type={item.type} crossorigin={item.as === 'font' ? 'anonymous' : undefined} />)}
   </head>
   <body>
     {!bare && (
       <header class="tf-checkout-header">
         <div class="tf-checkout-inner">
-          <a class="tf-brand" href="/">{info.name}</a>
+          <a class="tf-brand" href="/">{logo ? <img class="tf-brand-logo" src={logo.src} width={logo.width} height={logo.height} alt={logo.alt ?? info.name} /> : info.name}</a>
           <span class="tf-secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg><span>Secure checkout</span></span>
           <button type="button" class="tf-checkout-back" data-fct-cart-open>Back to cart</button>
         </div>

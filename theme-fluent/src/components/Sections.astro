@@ -1,0 +1,41 @@
+---
+/**
+ * A list of sections, in order: the home page (src/config/home.ts or a brand overlay's home.ts) and
+ * content pages with `sections` in their frontmatter. Same types everywhere (HomeSection).
+ */
+import Hero from '../sections/Hero.astro';
+import FeaturedCollection from '../sections/FeaturedCollection.astro';
+import CollectionTiles from '../sections/CollectionTiles.astro';
+import ImageWithText from '../sections/ImageWithText.astro';
+import Testimonials from '../sections/Testimonials.astro';
+import LogoStrip from '../sections/LogoStrip.astro';
+import Newsletter from '../sections/Newsletter.astro';
+import Countdown from '../sections/Countdown.astro';
+import Statement from '../sections/Statement.astro';
+import Steps from '../sections/Steps.astro';
+import Faq from '../sections/Faq.astro';
+import type { HomeSection } from '../config';
+import { catalog, collectionsOf } from '../lib/catalog';
+
+interface Props { sections: HomeSection[]; where?: string }
+const { sections, where = 'home.ts' } = Astro.props;
+const products = await catalog();
+const collections = collectionsOf(products);
+---
+{sections.map((section, index) => {
+  switch (section.type) {
+    case 'hero': return <Hero {...section} products={products} />;
+    case 'featured-collection': return <FeaturedCollection {...section} products={products} />;
+    case 'collection-tiles': return <CollectionTiles {...section} collections={collections} />;
+    case 'image-with-text': return <ImageWithText {...section} products={products} />;
+    case 'testimonials': return <Testimonials {...section} products={products} />;
+    case 'logo-strip': return <LogoStrip {...section} />;
+    case 'newsletter': return <Newsletter {...section} />;
+    case 'countdown': return <Countdown {...section} />;
+    case 'statement': return <Statement {...section} />;
+    case 'steps': return <Steps {...section} />;
+    // First on a page: its title is the page's h1
+    case 'faq': return <Faq {...section} first={index === 0} />;
+    default: throw new Error(`${where}: unknown section type "${(section as { type: string }).type}"`);
+  }
+})}

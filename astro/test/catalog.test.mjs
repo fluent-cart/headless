@@ -37,13 +37,15 @@ test('every element file that defines <fct-*> tags is listed, and every token', 
   for (const tag of ['fct-cart', 'fct-checkout', 'fct-account-orders', 'fct-customer-menu', 'fct-search', 'fct-sign-in', 'fct-receipt']) {
     assert.ok(tags.includes(tag), tag);
   }
-  const css = readFileSync(new URL('../src/theme.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../../elements/src/theme.css', import.meta.url), 'utf8');
   for (const token of ['--fct-accent', '--fct-surface', '--fct-sale', '--fct-section-gap']) {
     assert.ok(css.includes(token + ':') && catalog.tokens.includes(token), token);
   }
 });
 
-test('the catalog files ship in the package and init copies them (skills folder)', () => {
-  assert.ok(pkg.files.includes('agents'));
+test('the catalog files ship with the guide in the fluent-cart package, and init copies them (skills folder)', () => {
+  // Moved on purpose in 0.2.0: the guide and the command are in the fluent-cart package, not in the kit
+  const cli = JSON.parse(readFileSync(new URL('../../fluent-cart/package.json', import.meta.url), 'utf8'));
+  assert.ok(cli.files.includes('agents'));
   assert.deepEqual(readdirSync(CATALOG_DIR).sort(), ['SKILL.md', 'components.json', 'components.md']);
 });

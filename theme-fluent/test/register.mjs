@@ -9,7 +9,7 @@ process.env.FCT_SITE_URL = 'http://localhost:4321';
 
 register('data:text/javascript,' + encodeURIComponent(`
 export async function resolve(specifier, context, next) {
-  if (specifier === 'virtual:fluent-cart/config') {
+  if ((specifier === 'virtual:fluent-cart/config' || specifier === '#fluent-cart/config')) {
     return { url: 'data:text/javascript,' + encodeURIComponent("export default { storeUrl: 'https://shop.example.com', storeKey: 'k', fetch: (...args) => globalThis.fctFetch(...args) };"), shortCircuit: true };
   }
   return next(specifier, context);

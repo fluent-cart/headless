@@ -102,7 +102,7 @@ test('steps: the classic columns, three labelled sections in order, Pay in the l
 
 test('steps CSS: before the steps script marks the checkout, steps 2 and 3 do not show (nothing jumps when it starts)', async () => {
   const { readFileSync } = await import('node:fs');
-  const css = readFileSync(new URL('../src/theme.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../../elements/src/theme.css', import.meta.url), 'utf8');
   assert.match(css, /:where\(\.fct-checkout-steps:not\(\[data-step-current\]\) section\[data-step\]:not\(\[data-step='1'\]\)\) \{ display: none; \}/);
 });
 
@@ -113,7 +113,7 @@ test('the checkout marks an empty cart before the first paint (no cart cookie), 
   assert.match(inline[1], /fct_cart_token=/);
   assert.match(inline[1], /setAttribute\('data-empty', ''\)/);
   // The empty rules come after the loading rules they override (same, zero specificity)
-  const css = readFileSync(new URL('../src/theme.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../../elements/src/theme.css', import.meta.url), 'utf8');
   const loading = css.indexOf("[data-loading]) > [data-part='main']) { position: relative; min-height: 100svh; }");
   const empty = css.indexOf(".fct-checkout-columns[data-empty] > [data-part='main']) { min-height: 8rem; }");
   assert.ok(loading > 0 && empty > loading);

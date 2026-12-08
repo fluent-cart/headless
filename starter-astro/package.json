@@ -11,12 +11,13 @@
   },
   "dependencies": {
     "@astrojs/node": "11.1.12",
-    "@fluent-cart/astro": "0.1.0",
-    "@fluent-cart/storefront": "0.1.0",
+    "@fluent-cart/astro": "0.2.0",
+    "@fluent-cart/storefront": "0.2.0",
     "astro": "7.4.13"
   },
   "devDependencies": {
     "@astrojs/sitemap": "3.7.7",
-    "@playwright/test": "1.65.1"
+    "@playwright/test": "1.65.1",
+    "fluent-cart": "0.2.0"
   }
 }

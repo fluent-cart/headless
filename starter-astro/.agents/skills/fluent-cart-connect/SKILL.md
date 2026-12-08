@@ -2,7 +2,7 @@
 name: fluent-cart-connect
 description: Connect an Astro site to a FluentCart store, or fix the connection. Use when setting FCT_STORE_URL or FCT_STORE_KEY, when the site shows no products, when an API call fails with invalid_store_key, origin_not_allowed, storefront_disabled or rest_no_route, when deploying to a new domain, or when setting up rebuilds on product changes.
 ---
-<!-- Written by @fluent-cart/astro 0.1.0 (npx @fluent-cart/astro init). The next init replaces this file. Put your own rules in AGENTS.md outside the FluentCart section, or in a skill folder of your own; or remove this line to keep your edits here. -->
+<!-- Written by fluent-cart 0.2.0 (npx fluent-cart init). The next init replaces this file. Put your own rules in AGENTS.md outside the FluentCart section, or in a skill folder of your own; or remove this line to keep your edits here. -->
 
 # Connect the site to the store
 
@@ -36,8 +36,8 @@ The store key is public: it ends up in the browser bundle. It identifies the sto
 ## Test the connection
 
 ```sh
-npx @fluent-cart/astro check --only api                      # as http://localhost:4321
-npx @fluent-cart/astro check --only api --origin https://shop.example.com
+npx fluent-cart check --only api                      # as http://localhost:4321
+npx fluent-cart check --only api --origin https://shop.example.com
 ```
 
 It prints the store's host and the answer, never the key.

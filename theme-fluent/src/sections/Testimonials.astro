@@ -31,7 +31,7 @@ for (const product of reviewed) {
           <figure>
             {quote.rating != null && <span class="tf-stars" aria-label={`${quote.rating} out of 5`}>{'★'.repeat(Math.round(quote.rating))}</span>}
             <blockquote>{quote.text}</blockquote>
-            <figcaption>{quote.author}{quote.verified && ' · Verified buyer'} · <span>{quote.product}</span></figcaption>
+            <figcaption>{quote.author}{quote.verified && ' · Verified buyer'}<span data-part="product">on {quote.product}</span></figcaption>
           </figure>
         </li>
       ))}

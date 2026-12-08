@@ -2,7 +2,7 @@
 name: fluent-cart-design
 description: Design the look of a FluentCart Astro store - colours, type, spacing, dark mode, and which component variants to use - so it looks distinct and polished without fighting the kit. Use when asked to make the store beautiful, match a brand, restyle a page, pick variants for a kind of store, or when custom CSS is not taking effect.
 ---
-<!-- Written by @fluent-cart/astro 0.1.0 (npx @fluent-cart/astro init). The next init replaces this file. Put your own rules in AGENTS.md outside the FluentCart section, or in a skill folder of your own; or remove this line to keep your edits here. -->
+<!-- Written by fluent-cart 0.2.0 (npx fluent-cart init). The next init replaces this file. Put your own rules in AGENTS.md outside the FluentCart section, or in a skill folder of your own; or remove this line to keep your edits here. -->
 
 # Design the store
 
@@ -72,7 +72,7 @@ Keep one card variant per grid, two at most per page. Use one accent colour; pic
 
 Do not copy another store's or theme's design, CSS, images, icons, copy, names or logo. Use the store's own images and brand.
 
-Run `npx @fluent-cart/astro check --only css` after styling. It reads `.css` files and `<style>` blocks under `src/` and warns about:
+Run `npx fluent-cart check --only css` after styling. It reads `.css` files and `<style>` blocks under `src/` and warns about:
 
 - a colour value (`#hex`, `rgb()`, `hsl()`, `oklch()` and the like) outside a custom property: `--brand: #123456` and `var(--fct-text, #111)` are fine; `color: #111` is not. Keywords (`transparent`, `currentColor`, `inherit`) and `color-mix()` of tokens are fine. Named colours (`white`) and inline `style="…"` attributes are not checked: use tokens there too;
 - `!important`;

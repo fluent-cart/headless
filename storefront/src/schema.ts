@@ -975,6 +975,26 @@ export interface components {
             /** @description Billing terms for a subscription variant, null otherwise. */
             subscription: components["schemas"]["SubscriptionTerms"] | null;
             image: components["schemas"]["Image"] | null;
+            /**
+             * @description This variant's choice for each of the product's options, as option slug → value slug,
+             *     e.g. {"colour": "sand", "size": "s"}. An empty object when the product has no options.
+             */
+            options: {
+                [key: string]: string;
+            };
+        };
+        /**
+         * @description An option of an advanced-variations product (e.g. Colour), with the values its variants use,
+         *     in the product's own order. Slugs are stable: group-<id> / term-<id> when the store's own are
+         *     empty or repeated.
+         */
+        ProductOption: {
+            name: string;
+            slug: string;
+            values: {
+                name: string;
+                slug: string;
+            }[];
         };
         CollectionRef: {
             id: number;
@@ -1021,6 +1041,12 @@ export interface components {
                 max: components["schemas"]["Money"];
             } | null;
             default_variant_id: number | null;
+            /**
+             * @description The product's options (advanced variations), in its own order. Each variant's `options`
+             *     names its value of each. Empty for other products, and when the variants do not each have
+             *     one value of every option (then list the variants as they are).
+             */
+            options: components["schemas"]["ProductOption"][];
             images: components["schemas"]["Image"][];
             /** @description Active variants in the store's order. */
             variants: components["schemas"]["Variant"][];

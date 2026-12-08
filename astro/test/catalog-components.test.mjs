@@ -269,3 +269,15 @@ test('VariantPicker swatches: a variant with its own picture shows it in its chi
   assert.equal(count(await render('VariantPicker', { product: two }), 'option-swatch'), 0);
   assert.match(await render('ProductInfo', { product: two, swatches: true }), /data-part="option-swatch"/);
 });
+
+test('ProductDescription loads its pictures lazily unless the HTML says how', async () => {
+  const html = await render('ProductDescription', { product: product({ description: '<figure><img src="/a.jpg" alt="A" width="800" height="600"><figcaption>A</figcaption></figure><img loading="eager" src="/b.jpg" alt="B">' }) });
+  assert.match(html, /<img loading="lazy" decoding="async" src="\/a\.jpg" alt="A" width="800" height="600">/);
+  assert.match(html, /<img loading="eager" src="\/b\.jpg" alt="B">/);
+});
+
+test('ProductInfo: pickerLabel names the variant list', async () => {
+  const two = product({ variants: [product().variants[0], { ...product().variants[0], id: 999, title: 'Ink' }] });
+  assert.match(await render('ProductInfo', { product: two, pickerLabel: 'Glaze' }), /<legend data-part="label">Glaze<\/legend>/);
+  assert.match(await render('ProductInfo', { product: two }), /<legend data-part="label">Option<\/legend>/);
+});

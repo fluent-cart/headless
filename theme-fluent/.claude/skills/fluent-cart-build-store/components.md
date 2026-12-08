@@ -1,6 +1,6 @@
-# @fluent-cart/astro 0.1.0: components, elements and tokens
+# @fluent-cart/astro 0.2.0: components, elements and tokens
 
-<!-- Generated from the kit source by npx @fluent-cart/astro init. Do not edit: the next init replaces it. -->
+<!-- Generated from the kit source by npx fluent-cart init. Do not edit: the next init replaces it. -->
 
 Every component's import, props (type, default, note), slots and `data-part` names; every `<fct-*>` element; every token. The same data as JSON: `components.json`. What each variant looks like: the kit README ("Design variants").
 
@@ -344,6 +344,7 @@ The buy box of a product page: collections, title, rating, price, short descript
 | `showSavings` | `boolean` | `false` |  |
 | `headingLevel` | `1 \| 2 \| 3` | `1` | The title's level (default 1); 2 when a page shows more than one buy box |
 | `pickerName` | `string` |  | The variant radio group's name, when a page has two pickers of the same product |
+| `pickerLabel` | `string` |  | The variant list's legend ("Colour", "Size"…); default "Option" ("Plan" for plans). Options products name each option themselves |
 | `stickyBar` | `boolean` | `true` | The phone's sticky buy bar (default true); off where a page shows several buy boxes |
 
 Slots: `default`.
@@ -415,9 +416,16 @@ Product search: a form that submits to the search page and, with JavaScript, sho
 | `placeholder` | `string` | `'Search products'` |  |
 | `limit` | `number` | `6` | Results in the dropdown |
 | `collapsible` | `boolean` | `false` |  |
+| `dialog` | `boolean` | `false` | A modal search panel opened by an icon (see above) |
 | `value` | `string` | `''` | The current query, e.g. on the search page |
+| `popular` | `string[]` | `[]` | dialog: searches offered before typing, and when nothing matches |
+| `links` | `Link[]` | `[]` | dialog: links shown before typing, e.g. the top collections |
+| `linksTitle` | `string` | `'Collections'` |  |
+| `featured` | `Product[]` | `[]` | dialog: products shown before typing (up to 4) |
+| `featuredTitle` | `string` | `'Featured'` |  |
+| `suggestions` | `(Link & { group: string })[]` | `[]` | dialog: pages matched by name as the shopper types, grouped by group (e.g. Collections, Journal) |
 
-Parts (`data-part`): `close`, `form`, `input`, `panel`, `results`, `status`, `toggle`.
+Parts (`data-part`): `body`, `chip`, `chips`, `clear`, `clear-recent`, `close`, `dialog`, `featured`, `form`, `icon`, `input`, `links`, `panel`, `popular`, `price`, `product`, `recent`, `results`, `sheet`, `skeleton`, `start`, `status`, `suggestions`, `thumb`, `title`, `toggle`.
 
 ### SignIn
 
@@ -440,6 +448,7 @@ The site footer: store name, link columns and a small print line.
 | Prop | Type | Default | Note |
 |---|---|---|---|
 | `name` | `string` | `info?.store.name \|\| 'Store'` |  |
+| `logo` | `{ src: string; width: number; height: number; alt?: string } \| null` |  | A logo with its size, shown instead of the name (no layout shift; CSS height 28px, --fct-footer-logo-height) |
 | `tagline` | `string` |  |  |
 | `columns` | `{ title: string; links: { href: string; label: string }[] }[]` | `[ { title: 'Shop', links: [{ href: '/products', label: 'All products' }, { href: '/checkout', label: 'Checkout' }] }, { title: 'Account', links: [{ href: '/account/sign-in', label: 'Sign in' }, { href: '/account/orders', label: 'Orders' }] }, ]` |  |
 | `smallPrint` | `string` | ``© ${new Date().getFullYear()} ${name}`` |  |
@@ -448,7 +457,7 @@ The site footer: store name, link columns and a small print line.
 
 Slots: `default`.
 
-Parts (`data-part`): `brand`, `column`, `inner`, `links`, `signup`, `small-print`.
+Parts (`data-part`): `brand`, `column`, `inner`, `links`, `logo`, `signup`, `small-print`.
 
 ### StoreHeader
 
@@ -528,19 +537,19 @@ Variant chips as native radio buttons. A sold-out variant is shown but disabled.
 | `variant` | `'chips' \| 'swatches' \| 'image-chips' \| 'select' \| 'plans'` |  |  |
 | `name` | `string` |  |  |
 
-Parts (`data-part`): `label`, `option`, `option-note`, `option-price`, `option-savings`, `option-swatch`, `option-terms`, `option-title`, `options`, `select`.
+Parts (`data-part`): `label`, `option`, `option-group`, `option-note`, `option-price`, `option-savings`, `option-swatch`, `option-terms`, `option-title`, `options`, `select`, `variants`.
 
 ## Elements (browser)
 
 | Tags | Import | Attributes read | Events |
 |---|---|---|---|
-| `<fct-account-dashboard>` `<fct-account-profile>` `<fct-account-addresses>` `<fct-account-orders>` `<fct-account-order>` `<fct-account-downloads>` `<fct-account-subscriptions>` `<fct-account-subscription>` `<fct-account-licenses>` | `@fluent-cart/astro/elements/account` | `heading-level` `sign-in-url` |  |
-| `<fct-checkout>` `<fct-order-summary>` `<fct-order-summary-toggle>` `<fct-checkout-pay>` | `@fluent-cart/astro/elements/checkout` | `coupon` `heading` `hide-label` `label-style` `layout` `payment-view` `preload-gateway` `receipt-url` `show-label` `sign-in-url` |  |
-| `<fct-customer-menu>` | `@fluent-cart/astro/elements/customer-menu` | `sign-in-url` |  |
-| `<fct-add-to-cart>` `<fct-cart>` `<fct-coupon>` `<fct-cart-badge>` | `@fluent-cart/astro/elements` | `checkout-url` `data-fct-product` `quantity` `toggle-label` `variation-id` |  |
-| `<fct-receipt>` | `@fluent-cart/astro/elements/receipt` | `account-url` `continue-url` |  |
-| `<fct-search>` | `@fluent-cart/astro/elements/search` | `data-href` `limit` `min-chars` `product-url` `search-url` |  |
-| `<fct-sign-in>` | `@fluent-cart/astro/elements/sign-in` | `account-url` `redirect` | `fct-signed-in` |
+| `<fct-account-dashboard>` `<fct-account-profile>` `<fct-account-addresses>` `<fct-account-orders>` `<fct-account-order>` `<fct-account-downloads>` `<fct-account-subscriptions>` `<fct-account-subscription>` `<fct-account-licenses>` | (loaded by its component; elements/src/elements/account.js) | `heading-level` `sign-in-url` |  |
+| `<fct-checkout>` `<fct-order-summary>` `<fct-order-summary-toggle>` `<fct-checkout-pay>` | (loaded by its component; elements/src/elements/checkout.js) | `coupon` `heading` `hide-label` `label-style` `layout` `payment-view` `preload-gateway` `receipt-url` `show-label` `sign-in-url` |  |
+| `<fct-customer-menu>` | (loaded by its component; elements/src/elements/customer-menu.js) | `sign-in-url` |  |
+| `<fct-add-to-cart>` `<fct-cart>` `<fct-coupon>` `<fct-cart-badge>` | `@fluent-cart/elements` | `checkout-url` `data-fct-product` `quantity` `toggle-label` `variation-id` |  |
+| `<fct-receipt>` | (loaded by its component; elements/src/elements/receipt.js) | `account-url` `continue-url` |  |
+| `<fct-search>` | (loaded by its component; elements/src/elements/search.js) | `data-href` `data-query` `limit` `min-chars` `product-url` `search-url` |  |
+| `<fct-sign-in>` | (loaded by its component; elements/src/elements/sign-in.js) | `account-url` `redirect` | `fct-signed-in` |
 
 ## Tokens
 

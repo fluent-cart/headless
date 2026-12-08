@@ -1,0 +1,60 @@
+---
+/**
+ * A content page from a brand overlay: <FCT_THEME_DIR>/content/pages/<slug>.md at /<slug>/.
+ * Frontmatter: title, description, image (a wide picture from the overlay's public/), eyebrow, and
+ * sections (the home page's section types, full width, in order). With sections the Markdown body
+ * follows in the prose column; a hero first gives the page its H1, else the page header shows.
+ */
+import { getCollection } from 'astro:content';
+import { sizeImages } from '../../image-size.mjs';
+import { overlayDir, overlayPublicDir } from '../../theme-overlay.mjs';
+import Theme from '../layouts/Theme.astro';
+import Sections from '../components/Sections.astro';
+import { RESERVED, contentFolder } from '../lib/content';
+
+export async function getStaticPaths() {
+  // @ts-ignore: the collection exists only with overlay content
+  const pages: any[] = contentFolder('pages') ? await getCollection('pages') : [];
+  for (const page of pages) {
+    if (RESERVED.includes(page.id)) {
+      throw new Error(`content/pages/${page.id}.md: "${page.id}" is a route of the theme; rename the file.`);
+    }
+  }
+  return pages.map((page) => ({ params: { page: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+// The rendered Markdown, with each public image's size read from its file (no layout shift)
+const html = sizeImages(page.rendered?.html, overlayPublicDir(overlayDir()));
+const sections = page.data.sections ?? [];
+// A hero's first heading, or an FAQ's title, is an h1: then the page needs no header of its own
+const heroFirst = ['hero', 'faq'].includes(sections[0]?.type);
+const hasBody = html.replace(/<[^>]*>/g, '').trim() !== '' || /<img\b/.test(html);
+---
+<Theme title={page.data.title} description={page.data.description} image={page.data.image}>
+  {sections.length > 0 ? (
+    <>
+      {!heroFirst && (
+        <header class="tf-article tf-article-head-only">
+          <div class="tf-article-head">
+            {page.data.eyebrow && <p class="tf-article-meta">{page.data.eyebrow}</p>}
+            <h1>{page.data.title}</h1>
+          </div>
+        </header>
+      )}
+      <Sections sections={sections} where={`content/pages/${page.id}.md`} />
+      {hasBody && <div class="tf-article tf-article-after"><div class="tf-prose" set:html={html} /></div>}
+    </>
+  ) : (
+    <article class="tf-article">
+      <header class="tf-article-head">
+        {page.data.eyebrow && <p class="tf-article-meta">{page.data.eyebrow}</p>}
+        <h1>{page.data.title}</h1>
+      </header>
+      {page.data.image && (
+        <figure class="tf-article-hero"><img src={page.data.image} alt="" loading="eager" fetchpriority="high" /></figure>
+      )}
+      <div class="tf-prose" set:html={html} />
+    </article>
+  )}
+</Theme>

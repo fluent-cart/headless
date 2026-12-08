@@ -1,18 +1,20 @@
 {
   "name": "fluent-cart-packages",
   "private": true,
-  "description": "npm workspace for the FluentCart headless storefront: @fluent-cart/storefront, @fluent-cart/astro, the Astro starter and the theme.",
+  "description": "npm workspace for the FluentCart headless storefront: @fluent-cart/storefront, @fluent-cart/elements, @fluent-cart/astro, the Astro and Next.js starters and the theme.",
   "workspaces": [
     "storefront",
+    "elements",
     "astro",
     "starter-astro",
+    "starter-next",
     "theme-fluent",
     "fluent-cart",
     "create-fluent-cart"
   ],
   "scripts": {
     "build": "npm run build -w storefront && npm run build -w starter-astro",
-    "test": "npm test -w storefront && npm test -w astro && npm test -w theme-fluent && npm test -w starter-astro && npm test -w fluent-cart && npm test -w create-fluent-cart",
+    "test": "npm test -w storefront && npm test -w elements && npm test -w astro && npm test -w theme-fluent && npm test -w starter-astro && npm test -w starter-next && npm test -w fluent-cart && npm test -w create-fluent-cart",
     "verify": "npm run build -w storefront && npm run build -w starter-astro && npm run build -w theme-fluent && node scripts/check-starter-bundle.mjs && node scripts/check-theme-bundle.mjs"
   },
   "license": "MIT"

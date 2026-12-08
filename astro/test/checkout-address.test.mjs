@@ -7,8 +7,8 @@ import { checkoutCart } from './checkout-fixtures.mjs';
 import { astroRenderer } from './render.mjs';
 
 const { document } = installDom();
-const { getClient } = await import('../src/client.js');
-await import('../src/elements/checkout.js');
+const { getClient } = await import('../../elements/src/client.js');
+await import('../../elements/src/elements/checkout.js');
 
 let renderer;
 const markup = {};

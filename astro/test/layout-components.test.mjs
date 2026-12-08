@@ -79,3 +79,12 @@ test('Reviews renders nothing, and no script that fetches, for a product with no
   assert.doesNotMatch(withoutScripts(html), /fct-reviews|Reviews|No reviews/);
   // The bundled script finds no .fct-reviews section, so it asks the store for nothing
 });
+
+test('StoreFooter shows a logo with its size instead of the name, in both looks', async () => {
+  const logo = { src: 'https://store.example.test/logo.png', width: 954, height: 168 };
+  for (const variant of [undefined, 'compact']) {
+    const html = await render('StoreFooter', { name: 'Tidewell', logo, variant });
+    assert.match(html, /<img data-part="logo" src="https:\/\/store\.example\.test\/logo\.png" width="954" height="168" alt="Tidewell"/);
+  }
+  assert.match(await render('StoreFooter', { name: 'Tidewell' }), /<strong>Tidewell<\/strong>/);
+});

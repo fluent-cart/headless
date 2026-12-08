@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// npm create fluent-cart [dir] [create-astro options, e.g. --install --git --yes]
+// npm create fluent-cart [dir] [--template astro|next] [the create tool's options, e.g. --install --git --yes]
 import { run } from '../lib/create.mjs';
 
 try {

@@ -1,0 +1,14 @@
+---
+/** A real sequence (how it is made, how it ships): an ordered list with visible numbers. */
+interface Props { title: string; steps: { heading: string; text: string }[] }
+const { title, steps } = Astro.props;
+const id = `tf-steps-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+<section class="tf-section tf-steps" aria-labelledby={id}>
+  <div class="tf-section-head"><h2 id={id}>{title}</h2></div>
+  <ol>
+    {steps.map((step) => (
+      <li><h3>{step.heading}</h3><p>{step.text}</p></li>
+    ))}
+  </ol>
+</section>

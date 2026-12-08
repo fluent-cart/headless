@@ -16,9 +16,15 @@
  * cards: price per interval, trial, sign-up fee, and "Save N%" against the
  * monthly plan when both prices are known; PlanPicker renders this)
  * name: the radio group's name, when one page has two pickers of the same product
+ *
+ * A product with options (advanced variations: product.options, each variant's options) gets one
+ * group per option instead, e.g. Colour and Size. The default variant's values are chosen at
+ * build time; a value no in-stock variant has with the other choices is disabled. The option whose
+ * values change the picture shows pictures when `swatches` or the swatches / image-chips look is on.
+ * The script finds the variant for the choices and sends the same fct:variant-change event.
  */
 import { formatMoney, startVariant } from './format.js';
-import { intervalUnit } from '../elements/terms.js';
+import { intervalUnit } from '@fluent-cart/elements/terms';
 
 interface Props {
   product: any;
@@ -56,6 +62,28 @@ const saving = (item: any) => {
   const percent = Math.floor((1 - Number(item.price.amount) / months / Number(monthly.price.amount)) * 100);
   return percent > 0 ? percent : 0;
 };
+// Options mode: advanced variations with one value of every option per variant (not for plans)
+const options: any[] = look !== 'plans' && Array.isArray(product.options) ? product.options : [];
+const byOptions = options.length > 0;
+const chosen: Record<string, string> = byOptions ? { ...(selected.options || {}) } : {};
+// A value is available when an in-stock variant has it together with the other current choices
+const available = (slug: string, value: string) => variants.some((item) => item.in_stock && item.options
+  && item.options[slug] === value
+  && options.every((option) => option.slug === slug || item.options[option.slug] === chosen[option.slug]));
+// The option whose values decide the picture: every variant of one value has the same picture, and values differ
+const pictureOf = (slug: string, value: string) => {
+  const urls = new Set(variants.filter((item) => item.options && item.options[slug] === value).map((item) => (item.image ? item.image.url : '')));
+  return urls.size === 1 ? [...urls][0] : '';
+};
+const pictureOption = byOptions ? options.find((option) => {
+  const urls = option.values.map((value: any) => pictureOf(option.slug, value.slug));
+  return urls.every(Boolean) && new Set(urls).size > 1;
+}) : null;
+const imageFor = (slug: string, value: string) => {
+  const item = variants.find((variant) => variant.image && variant.options && variant.options[slug] === value);
+  return item ? item.image : null;
+};
+const variantData = byOptions ? JSON.stringify(variants.map((item) => ({ id: item.id, options: item.options, in_stock: item.in_stock, image: item.image ? item.image.url : null }))) : '';
 const planTerms = (item: any) => {
   const terms: string[] = [];
   if (item.subscription && item.subscription.trial_days) terms.push(`${item.subscription.trial_days}-day free trial`);
@@ -64,7 +92,39 @@ const planTerms = (item: any) => {
   return terms;
 };
 ---
-{variants.length > 1 && (
+{variants.length > 1 && byOptions && (
+  <div class="fct-variant-picker" data-product-id={product.id} data-options data-swatches={swatches || undefined} data-variant={look} {...attributes}>
+    {options.map((option) => (
+      <fieldset data-part="option-group" data-option={option.slug}>
+        <legend data-part="label">{option.name}</legend>
+        {look === 'select' ? (
+          <select data-part="select" name={`${name}-${option.slug}`} aria-label={option.name}>
+            {option.values.map((value: any) => (
+              <option value={value.slug} selected={chosen[option.slug] === value.slug} disabled={!available(option.slug, value.slug)}>{value.name}</option>
+            ))}
+          </select>
+        ) : (
+          <div data-part="options">
+            {option.values.map((value: any) => {
+              const picture = pictures && pictureOption && pictureOption.slug === option.slug ? imageFor(option.slug, value.slug) : null;
+              const free = available(option.slug, value.slug);
+              return (
+                <label data-part="option" title={picture && look === 'swatches' ? value.name : undefined} data-picture={picture ? '' : undefined}>
+                  <input type="radio" name={`${name}-${option.slug}`} value={value.slug} checked={chosen[option.slug] === value.slug} disabled={!free} />
+                  {picture && <img data-part="option-swatch" src={thumb(picture)} alt="" width={look === 'image-chips' ? 64 : 28} height={look === 'image-chips' ? 64 : 28} loading="lazy" />}
+                  <span data-part="option-title" class={picture && look === 'swatches' ? 'fct-visually-hidden' : undefined}>{value.name}</span>
+                  <span data-part="option-note" class="fct-visually-hidden" hidden={free}>Not available</span>
+                </label>
+              );
+            })}
+          </div>
+        )}
+      </fieldset>
+    ))}
+    <script type="application/json" data-part="variants" set:html={variantData} />
+  </div>
+)}
+{variants.length > 1 && !byOptions && (
   <fieldset class="fct-variant-picker" data-product-id={product.id} data-swatches={swatches || undefined} data-variant={look} {...attributes}>
     <legend data-part="label">{label}</legend>
     {look === 'select' ? (
@@ -110,10 +170,38 @@ const planTerms = (item: any) => {
 )}
 
 <script>
+  import { chooseOption, previewOption } from './variant-options.js';
+
+  // About to choose (pointer over, focus, touch): tell the gallery which variant, so its picture
+  // loads before the click and the switch shows no empty frame
+  const preview = (event: Event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const option = target && target.closest('.fct-variant-picker [data-part="option"]');
+    const input = option && option.querySelector<HTMLInputElement>('input');
+    const picker = option && option.closest('.fct-variant-picker');
+    if (!input || !picker || input.disabled) return;
+    const variantId = picker.hasAttribute('data-options') ? previewOption(picker, input)?.id : Number(input.value);
+    if (!variantId) return;
+    picker.dispatchEvent(new CustomEvent('fct:variant-preview', { bubbles: true, detail: { productId: Number(picker.getAttribute('data-product-id')), variantId } }));
+  };
+  document.addEventListener('pointerover', preview, { passive: true });
+  document.addEventListener('focusin', preview);
+  document.addEventListener('touchstart', preview, { passive: true });
+
   document.addEventListener('change', (event) => {
     const input = event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement ? event.target : null;
     const picker = input && input.closest('.fct-variant-picker');
     if (!input || !picker) {
+      return;
+    }
+    if (picker.hasAttribute('data-options')) {
+      const variant = chooseOption(picker, input);
+      if (variant) {
+        input.dispatchEvent(new CustomEvent('fct:variant-change', {
+          bubbles: true,
+          detail: { productId: Number(picker.getAttribute('data-product-id')), variantId: variant.id, imageUrl: variant.image },
+        }));
+      }
       return;
     }
     // A select carries the picture on its chosen option
